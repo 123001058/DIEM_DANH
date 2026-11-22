@@ -6,6 +6,13 @@
 (function () {
   'use strict';
 
+  const _esc = typeof escapeHtml === 'function'
+    ? escapeHtml
+    : (v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+  const _escJsAttr = typeof escapeJsAttr === 'function'
+    ? escapeJsAttr
+    : (v => _esc(String(v ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\r?\n/g, ' ')));
+
   // State
   let allStudentsData = [];
   let currentStudent = null;
@@ -134,7 +141,7 @@
     if (existing) existing.remove();
     const t = document.createElement('div');
     t.className = 'toast-msg';
-    t.innerHTML = `<span>✓</span><span>${msg}</span>`;
+    t.innerHTML = `<span>✓</span><span>${_esc(msg)}</span>`;
     document.body.appendChild(t);
     setTimeout(() => {
       t.style.opacity = '0';
@@ -373,7 +380,7 @@
       if (timetableContainer) {
         timetableContainer.innerHTML = `
           <div class="tkb-empty-state">
-            <p style="color:var(--err);font-weight:700;">Lỗi tải dữ liệu lịch học: ${err.message}</p>
+            <p style="color:var(--err);font-weight:700;">Lỗi tải dữ liệu lịch học: ${_esc(err.message)}</p>
           <p>Nếu đây là tài khoản sinh viên, hãy kiểm tra MSSV đã liên kết và migration phân quyền thời khóa biểu đã được áp dụng trên Supabase.</p>
           </div>
         `;
@@ -447,8 +454,8 @@
       });
 
       studentInfoBadge.innerHTML = `
-        <span>Sinh viên: <b>${student.name}</b></span>
-        <span class="badge">MSSV: ${student.mssv}</span>
+        <span>Sinh viên: <b>${_esc(student.name)}</b></span>
+        <span class="badge">MSSV: ${_esc(student.mssv)}</span>
         <span class="badge">${uniqueSubjects} Môn học</span>
         <span class="badge" title="Tổng số buổi học trong toàn học kỳ">Tổng: ${totalSessions} buổi</span>
         <span class="badge" style="background:var(--ok-bg);color:var(--ok);" title="Số buổi học sắp tới (tự động giảm dần khi qua các ngày)">Còn lại: <b>${remainingCount}</b> buổi</span>
@@ -634,9 +641,12 @@
             const theme = getSubjectTheme(item.TenMonHoc);
             const timeBD = formatTimeFromISO(item.ThoiGianBD);
             const timeKT = formatTimeFromISO(item.ThoiGianKT);
-            const mapLink = item.GoogleMap
-              ? `<a class="card-campus-link" href="${item.GoogleMap}" target="_blank" title="Xem trên Google Maps">📍 ${item.TenCoSo || 'Trường'}</a>`
-              : `<span>📍 ${item.TenCoSo || 'Cơ sở'}</span>`;
+            const safeMapHref = item.GoogleMap && /^https?:\/\//i.test(String(item.GoogleMap).trim())
+              ? _esc(item.GoogleMap)
+              : '';
+            const mapLink = safeMapHref
+              ? `<a class="card-campus-link" href="${safeMapHref}" target="_blank" rel="noopener noreferrer" title="Xem trên Google Maps">📍 ${_esc(item.TenCoSo || 'Trường')}</a>`
+              : `<span>📍 ${_esc(item.TenCoSo || 'Cơ sở')}</span>`;
 
             const isCancelled = isCancelledSchedule(item.TinhTrang);
             const isExam = isExamSchedule(item.TinhTrang);
@@ -650,17 +660,19 @@
               statusBadge = `<span style="background:#fef3c7;color:#d97706;border:1px solid #fde68a;font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;margin-right:4px;display:inline-block;vertical-align:middle;">📝 Lịch thi</span>`;
             }
 
-            const subjectDisplayName = isCancelled ? `<s>${item.TenMonHoc}</s>` : item.TenMonHoc;
-            const roomDisplayName = isCancelled ? `<s>${item.TenPhong || 'Chưa rõ'}</s>` : (item.TenPhong || 'Chưa rõ');
+            const safeSubject = _esc(item.TenMonHoc);
+            const safeRoom = _esc(item.TenPhong || 'Chưa rõ');
+            const subjectDisplayName = isCancelled ? `<s>${safeSubject}</s>` : safeSubject;
+            const roomDisplayName = isCancelled ? `<s>${safeRoom}</s>` : safeRoom;
             const cardCancelledClass = isCancelled ? 'is-cancelled' : '';
 
             const extBadge = item.isExternal
               ? `<span style="background:#ea580c;color:#fff;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:4px;vertical-align:middle;">Lịch ngoài</span>`
               : '';
             const deleteBtn = item.isExternal
-              ? `<button onclick="window.deleteExternalSchedule('${item.id}', '${encodeURIComponent(item.TenMonHoc)}')" style="background:none;border:none;cursor:pointer;color:#dc2626;padding:1px 4px;font-size:13px;" title="Xóa lịch ngoài này">🗑</button>`
+              ? `<button onclick="window.deleteExternalSchedule('${_escJsAttr(item.id)}', '${_escJsAttr(encodeURIComponent(item.TenMonHoc || ''))}')" style="background:none;border:none;cursor:pointer;color:#dc2626;padding:1px 4px;font-size:13px;" title="Xóa lịch ngoài này">🗑</button>`
               : '';
-            const noteItem = item.note ? `<div class="card-meta-item" style="color:#2563eb;font-weight:600;"><span>📝 ${item.note}</span></div>` : '';
+            const noteItem = item.note ? `<div class="card-meta-item" style="color:#2563eb;font-weight:600;"><span>📝 ${_esc(item.note)}</span></div>` : '';
 
             html += `
               <div class="subject-card ${theme} ${cardCancelledClass}">
@@ -668,7 +680,7 @@
                 <div class="card-top">
                   <div class="card-subject-name" ${isCancelled ? 'style="color:#dc2626;"' : ''}>${statusBadge}${subjectDisplayName} ${extBadge}</div>
                   <div style="display:flex;align-items:center;gap:2px;">
-                    <span class="card-group">${item.TenNhom || ''}</span>
+                    <span class="card-group">${_esc(item.TenNhom || '')}</span>
                     ${deleteBtn}
                   </div>
                 </div>
@@ -677,13 +689,13 @@
                 </div>
                 <div class="card-meta">
                   <div class="card-meta-item">
-                    <span>👨‍🏫 ${item.GiaoVien || 'Giảng viên'}</span>
+                    <span>👨‍🏫 ${_esc(item.GiaoVien || 'Giảng viên')}</span>
                   </div>
                   <div class="card-meta-item">
                     ${mapLink}
                   </div>
                   <div class="card-meta-item" style="color:var(--text);font-weight:700;">
-                    <span>⏱ ${timeBD} – ${timeKT}</span>
+                    <span>⏱ ${_esc(timeBD)} – ${_esc(timeKT)}</span>
                   </div>
                   ${noteItem}
                 </div>
@@ -796,8 +808,10 @@
           dayStatusBadge = `<span style="background:#fef3c7;color:#d97706;border:1px solid #fde68a;font-size:11px;font-weight:800;padding:2px 6px;border-radius:4px;margin-right:6px;vertical-align:middle;">📝 Lịch thi</span>`;
         }
 
-        const subjName = isCancelled ? `<s>${it.TenMonHoc}</s>` : it.TenMonHoc;
-        const roomName = isCancelled ? `<s>${it.TenPhong}</s>` : it.TenPhong;
+        const safeSubjName = _esc(it.TenMonHoc);
+        const safeRoomName = _esc(it.TenPhong);
+        const subjName = isCancelled ? `<s>${safeSubjName}</s>` : safeSubjName;
+        const roomName = isCancelled ? `<s>${safeRoomName}</s>` : safeRoomName;
 
         const buoiBadge = it.Buoi === 1
           ? '<span class="session-badge session-badge-morning">🌅 Sáng (07:30 - 11:25)</span>'
@@ -805,9 +819,12 @@
           ? '<span class="session-badge session-badge-afternoon">☀️ Chiều (12:50 - 16:45)</span>'
           : '<span class="session-badge session-badge-evening">🌙 Tối (17:30 - 20:50)</span>';
 
-        const mapBtn = it.GoogleMap
-          ? `<a href="${it.GoogleMap}" target="_blank" style="color:var(--info);font-weight:600;text-decoration:none;">📍 ${it.TenCoSo} ↗</a>`
-          : `<span>📍 ${it.TenCoSo}</span>`;
+        const safeMapHref = it.GoogleMap && /^https?:\/\//i.test(String(it.GoogleMap).trim())
+          ? _esc(it.GoogleMap)
+          : '';
+        const mapBtn = safeMapHref
+          ? `<a href="${safeMapHref}" target="_blank" rel="noopener noreferrer" style="color:var(--info);font-weight:600;text-decoration:none;">📍 ${_esc(it.TenCoSo)} ↗</a>`
+          : `<span>📍 ${_esc(it.TenCoSo)}</span>`;
 
         html += `
           <div class="class-session-card" ${isCancelled ? 'style="border-color:#fca5a5;background:#fffafb;"' : ''}>
@@ -817,16 +834,16 @@
             </div>
             <div class="session-details">
               <div><b>Phòng:</b> <span style="color:${isCancelled ? '#dc2626' : 'var(--text)'};font-weight:800;">${roomName}</span></div>
-              <div><b>Giảng viên:</b> ${it.GiaoVien}</div>
-              <div><b>Nhóm:</b> ${it.TenNhom || '—'}</div>
+              <div><b>Giảng viên:</b> ${_esc(it.GiaoVien)}</div>
+              <div><b>Nhóm:</b> ${_esc(it.TenNhom || '—')}</div>
               <div><b>Cơ sở:</b> ${mapBtn}</div>
             </div>
             <div class="student-list-box">
               <div class="student-list-title">Danh sách sinh viên tham gia (${sess.students.length}):</div>
               <div class="student-tags">
                 ${sess.students.map(st => `
-                  <span class="student-tag" title="MSSV: ${st.mssv}">
-                    ${st.name} <small style="color:var(--muted)">(${st.mssv.slice(-4)})</small>
+                  <span class="student-tag" title="MSSV: ${_esc(st.mssv)}">
+                    ${_esc(st.name)} <small style="color:var(--muted)">(${_esc(String(st.mssv ?? '').slice(-4))})</small>
                   </span>
                 `).join('')}
               </div>
@@ -1054,14 +1071,14 @@
       html += `<div style="text-align:center;padding:30px;color:var(--muted);font-size:13.5px;">Không có ai rảnh vào thời gian này.</div>`;
     } else {
       freeStudents.forEach((st, idx) => {
-        const initial = (st.name || 'S').trim().slice(-1).toUpperCase();
+        const initial = _esc((st.name || 'S').trim().slice(-1).toUpperCase());
         html += `
           <div class="freetime-student-item">
             <div class="freetime-student-left">
               <div class="freetime-avatar" style="background:#ecfdf5;color:#059669;border-color:#a7f3d0;">${initial}</div>
               <div>
-                <div class="freetime-student-name">${idx + 1}. ${st.name}</div>
-                <div class="freetime-student-mssv">MSSV: ${st.mssv}</div>
+                <div class="freetime-student-name">${idx + 1}. ${_esc(st.name)}</div>
+                <div class="freetime-student-mssv">MSSV: ${_esc(st.mssv)}</div>
               </div>
             </div>
             <span class="freetime-tag-free">✓ Rảnh</span>
@@ -1091,19 +1108,19 @@
       busyStudents.forEach((item, idx) => {
         const st = item.student;
         const b = item.busyItem || {};
-        const initial = (st.name || 'S').trim().slice(-1).toUpperCase();
+        const initial = _esc((st.name || 'S').trim().slice(-1).toUpperCase());
         html += `
           <div class="freetime-student-item">
             <div class="freetime-student-left">
               <div class="freetime-avatar" style="background:#fef2f2;color:#dc2626;border-color:#fecaca;">${initial}</div>
               <div>
-                <div class="freetime-student-name">${idx + 1}. ${st.name}</div>
-                <div class="freetime-student-mssv">MSSV: ${st.mssv}</div>
+                <div class="freetime-student-name">${idx + 1}. ${_esc(st.name)}</div>
+                <div class="freetime-student-mssv">MSSV: ${_esc(st.mssv)}</div>
               </div>
             </div>
             <div class="freetime-busy-info">
-              <div class="freetime-busy-subject" title="${b.TenMonHoc || 'Có lịch học'}">${b.TenMonHoc || 'Đang học'}</div>
-              <div class="freetime-busy-meta">Phòng ${b.TenPhong || '—'} · ${formatTimeFromISO(b.ThoiGianBD) || ''}</div>
+              <div class="freetime-busy-subject" title="${_esc(b.TenMonHoc || 'Có lịch học')}">${_esc(b.TenMonHoc || 'Đang học')}</div>
+              <div class="freetime-busy-meta">Phòng ${_esc(b.TenPhong || '—')} · ${_esc(formatTimeFromISO(b.ThoiGianBD) || '')}</div>
             </div>
           </div>
         `;
@@ -1185,7 +1202,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:17px;font-weight:800;">Danh sách toàn bộ các buổi học trong kỳ</h2>
-            <p style="color:var(--muted);font-size:13px;">Sinh viên: <b>${currentStudent.name}</b> (MSSV: ${currentStudent.mssv})</p>
+            <p style="color:var(--muted);font-size:13px;">Sinh viên: <b>${_esc(currentStudent.name)}</b> (MSSV: ${_esc(currentStudent.mssv)})</p>
           </div>
           <span class="badge" style="background:var(--accent);color:#fff;padding:6px 12px;border-radius:8px;font-weight:700;">
             Tổng cộng: ${list.length} buổi học
@@ -1219,12 +1236,12 @@
           <tr>
             <td>${idx + 1}</td>
             <td><b>${formatDateVN(d)}</b></td>
-            <td>${thuText}</td>
-            <td><span class="badge" style="font-size:11px;padding:2px 6px;">${buoiText}</span></td>
-            <td><b>${it.TenMonHoc}</b> <small style="color:var(--muted);">${it.TenNhom || ''}</small></td>
-            <td><b style="color:var(--accent);">${it.TenPhong}</b></td>
-            <td>${it.GiaoVien}</td>
-            <td>${it.TenCoSo}</td>
+            <td>${_esc(thuText)}</td>
+            <td><span class="badge" style="font-size:11px;padding:2px 6px;">${_esc(buoiText)}</span></td>
+            <td><b>${_esc(it.TenMonHoc)}</b> <small style="color:var(--muted);">${_esc(it.TenNhom || '')}</small></td>
+            <td><b style="color:var(--accent);">${_esc(it.TenPhong)}</b></td>
+            <td>${_esc(it.GiaoVien)}</td>
+            <td>${_esc(it.TenCoSo)}</td>
           </tr>
         `;
       });
@@ -1353,8 +1370,8 @@
         </style>
       </head>
       <body>
-        <h2>THỜI KHÓA BIỂU — ${currentStudent.name.toUpperCase()} (MSSV: ${currentStudent.mssv})</h2>
-        <p><b>Thời gian:</b> ${curWeek.label} (${curWeek.dateRangeText})</p>
+        <h2>THỜI KHÓA BIỂU — ${_esc(String(currentStudent.name || '').toUpperCase())} (MSSV: ${_esc(currentStudent.mssv)})</h2>
+        <p><b>Thời gian:</b> ${_esc(curWeek.label)} (${_esc(curWeek.dateRangeText)})</p>
         <table border="1">
           <thead>
             <tr>
@@ -1382,13 +1399,14 @@
             const isExam = isExamSchedule(m.TinhTrang);
             const prefix = isCancelled ? '<span style="color:#dc2626;font-weight:bold;">[Báo nghỉ] </span><s>' : (isExam ? '<span style="color:#d97706;font-weight:bold;">[Lịch thi] </span>' : '');
             const suffix = isCancelled ? '</s>' : '';
-            const roomText = isCancelled ? `<s>Phòng: ${m.TenPhong}</s>` : `Phòng: ${m.TenPhong}`;
+            const safePhong = _esc(m.TenPhong);
+            const roomText = isCancelled ? `<s>Phòng: ${safePhong}</s>` : `Phòng: ${safePhong}`;
 
             tableHtml += `
-              <div class="subj-title" ${isCancelled ? 'style="color:#dc2626;"' : ''}>${prefix}${m.TenMonHoc}${suffix}</div>
+              <div class="subj-title" ${isCancelled ? 'style="color:#dc2626;"' : ''}>${prefix}${_esc(m.TenMonHoc)}${suffix}</div>
               <div class="room">${roomText}</div>
-              <div>GV: ${m.GiaoVien}</div>
-              <div>${m.TenCoSo}</div>
+              <div>GV: ${_esc(m.GiaoVien)}</div>
+              <div>${_esc(m.TenCoSo)}</div>
               <hr style="border:0.5px dashed #ddd;">
             `;
           });
@@ -1449,7 +1467,7 @@
         if (isAdmin && extStudentSelectWrap && extStudentSelect) {
           extStudentSelectWrap.style.display = 'block';
           extStudentSelect.innerHTML = activeStudents.map(st => 
-            `<option value="${st.mssv}">${st.name} (${st.mssv})</option>`
+            `<option value="${_esc(st.mssv)}">${_esc(st.name)} (${_esc(st.mssv)})</option>`
           ).join('');
           if (currentStudent) extStudentSelect.value = currentStudent.mssv;
         } else if (extStudentSelectWrap) {

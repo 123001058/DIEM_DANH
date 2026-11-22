@@ -959,6 +959,18 @@
   }
 
   /**
+   * Làm sạch ô chuỗi CSV chống CSV formula injection trước khi bọc dấu ngoặc kép.
+   */
+  function sanitizeCsvCell(val) {
+    if (val === null || val === undefined) return '""';
+    let str = String(val);
+    if (/^[=+\-@\t\r]/.test(str) || /^[=+\-@\t\r]/.test(str.trim())) {
+      str = "'" + str;
+    }
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+
+  /**
    * Fallback xuất CSV khi không dùng được XLSX.
    */
   function exportPerformanceCsv() {
@@ -970,9 +982,9 @@
         const cr = item.calcResult;
         const row = [
           idx + 1,
-          `"${item.mssv}"`,
-          `"${item.name}"`,
-          `"${item.teamName || ''}"`,
+          sanitizeCsvCell(item.mssv),
+          sanitizeCsvCell(item.name),
+          sanitizeCsvCell(item.teamName || ''),
           cr.presentCount,
           cr.excusedSchoolCount,
           cr.excusedOtherCount,
@@ -981,8 +993,8 @@
           cr.attendanceScore,
           item.captainAdjustment,
           item.finalScore,
-          `"${item.tierInfo.label}"`,
-          `"${(item.captainNotes || '').replace(/"/g, '""')}"`
+          sanitizeCsvCell(item.tierInfo.label),
+          sanitizeCsvCell(item.captainNotes || '')
         ];
         csv += row.join(',') + '\n';
       });

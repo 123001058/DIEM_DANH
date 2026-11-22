@@ -886,19 +886,20 @@ async function deleteLeaveRequest(id,studentName){
     return;
   }
   try{
-    if(row?.evidence_path){
-      try{
-        await supabase.storage.from('leave-evidence').remove([row.evidence_path]);
-      }catch(storageErr){
-        console.warn('Lỗi khi xóa ảnh storage:',storageErr);
-      }
-    }
     const {data,error}=await supabase.rpc('admin_delete_leave_request',{p_request_id:id});
     if(error){
       const {error:delErr}=await supabase.from('leave_requests').delete().eq('id',id);
       if(delErr)throw delErr;
     } else if(data&&!data.ok){
       throw new Error(data.message||'Không thể xóa đơn.');
+    }
+    if(row?.evidence_path){
+      try{
+        const {error:storageErr}=await supabase.storage.from('leave-evidence').remove([row.evidence_path]);
+        if(storageErr)console.warn('Lỗi khi xóa ảnh storage:',storageErr);
+      }catch(storageErr){
+        console.warn('Lỗi khi xóa ảnh storage:',storageErr);
+      }
     }
     toast('ok','Đã xóa đơn','Đã xóa vĩnh viễn đơn xin nghỉ thành công.');
     await loadLeaveManagement();

@@ -2713,8 +2713,8 @@ function renderBatchQueue() {
     return `
       <div style="position:relative;background:var(--surface);border:2px solid ${borderColor};border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:5px;transition:all 0.15s ease;">
         ${thumbHtml}
-        <div style="font-size:11px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${item.name}">
-          ${item.name}
+        <div style="font-size:11px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(item.name)}">
+          ${escapeHtml(item.name)}
         </div>
         <div style="font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;color:${badgeColor};background:${badgeBg};text-align:center;line-height:1.3;">
           ${item.msg}
