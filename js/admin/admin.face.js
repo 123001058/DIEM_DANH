@@ -268,6 +268,23 @@ async function initFaceCamInAdmin(isBackground = false) {
   if (hudStatus && !isBackground) hudStatus.textContent = '⏳ Đang nạp mô hình Face-API & MiniFASNet...';
 
   try {
+    if (typeof faceapi !== 'undefined' && faceapi.tf && typeof faceapi.tf.setBackend === 'function') {
+      let backendOk = false;
+      try {
+        backendOk = await faceapi.tf.setBackend('webgl');
+      } catch (_) {
+        backendOk = false;
+      }
+      if (!backendOk) {
+        backendOk = await faceapi.tf.setBackend('cpu');
+      }
+      if (!backendOk) {
+        throw new Error('Không khởi tạo được TensorFlow backend (webgl/cpu).');
+      }
+      if (typeof faceapi.tf.ready === 'function') {
+        await faceapi.tf.ready();
+      }
+    }
     const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
     await Promise.all([
       faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),

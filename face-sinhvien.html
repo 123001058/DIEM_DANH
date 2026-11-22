@@ -704,9 +704,28 @@
 
   // ========================= INIT =========================
   window.addEventListener('DOMContentLoaded', async () => {
+    const ok = await loadMyProfile();
+    if (!ok) return;
     hudStatus.textContent = '⏳ Đang tải mô hình AI...';
     const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
     try {
+      if (typeof faceapi !== 'undefined' && faceapi.tf && typeof faceapi.tf.setBackend === 'function') {
+        let backendOk = false;
+        try {
+          backendOk = await faceapi.tf.setBackend('webgl');
+        } catch (_) {
+          backendOk = false;
+        }
+        if (!backendOk) {
+          backendOk = await faceapi.tf.setBackend('cpu');
+        }
+        if (!backendOk) {
+          throw new Error('Không khởi tạo được TensorFlow backend (webgl/cpu).');
+        }
+        if (typeof faceapi.tf.ready === 'function') {
+          await faceapi.tf.ready();
+        }
+      }
       await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
       await faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL);
       await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
@@ -716,8 +735,6 @@
       hudStatus.textContent = '❌ Lỗi tải AI models. Kiểm tra mạng internet.';
       return;
     }
-    const ok = await loadMyProfile();
-    if (!ok) return;
     await loadServerFaceData();
     renderSlots();
     if (slots.every(s => s.done)) {
