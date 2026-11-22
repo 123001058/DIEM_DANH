@@ -428,12 +428,28 @@
   const capCtx = captureCanvas.getContext('2d', { willReadFrequently: true });
   let currentMediaStream = null;
   let pendingSlotIndex = -1;
+  let detOpts = null;
+  let audioCtx = null;
+
+  function getDetOpts(){
+    if (!detOpts) detOpts = new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.25 });
+    return detOpts;
+  }
 
   async function captureFromDetection(det, slotIndex, sourceCanvas){
     if (!det) return null;
-    const { yaw, ear, mar, pitch } = metricsOf(det);
-    const box = det.detection.box;
     const frame = sourceCanvas || captureCanvas;
+    let activeDet = det;
+    if (!activeDet.descriptor) {
+      const computed = await faceapi
+        .detectSingleFace(frame, getDetOpts())
+        .withFaceLandmarks(true)
+        .withFaceDescriptor();
+      if (!computed || !computed.descriptor) return null;
+      activeDet = computed;
+    }
+    const { yaw, ear, mar, pitch } = metricsOf(activeDet);
+    const box = activeDet.detection.box;
     const w = frame.width || 640, h = frame.height || 480;
     const pad = 0.35;
     const cx = box.x + box.width/2, cy = box.y + box.height/2;
@@ -446,7 +462,7 @@
     tCtx.fillStyle = '#ffffff'; tCtx.fillRect(0,0,100,100);
     tCtx.drawImage(frame, sx, sy, sw, sh, 0, 0, 100, 100);
     const thumbnail = { url: tCanvas.toDataURL('image/jpeg', 0.85), label: slots[slotIndex].label };
-    const descriptor = Array.from(det.descriptor);
+    const descriptor = Array.from(activeDet.descriptor);
     if (slotIndex === 0){ basePitch = pitch; baseMar = mar; }
     if (slotIndex === 3 && basePitch == null) basePitch = pitch;
     if (slotIndex === 4 && baseMar == null) baseMar = mar;
@@ -456,7 +472,11 @@
   function beep(){
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      const ctx = new Ctx(); const osc = ctx.createOscillator(); const g = ctx.createGain();
+      if (!Ctx) return;
+      if (!audioCtx || audioCtx.state === 'closed') audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const ctx = audioCtx;
+      const osc = ctx.createOscillator(); const g = ctx.createGain();
       osc.type = 'sine'; osc.frequency.setValueAtTime(900, ctx.currentTime);
       g.gain.setValueAtTime(0.1, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
       osc.connect(g).connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.12);
@@ -653,8 +673,8 @@
       if (captureCanvas.width !== w || captureCanvas.height !== h) { captureCanvas.width = w; captureCanvas.height = h; }
       capCtx.drawImage(video, 0, 0, w, h);
 
-      const detections = await faceapi.detectAllFaces(captureCanvas, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.25 }))
-        .withFaceLandmarks(true).withFaceDescriptors();
+      const detections = await faceapi.detectAllFaces(captureCanvas, getDetOpts())
+        .withFaceLandmarks(true);
 
       const ctx = canvas.getContext('2d');
       const dispW = canvas.parentElement.clientWidth || 640;

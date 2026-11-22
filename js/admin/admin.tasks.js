@@ -1198,7 +1198,7 @@ function fallbackCopyMatrixList(text, count) {
   document.body.removeChild(ta);
 }
 
-function exportZaloScheduleExcel(){
+async function exportZaloScheduleExcel(){
   if (!window.zaloScheduleMatrixData) {
     toast('warn', 'Chưa có dữ liệu', 'Vui lòng chờ tải dữ liệu xong rồi xuất file.');
     return;
@@ -1254,6 +1254,10 @@ function exportZaloScheduleExcel(){
   ]);
 
   const filename = `Lich_Ranh_Ban_${dateKey}.xlsx`;
+
+  if (typeof XLSX === 'undefined' && typeof loadSheetJS === 'function') {
+    try { await loadSheetJS(); } catch (_) {}
+  }
 
   if (typeof XLSX !== 'undefined') {
     const ws = XLSX.utils.aoa_to_sheet(aoa);

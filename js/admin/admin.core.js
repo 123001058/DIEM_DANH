@@ -425,10 +425,11 @@ async function handleAdminAvatarSelectedDirect(event) {
   }
 }
 
-// Tự động nạp trước mô hình Face AI ở nền để khi mở phiên điểm danh là camera sẵn sàng ngay
+// Tự động nạp trước mô hình Face AI ở nền nếu đã có phiên điểm danh đang mở
 document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
-    if (typeof initFaceCamInAdmin === 'function' && typeof adminFaceModelsLoaded !== 'undefined' && !adminFaceModelsLoaded) {
+    const hasActiveSession = Boolean(window.currentSession?.id || (typeof currentSession !== 'undefined' && currentSession?.id));
+    if (hasActiveSession && typeof initFaceCamInAdmin === 'function' && typeof adminFaceModelsLoaded !== 'undefined' && !adminFaceModelsLoaded) {
       initFaceCamInAdmin(true);
     }
   }, 2500);
