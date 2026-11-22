@@ -394,7 +394,7 @@
                   <div class="thead-actions">
                     <div class="search-wrap">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                      <input type="text" id="searchInput" placeholder="Tìm tên hoặc MSSV...">
+                      <input type="text" id="searchInput" placeholder="Tìm tên hoặc MSSV..." aria-label="Tìm sinh viên theo tên hoặc MSSV">
                     </div>
                     <button class="btn btn-secondary" onclick="syncApprovedLeavesToSession(true)" title="Đồng bộ danh sách đơn xin nghỉ phép đã duyệt hôm nay vào phiên điểm danh">🔄 Đồng bộ đơn nghỉ</button>
                     <button class="btn" style="background:#0ea5e9;color:#fff;border:none" onclick="copyAttendanceList()">📋 Copy</button>
@@ -414,7 +414,7 @@
                 <div class="pager">
                   <div class="pager-info" id="pagerInfo">—</div>
                   <div class="pager-ctrl">
-                    <select id="pagerSize">
+                    <select id="pagerSize" aria-label="Số dòng mỗi trang">
                       <option value="10">10 / trang</option>
                       <option value="20" selected>20 / trang</option>
                       <option value="50">50 / trang</option>
@@ -702,7 +702,7 @@
               <button type="button" class="btn btn-secondary btn-sm" id="btnFaceFilter_missing" onclick="setFaceStudentFilter('missing')">Chưa có ảnh</button>
             </div>
             <div style="min-width:240px;max-width:320px;flex:1;">
-              <input type="text" id="faceStudentSearchInput" placeholder="Tìm theo MSSV hoặc họ tên..." oninput="renderFaceStudentTable()" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;">
+              <input type="text" id="faceStudentSearchInput" placeholder="Tìm theo MSSV hoặc họ tên..." aria-label="Tìm sinh viên theo MSSV hoặc họ tên" oninput="renderFaceStudentTable()" style="width:100%;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;">
             </div>
           </div>
 
@@ -791,7 +791,7 @@
 
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
           <div style="position:relative;flex:1;min-width:220px;max-width:360px">
-            <input type="text" id="inputSearchMssv" placeholder="Nhập MSSV (ví dụ: 123000555)..." onkeydown="if(event.key==='Enter')lookupStudentFromME()" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;font-weight:600;font-family:monospace">
+            <input type="text" id="inputSearchMssv" placeholder="Nhập MSSV (ví dụ: 123000555)..." aria-label="Nhập MSSV để tra cứu ME" onkeydown="if(event.key==='Enter')lookupStudentFromME()" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;font-weight:600;font-family:monospace">
           </div>
           <button class="btn btn-primary" id="btnLookupMe" onclick="lookupStudentFromME()">
             Tra cứu ME
@@ -853,7 +853,7 @@
             <span class="count-badge" id="stuTableCount">0 sinh viên</span>
             <div class="search-wrap" style="width:230px">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <input type="text" id="stuTableSearch" placeholder="Tìm tên hoặc MSSV..." oninput="renderStudentsTable()">
+              <input type="text" id="stuTableSearch" placeholder="Tìm tên hoặc MSSV..." aria-label="Tìm sinh viên trong bảng theo tên hoặc MSSV" oninput="renderStudentsTable()">
             </div>
           </div>
         </div>
@@ -915,14 +915,14 @@
 
         <div class="tasks-filter-item">
           <label>Nhóm:</label>
-          <select id="taskFilterGroup" onchange="applyTaskFilters()">
+          <select id="taskFilterGroup" aria-label="Lọc nhiệm vụ theo nhóm" onchange="applyTaskFilters()">
             <option value="all">Tất cả nhóm</option>
           </select>
         </div>
 
         <div class="tasks-filter-item">
           <label>Trạng thái:</label>
-          <select id="taskFilterStatus" onchange="applyTaskFilters()">
+          <select id="taskFilterStatus" aria-label="Lọc nhiệm vụ theo trạng thái" onchange="applyTaskFilters()">
             <option value="all">Tất cả</option>
             <option value="todo">Chưa bắt đầu</option>
             <option value="doing">Đang làm</option>
@@ -932,7 +932,7 @@
 
         <div class="tasks-filter-item">
           <label>Ưu tiên:</label>
-          <select id="taskFilterPriority" onchange="applyTaskFilters()">
+          <select id="taskFilterPriority" aria-label="Lọc nhiệm vụ theo mức ưu tiên" onchange="applyTaskFilters()">
             <option value="all">Tất cả</option>
             <option value="high">Cao 🔥</option>
             <option value="med">Trung bình</option>
@@ -942,7 +942,7 @@
 
         <div class="search-wrap" style="margin-left:auto">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="taskSearchInput" placeholder="Tìm tên nhiệm vụ..." oninput="applyTaskFilters()">
+          <input type="text" id="taskSearchInput" placeholder="Tìm tên nhiệm vụ..." aria-label="Tìm kiếm nhiệm vụ" oninput="applyTaskFilters()">
         </div>
       </div>
 
@@ -1035,7 +1035,7 @@
               </div>
               <div id="leaveWeekNavGroup" style="display:inline-flex;align-items:center;gap:4px">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="stepLeaveTrackerWeek(1)" title="Tuần trước" style="padding:4px 8px;font-size:11.5px">◀</button>
-                <select id="leaveTrackerWeekSelect" onchange="onLeaveTrackerWeekChange(this.value)" style="padding:5px 9px;border:1px solid var(--border-strong);border-radius:7px;font-size:12px;font-weight:700;background:var(--surface);color:var(--text);font-family:inherit"></select>
+                <select id="leaveTrackerWeekSelect" aria-label="Chọn tuần theo dõi đơn nghỉ" onchange="onLeaveTrackerWeekChange(this.value)" style="padding:5px 9px;border:1px solid var(--border-strong);border-radius:7px;font-size:12px;font-weight:700;background:var(--surface);color:var(--text);font-family:inherit"></select>
                 <button type="button" class="btn btn-secondary btn-sm" onclick="stepLeaveTrackerWeek(-1)" title="Tuần kế tiếp" style="padding:4px 8px;font-size:11.5px">▶</button>
               </div>
               <button type="button" class="btn btn-secondary btn-sm" id="btnFilterListByWeek" onclick="toggleFilterListByTrackerWeek()" style="padding:5px 10px;font-size:11.5px;font-weight:700" title="Chỉ hiện các đơn xin nghỉ thuộc tuần đang chọn ở danh sách bên dưới">🔍 Lọc đơn theo tuần này</button>
@@ -1076,7 +1076,7 @@
           </div>
 
           <div style="position:relative;min-width:240px;max-width:340px;flex:1">
-            <input type="text" id="leaveSearchInput" placeholder="Tìm theo tên hoặc MSSV..." oninput="renderLeaveRequests()" style="width:100%;padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;font-family:inherit">
+            <input type="text" id="leaveSearchInput" placeholder="Tìm theo tên hoặc MSSV..." aria-label="Tìm đơn xin nghỉ theo tên hoặc MSSV" oninput="renderLeaveRequests()" style="width:100%;padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;font-family:inherit">
           </div>
         </div>
 
@@ -1109,11 +1109,11 @@
               <span style="font-size:13px;font-weight:800;color:var(--text)">📅 Cấu hình khoảng ngày học kỳ:</span>
               <div style="display:flex;align-items:center;gap:6px">
                 <span style="font-size:12px;color:var(--muted)">Từ ngày:</span>
-                <input type="date" id="schedRangeStart" value="2026-10-12" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border-strong);font-size:12px;font-weight:600">
+                <input type="date" id="schedRangeStart" value="2026-10-12" aria-label="Ngày bắt đầu học kỳ" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border-strong);font-size:12px;font-weight:600">
               </div>
               <div style="display:flex;align-items:center;gap:6px">
                 <span style="font-size:12px;color:var(--muted)">Đến ngày:</span>
-                <input type="date" id="schedRangeEnd" value="2027-02-03" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border-strong);font-size:12px;font-weight:600">
+                <input type="date" id="schedRangeEnd" value="2027-02-03" aria-label="Ngày kết thúc học kỳ" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border-strong);font-size:12px;font-weight:600">
               </div>
               <button class="btn btn-secondary btn-sm" onclick="saveSemesterDateRange()" title="Lưu khoảng ngày học kỳ">💾 Lưu khoảng ngày</button>
             </div>
@@ -1188,7 +1188,7 @@
         <div class="tasks-filter-bar" style="margin:0">
           <div class="tasks-filter-item">
             <label>Loại ý kiến:</label>
-            <select id="fbFilterType" onchange="applyFeedbackFilters()">
+            <select id="fbFilterType" aria-label="Lọc phản hồi theo loại ý kiến" onchange="applyFeedbackFilters()">
               <option value="all">Tất cả loại</option>
               <option value="suco">⚠️ Báo hỏng / Sự cố</option>
               <option value="gopy">💡 Góp ý xưởng</option>
@@ -1199,7 +1199,7 @@
 
           <div class="tasks-filter-item">
             <label>Trạng thái:</label>
-            <select id="fbFilterStatus" onchange="applyFeedbackFilters()">
+            <select id="fbFilterStatus" aria-label="Lọc phản hồi theo trạng thái" onchange="applyFeedbackFilters()">
               <option value="all">Tất cả</option>
               <option value="new">Mới nhận</option>
               <option value="processing">⏳ Đang xử lý</option>
@@ -1210,7 +1210,7 @@
         </div>
 
         <div style="position:relative;min-width:240px;max-width:340px;flex:1">
-          <input type="text" id="fbSearchInput" placeholder="Tìm theo mã FB- hoặc nội dung..." oninput="applyFeedbackFilters()" style="width:100%;padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;font-family:inherit">
+          <input type="text" id="fbSearchInput" placeholder="Tìm theo mã FB- hoặc nội dung..." aria-label="Tìm phản hồi theo mã hoặc nội dung" oninput="applyFeedbackFilters()" style="width:100%;padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;font-family:inherit">
         </div>
       </div>
 
@@ -1227,7 +1227,7 @@
           <button class="btn btn-icon" onclick="loadPasswordResetView()" title="Làm mới">↻</button>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0">
-          <input id="passwordResetSearch" type="search" placeholder="🔍 Tìm MSSV hoặc tên sinh viên..." oninput="renderPasswordResetStudents()" style="flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit">
+          <input id="passwordResetSearch" type="search" placeholder="🔍 Tìm MSSV hoặc tên sinh viên..." aria-label="Tìm sinh viên để reset mật khẩu" oninput="renderPasswordResetStudents()" style="flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font:inherit">
           <span id="passwordResetStudentCount" style="font-size:12px;color:var(--muted)"></span>
         </div>
         <div class="tbl-wrap"><div class="tbl-scroll" style="max-height:440px"><table>
@@ -1267,10 +1267,10 @@
               Đang xác định ngày…
             </div>
             <div class="zalo-mobile-header-tools">
-              <button type="button" class="zalo-tool-btn" onclick="syncAndRefreshZaloSchedule()" title="Làm mới dữ liệu ME">
+              <button type="button" class="zalo-tool-btn" onclick="syncAndRefreshZaloSchedule()" title="Làm mới dữ liệu ME" aria-label="Làm mới dữ liệu ME">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
               </button>
-              <button type="button" class="zalo-tool-btn" onclick="exportZaloScheduleExcel()" title="Xuất file Excel (.xlsx)">
+              <button type="button" class="zalo-tool-btn" onclick="exportZaloScheduleExcel()" title="Xuất file Excel (.xlsx)" aria-label="Xuất file Excel (.xlsx)">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
               </button>
             </div>
@@ -1405,7 +1405,7 @@
                 </button>
                 <div class="zalo-search-box">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" color="var(--muted)"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                  <input type="text" id="zaloMatrixSearch" placeholder="Tìm theo tên hoặc MSSV..." oninput="filterZaloMatrix()" autocomplete="off">
+                  <input type="text" id="zaloMatrixSearch" placeholder="Tìm theo tên hoặc MSSV..." aria-label="Tìm sinh viên trong lịch rảnh bận" oninput="filterZaloMatrix()" autocomplete="off">
                 </div>
               </div>
             </div>
@@ -1610,12 +1610,12 @@
           <!-- Nhóm công cụ tìm kiếm và lọc cột -->
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <!-- Lọc Nhóm -->
-            <select id="perfTeamFilter" onchange="filterPerformanceTable()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-strong);font-size:12px;font-weight:600;background:var(--surface);color:var(--text);">
+            <select id="perfTeamFilter" aria-label="Lọc bảng hiệu suất theo nhóm" onchange="filterPerformanceTable()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-strong);font-size:12px;font-weight:600;background:var(--surface);color:var(--text);">
               <option value="all">👥 Tất cả nhóm</option>
             </select>
 
             <!-- Lọc Xếp loại -->
-            <select id="perfTierFilter" onchange="filterPerformanceTable()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-strong);font-size:12px;font-weight:600;background:var(--surface);color:var(--text);">
+            <select id="perfTierFilter" aria-label="Lọc bảng hiệu suất theo xếp loại" onchange="filterPerformanceTable()" style="padding:7px 10px;border-radius:8px;border:1px solid var(--border-strong);font-size:12px;font-weight:600;background:var(--surface);color:var(--text);">
               <option value="all">🏆 Tất cả xếp loại</option>
               <option value="EXCELLENT">🌟 Xuất sắc (100đ)</option>
               <option value="GOOD">⭐ Giỏi (80-99đ)</option>
@@ -1628,7 +1628,7 @@
             <!-- Ô tìm kiếm -->
             <div class="search-wrap">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <input type="text" id="perfSearchInput" placeholder="Tìm tên, MSSV..." oninput="filterPerformanceTable()">
+              <input type="text" id="perfSearchInput" placeholder="Tìm tên, MSSV..." aria-label="Tìm sinh viên trong bảng hiệu suất" oninput="filterPerformanceTable()">
             </div>
           </div>
         </div>
@@ -1861,7 +1861,7 @@
       <!-- Thẻ thông tin hồ sơ sinh viên đang chọn -->
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid rgba(0,0,0,0.06);flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:12px;">
-          <img id="enrollStudentAvatar" src="images/logo.png" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--border);background:#fff;flex-shrink:0;">
+          <img id="enrollStudentAvatar" src="images/logo.png" alt="Ảnh đại diện sinh viên" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--border);background:#fff;flex-shrink:0;">
           <div>
             <div id="enrollStudentName" style="font-size:14px;font-weight:800;color:var(--text);">Chưa chọn sinh viên</div>
             <div id="enrollStudentMeta" style="font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px;">—</div>
@@ -2028,7 +2028,7 @@
       <!-- Preview & Kiểm tra ảnh hợp lệ cho Chụp Camera / Single File -->
       <div id="enrollPreviewCard" style="display:none;margin-top:14px;padding:12px 14px;background:var(--surface);border:1px solid var(--border);border-radius:10px;">
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-          <img id="enrollPreviewImg" src="" style="width:70px;height:70px;border-radius:8px;object-fit:cover;border:1.5px solid var(--border);flex-shrink:0;">
+          <img id="enrollPreviewImg" src="" alt="Ảnh xem trước khuôn mặt" onload="if(this.getAttribute('src'))this.style.display='block'" onerror="this.style.display='none'" style="display:none;width:70px;height:70px;border-radius:8px;object-fit:cover;border:1.5px solid var(--border);flex-shrink:0;">
           <div style="flex:1;min-width:200px;">
             <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;">Kết quả phân tích khuôn mặt:</div>
             <div id="enrollPreviewStatus" style="font-size:12px;line-height:1.45;color:var(--muted);">Đang phân tích...</div>
@@ -2122,7 +2122,7 @@
     </div>
     <div style="margin-top:14px">
       <label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px">Chọn nhóm:</label>
-      <select id="assignTeamSelect" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;font-weight:600;background:var(--surface);color:var(--text)">
+      <select id="assignTeamSelect" aria-label="Chọn nhóm chuyên môn" style="width:100%;padding:9px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;font-weight:600;background:var(--surface);color:var(--text)">
         <option value="">-- Chưa vào nhóm (Rời nhóm) --</option>
       </select>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">

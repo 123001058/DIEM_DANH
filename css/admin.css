@@ -2549,4 +2549,42 @@ tbody tr:last-child td { border-bottom: none; }
   border: 1px solid #fecaca;
 }
 
+@media (max-width: 480px) {
+  .nav-item,
+  .sb-actions a,
+  .sidebar-nav-item,
+  .sidebar-footer-link {
+    min-height: 44px;
+  }
+  #btnAdminNotifyBell,
+  .btn-icon,
+  .icon-btn,
+  .zalo-tool-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .btn,
+  .btn-sm,
+  .btn.btn-sm,
+  button.btn-sm,
+  .filter,
+  .matrix-filter-btn,
+  .tasks-scope-pill,
+  .btn-quick-date,
+  .drawer-filter-pill,
+  .session-tab,
+  .pager-btn,
+  .modal-actions button {
+    min-height: 44px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .leave-quick-actions .btn,
+  .cam-mode-selector .btn-mode-toggle,
+  .btn-cam-toggle,
+  .btn-cam-opt {
+    min-height: 44px !important;
+  }
+}
+
 

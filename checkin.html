@@ -918,14 +918,31 @@ body.student-menu-open { overflow: hidden; }
   }
 }
 
+@media (max-width: 480px) {
+  .header a,
+  .header button,
+  .student-header a,
+  .student-header button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .user-box-actions a,
+  .user-box-actions button {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
 @media (max-width: 380px) {
   .user-btn-label {
     display: none;
   }
   .logout {
     padding: 8px 10px;
-    min-width: 38px;
-    min-height: 38px;
+    min-width: 44px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1036,18 +1053,18 @@ body.student-menu-open { overflow: hidden; }
 
       <div class="field">
         <label class="label">MSSV <span class="req">*</span></label>
-        <input type="text" id="mssv" readonly>
+        <input type="text" id="mssv" aria-label="Mã số sinh viên" readonly>
         <span class="hint">Tài khoản sinh viên hiện tại</span>
       </div>
 
       <div class="field">
         <label class="label">Lĩnh vực <span class="req">*</span></label>
-        <select id="category"><option value="">-- Chọn lĩnh vực --</option></select>
+        <select id="category" aria-label="Lĩnh vực"><option value="">-- Chọn lĩnh vực --</option></select>
       </div>
 
       <div class="field">
         <label class="label">Ghi chú</label>
-        <input type="text" id="note" placeholder="Không bắt buộc" maxlength="200">
+        <input type="text" id="note" placeholder="Không bắt buộc" maxlength="200" aria-label="Ghi chú điểm danh">
       </div>
 
       <button class="btn-main" id="btnCheckin" onclick="doCheckin()">Xác nhận điểm danh</button>
@@ -1060,7 +1077,7 @@ body.student-menu-open { overflow: hidden; }
           </div>
           <div class="wake-desc">Không tự tắt màn hình khi đang điểm danh</div>
         </div>
-        <button class="switch" id="wakeSwitch" onclick="toggleWakeLock()"></button>
+        <button class="switch" id="wakeSwitch" aria-label="Giữ màn hình luôn sáng" onclick="toggleWakeLock()"></button>
       </div>
     </main>
 
@@ -1099,8 +1116,8 @@ body.student-menu-open { overflow: hidden; }
         <div class="history-list open" id="myTasksList"><div class="history-empty">Đang tải nhiệm vụ...</div></div>
         <div id="leaderTaskForm" style="display:none;margin-top:10px;padding:12px;border:1px solid var(--border);border-radius:10px">
           <b style="font-size:12px">Giao nhiệm vụ cho nhóm</b>
-          <select id="leaderTaskTeam" style="margin:8px 0"></select>
-          <input id="leaderTaskTitle" placeholder="Tên nhiệm vụ" maxlength="180">
+          <select id="leaderTaskTeam" aria-label="Chọn nhóm giao nhiệm vụ" style="margin:8px 0"></select>
+          <input id="leaderTaskTitle" placeholder="Tên nhiệm vụ" aria-label="Tên nhiệm vụ nhóm" maxlength="180">
           <textarea id="leaderTaskDesc" rows="2" placeholder="Mô tả" style="width:100%;margin:8px 0;padding:10px;border:1px solid var(--border-strong);border-radius:8px;font:inherit"></textarea>
           <button class="btn-main" style="padding:10px" onclick="createLeaderTask()">Giao cho cả nhóm</button>
         </div>

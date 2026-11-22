@@ -17,7 +17,7 @@
   .face-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
   .face-header a.back { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; min-height: 44px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; text-decoration: none; touch-action: manipulation; }
   .face-header a.back:hover { background: var(--surface-2); }
-  .face-header h2 { font-size: 17px; font-weight: 800; margin: 0; flex: 1; }
+  .face-header h1 { font-size: 17px; font-weight: 800; margin: 0; flex: 1; }
   .face-header p.sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
 
   /* Avatar card */
@@ -76,18 +76,18 @@
   .note { font-size: 12px; color: var(--muted); margin-top: 8px; padding: 8px 12px; background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: 8px; }
   .note b { color: var(--text); }
   .hidden-input { display: none; }
-  #btnBulkUpload { min-height: 40px; padding: 8px 14px !important; font-size: 13px !important; touch-action: manipulation; }
+  #btnBulkUpload { min-height: 44px; padding: 8px 14px !important; font-size: 13px !important; touch-action: manipulation; }
 
   @media (max-width: 480px) { .face-page { padding: 10px 8px calc(140px + env(safe-area-inset-bottom, 0px)); } .sticky-bottom .btn { flex: 1 1 100%; min-height: 44px; } }
 </style>
 </head>
 <body>
 
-<div class="face-page">
+<main class="face-page">
   <div class="face-header">
     <a class="back" href="checkin.html" onclick="if(window.app&&window.app.stopCamera)window.app.stopCamera()">← Quay lại Điểm danh</a>
     <div>
-      <h2>📸 Khuôn mặt & Ảnh đại diện</h2>
+      <h1>📸 Khuôn mặt & Ảnh đại diện</h1>
       <p class="sub">Cập nhật ảnh đại diện và nạp mẫu khuôn mặt để camera AI (ESP32-S3-CAM) nhận diện bạn nhanh, chính xác.</p>
     </div>
   </div>
@@ -150,7 +150,7 @@
     <button class="btn btn-danger" id="btnDeleteAll" style="display:none;">🗑️ Xóa dữ liệu khuôn mặt</button>
     <button class="btn btn-primary" id="btnSave">💾 Lưu dữ liệu khuôn mặt</button>
   </div>
-</div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=9"></script>
