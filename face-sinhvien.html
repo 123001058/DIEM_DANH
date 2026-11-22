@@ -161,7 +161,7 @@
   const escapeHtml = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   // ========================= STATE =========================
-  let currentUser = null, currentProfile = null, myMssv = null, myName = null, myAvatarUrl = null;
+  let currentUser = null, myMssv = null, myName = null, myAvatarUrl = null;
   let isModelLoaded = false, videoStarted = false;
   let latestDetection = null;
   let basePitch = null, baseMar = null;
@@ -291,7 +291,6 @@
     currentUser = session.session.user;
     const { data: prof, error } = await supabase.from('profiles').select('full_name, mssv, username').eq('user_id', currentUser.id).maybeSingle();
     if (error || !prof){ showResult('err', 'Không tải được hồ sơ. Vui lòng liên hệ Admin.'); return false; }
-    currentProfile = prof;
     myMssv = prof.mssv || '';
     myName = prof.full_name || prof.username || myMssv || '';
     if (!myMssv){ showResult('err', 'Tài khoản chưa có MSSV. Vui lòng liên hệ Admin.'); return false; }

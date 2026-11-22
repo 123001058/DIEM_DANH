@@ -1172,8 +1172,6 @@ async function refreshAll(){
 }
 
 window.backFromPastSession = async function() {
-  window._isViewingPastSession = false;
-  window._currentViewingSessionId = null;
   await loadSession();
   if (currentSession && currentSession.id) {
     await refreshAll();
@@ -1199,8 +1197,6 @@ window.viewPastSession = async function(sid, forceRefresh = false) {
   }
 
   // 2. Chuyển sang xem phiên trên toàn trang Dashboard to đầy đủ
-  window._isViewingPastSession = true;
-  window._currentViewingSessionId = String(sid);
   currentSession = sess;
 
   // Cấu hình giao diện to (Full Dashboard): Ẩn QR, dàn đều 100% chiều rộng

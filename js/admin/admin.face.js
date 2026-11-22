@@ -13,7 +13,6 @@ let adminFasnetLoading = false;
 let adminFaceMatcher = null;
 
 // Luồng Camera Quét Điểm danh (Mặc định cố định ESP32-S3)
-let adminCameraSource = 'esp32';
 let adminCameraActive = false;
 let adminEspMirrored = false;
 let adminInferenceRunning = false;
@@ -32,7 +31,6 @@ let adminUserManuallyStopped = false;
 // Bộ đệm hiệu năng & Temporal Smoothing chống giả mạo
 let adminFpsCounter = 0;
 let adminLastFpsTime = performance.now();
-let adminConsecutiveLiveHits = {}; // mssv/trackId -> số frame liên tiếp đạt LIVE
 let adminConsecutiveSpoofHits = 0;
 let adminLastCheckinTime = {}; // Chống spam điểm danh cùng 1 sinh viên trong thời gian ngắn
 
@@ -49,7 +47,6 @@ const adminSpoofTensorBuffer = new Float32Array(3 * 80 * 80);
 let enrollActiveMssv = '';
 let enrollActiveStudent = null;
 let enrollPhotos = []; // [{ id, url, descriptor, label, created_at }]
-let enrollCameraMode = 'upload'; // 'upload' | 'camera'
 let enrollWebcamStream = null;
 let enrollPendingPhoto = null; // { dataUrl, descriptor, detection }
 // =====================================================================
@@ -900,9 +897,7 @@ async function startAdminCamera(targetMode) {
 
     const placeholder = document.getElementById('adminCamPlaceholder');
 
-    adminCameraSource = 'esp32';
     adminCameraActive = true;
-    adminConsecutiveLiveHits = {};
     adminConsecutiveSpoofHits = 0;
     adminTrackingMssv = null;
     adminTrackingFrames = 0;
@@ -969,7 +964,6 @@ function stopAdminCamera() {
   adminLastUnknownFaceDataUrl = null;
 
   const img = document.getElementById('adminEspImg');
-  const video = document.getElementById('adminWebcamVideo');
   const placeholder = document.getElementById('adminCamPlaceholder');
   const canvas = document.getElementById('adminCamOverlayCanvas');
   const hudStatus = document.getElementById('adminCamHudStatus');
@@ -984,11 +978,6 @@ function stopAdminCamera() {
     img.src = '';
     img.removeAttribute('src');
     img.style.display = 'none';
-  }
-
-  if (video) {
-    video.srcObject = null;
-    video.style.display = 'none';
   }
 
   // XÓA SẠCH VÀ TRIỆT ĐỂ BOUNDING BOX TRÊN CANVAS
@@ -2503,7 +2492,6 @@ function renderEnrollPhotoGrid() {
 // 10. THÊM ẢNH MỚI: TẢI TỪ MÁY TÍNH HOẶC CHỤP CAMERA
 // =====================================================================
 function setEnrollInputMode(mode) {
-  enrollCameraMode = mode;
   const btnUpload = document.getElementById('btnEnrollModeUpload');
   const btnCam = document.getElementById('btnEnrollModeCamera');
   const boxUpload = document.getElementById('enrollUploadBox');

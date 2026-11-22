@@ -107,11 +107,6 @@ function navTo(viewName) {
 /* ==========================================================
    HỆ THỐNG THÔNG BÁO & NHẮC VIỆC CHO ADMIN (NOTIFICATION CENTER)
    ========================================================== */
-let adminPendingWorkData = {
-  leaveCount: 0,
-  resetCount: 0
-};
-
 function toggleAdminNotifyDropdown() {
   const dd = document.getElementById('adminNotifyDropdown');
   if (!dd) return;
@@ -154,9 +149,6 @@ async function checkAdminPendingWork() {
     const lCount = leaveCount || 0;
     const rCount = resetCount || 0;
     const total = lCount + rCount;
-
-    adminPendingWorkData.leaveCount = lCount;
-    adminPendingWorkData.resetCount = rCount;
 
     // Cập nhật Badge trên Menu bên trái
     if (navLeaveBadge) {

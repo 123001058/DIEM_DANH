@@ -20,11 +20,6 @@ function setTaskScopeFilter(scope) {
   applyTaskFilters();
 }
 
-// Giữ lại tương thích ngược nếu có hàm gọi switchTaskTab
-function switchTaskTab(tabType) {
-  setTaskScopeFilter(tabType);
-}
-
 function applyTaskFilters() {
   const grp = document.getElementById('taskFilterGroup')?.value || 'all';
   const st = document.getElementById('taskFilterStatus')?.value || 'all';
