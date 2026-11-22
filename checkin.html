@@ -1183,7 +1183,8 @@ body.student-menu-open { overflow: hidden; }
 <script>
 let currentUser = null, currentProfile = null;
 let currentSession = null, sessionToken = null;
-let deviceId = '', scanner = null, isScanning = false, refreshTimer = null;
+let deviceId = '', scanner = null, isScanning = false, isProcessingScan = false, refreshTimer = null;
+let chimeAudioCtx = null;
 let myLeaveCache = [];
 
 function getDeviceId(){
@@ -1199,6 +1200,7 @@ async function toggleCameraScanner(){ if (isScanning) stopCameraScanner(); else 
 
 async function startCameraScanner(){
   if (!window.Html5Qrcode) return showResult('error', 'Không tải được thư viện quét QR.');
+  isProcessingScan = false;
   document.getElementById('scannerWrapper').style.display = 'block';
   document.getElementById('scanBtn').style.display = 'none';
   const reticle = document.getElementById('scannerReticle');
@@ -1243,6 +1245,7 @@ async function stopCameraScanner(){
     try { await scanner.stop(); } catch(e){}
     isScanning = false;
   }
+  isProcessingScan = false;
   updateScanBtn();
 }
 
@@ -1271,9 +1274,11 @@ function parseQr(text){
 }
 
 async function onScanSuccess(decodedText){
+  if (isProcessingScan) return;
   const { s, t } = parseQr(decodedText);
   if (!t) return showResult('warning', 'Mã QR không đúng định dạng điểm danh.');
 
+  isProcessingScan = true;
   // Hiệu ứng bắt khung chớp xanh chuẩn iOS Camera
   const reticle = document.getElementById('scannerReticle');
   if (reticle) reticle.classList.add('detected');
@@ -1292,7 +1297,15 @@ async function onScanSuccess(decodedText){
 function playChime(){
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new Ctx();
+    if (!Ctx) return;
+    if (!chimeAudioCtx || chimeAudioCtx.state === 'closed') {
+      chimeAudioCtx = new Ctx();
+    }
+    if (chimeAudioCtx.state === 'suspended') {
+      const res = chimeAudioCtx.resume();
+      if (res && typeof res.catch === 'function') res.catch(() => {});
+    }
+    const ctx = chimeAudioCtx;
     const osc = ctx.createOscillator(), g = ctx.createGain();
     osc.frequency.setValueAtTime(587.33, ctx.currentTime);
     osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1);
@@ -1472,7 +1485,7 @@ async function doCheckin(){
       localStorage.setItem('saved_category', category);
     }
   } catch(e){ showResult('error', 'Lỗi kết nối: ' + e.message); }
-  finally { btn.disabled = false; btn.innerHTML = oldHTML; }
+  finally { isProcessingScan = false; btn.disabled = false; btn.innerHTML = oldHTML; }
 }
 function setStudentSidebarOpen(open,restoreFocus=true){
   const drawer=document.getElementById('studentSidebar');

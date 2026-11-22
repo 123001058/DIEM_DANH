@@ -328,6 +328,7 @@
       studentList.forEach(student => {
         const mssv = String(student.mssv).trim();
         const records = attendanceRecordsByMssv.get(mssv) || [];
+        if (student.is_active === false && records.length === 0) return;
         const team = perfStudentTeamMap.get(mssv) || null;
 
         // Tính điểm chuyên cần
@@ -353,7 +354,7 @@
           mssv: mssv,
           name: student.name || mssv,
           team: team,
-          teamName: team ? team.name : (student.class_name || 'Chưa vào nhóm'),
+          teamName: team ? team.name : (student.class_name || student.class || 'Chưa vào nhóm'),
           calcResult: calcResult,
           captainAdjustment: captainAdjustment,
           captainNotes: captainNotes,

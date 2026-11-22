@@ -254,6 +254,7 @@
       if (!isAdmin) {
         localStorage.setItem('selected_tkb_mssv', ownMssv);
         document.getElementById('studentSelectGroup')?.setAttribute('hidden', '');
+        document.getElementById('studentInfoBadge')?.removeAttribute('hidden');
         document.getElementById('studentSearchGroup')?.setAttribute('hidden', '');
         document.getElementById('tabToday')?.setAttribute('hidden', '');
         document.getElementById('tabFreeTime')?.setAttribute('hidden', '');
