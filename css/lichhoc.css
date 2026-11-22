@@ -103,6 +103,7 @@
 .student-badge-info {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 6px;
   font-size: 12.5px;
@@ -222,6 +223,7 @@
 .action-buttons {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
