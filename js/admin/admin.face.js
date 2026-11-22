@@ -2587,8 +2587,11 @@ async function processEnrollBatchQueue() {
 
       // 2. Tải vào thẻ Image
       const imgEl = new Image();
-      imgEl.src = dataUrl;
-      await new Promise(r => imgEl.onload = r);
+      await new Promise((resolve, reject) => {
+        imgEl.onload = resolve;
+        imgEl.onerror = () => reject(new Error('Không thể đọc dữ liệu ảnh'));
+        imgEl.src = dataUrl;
+      });
 
       // 3. Chạy phát hiện khuôn mặt với Face-API
       const detections = await faceapi.detectAllFaces(
@@ -2911,8 +2914,11 @@ async function validateAndPreviewPendingPhoto(dataUrl, label) {
 
   try {
     const imgEl = new Image();
-    imgEl.src = dataUrl;
-    await new Promise(r => imgEl.onload = r);
+    await new Promise((resolve, reject) => {
+      imgEl.onload = resolve;
+      imgEl.onerror = () => reject(new Error('Không thể đọc dữ liệu ảnh'));
+      imgEl.src = dataUrl;
+    });
 
     // Phát hiện khuôn mặt
     const detections = await faceapi.detectAllFaces(
@@ -2994,8 +3000,13 @@ async function validateAndPreviewPendingPhoto(dataUrl, label) {
 function clearPendingEnrollPhoto() {
   enrollPendingPhoto = null;
   const previewBox = document.getElementById('enrollPreviewCard');
+  const previewImg = document.getElementById('enrollPreviewImg');
   const fileInput = document.getElementById('enrollFileInput');
   if (previewBox) previewBox.style.display = 'none';
+  if (previewImg) {
+    previewImg.removeAttribute('src');
+    previewImg.style.display = 'none';
+  }
   if (fileInput) fileInput.value = '';
 }
 

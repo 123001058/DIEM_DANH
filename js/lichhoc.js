@@ -1146,7 +1146,7 @@
         } else {
           freeFilterWeek = 'week';
           currentWeekIndex = parseInt(val, 10);
-          updateWeekLabel();
+          updateWeekUI();
         }
         renderFreeTimeFilter();
       });
@@ -1263,7 +1263,7 @@
       `X-WR-CALNAME:TKB - ${currentStudent.name}`
     ];
 
-    currentStudent.schedule.forEach(item => {
+    currentStudent.schedule.forEach((item, idx) => {
       const dtStart = formatICalDate(item.ThoiGianBD);
       const dtEnd = formatICalDate(item.ThoiGianKT);
       const isCancelled = isCancelledSchedule(item.TinhTrang);
@@ -1274,7 +1274,7 @@
       const location = `${item.TenPhong}, ${item.TenCoSo}, ĐH Lạc Hồng`;
 
       icsContent.push('BEGIN:VEVENT');
-      icsContent.push(`UID:lhu_${currentStudent.mssv}_${item.ID}_${dtStart}@diemdanh.local`);
+      icsContent.push(`UID:lhu_${currentStudent.mssv}_${item.id ?? idx}_${dtStart}@diemdanh.local`);
       icsContent.push(`DTSTAMP:${formatICalDate(new Date().toISOString())}Z`);
       icsContent.push(`DTSTART:${dtStart}`);
       icsContent.push(`DTEND:${dtEnd}`);

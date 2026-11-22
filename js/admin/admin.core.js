@@ -131,6 +131,7 @@ async function checkAdminPendingWork() {
   const listEl = document.getElementById('adminNotifyList');
   const totalText = document.getElementById('adminNotifyTotalText');
   const navLeaveBadge = document.getElementById('navLeaveBadge');
+  const mobileNavLeaveBadge = document.getElementById('mobileNavLeaveBadge');
   const navResetBadge = document.getElementById('navPasswordResetBadge');
 
   try {
@@ -156,6 +157,10 @@ async function checkAdminPendingWork() {
       navLeaveBadge.style.background = lCount > 0 ? '#ef4444' : 'var(--surface-2)';
       navLeaveBadge.style.color = lCount > 0 ? '#ffffff' : 'var(--muted)';
       navLeaveBadge.style.fontWeight = lCount > 0 ? '800' : '600';
+    }
+    if (mobileNavLeaveBadge) {
+      mobileNavLeaveBadge.textContent = lCount;
+      mobileNavLeaveBadge.style.display = lCount > 0 ? 'inline-flex' : 'none';
     }
 
     if (navResetBadge) {

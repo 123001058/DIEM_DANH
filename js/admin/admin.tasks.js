@@ -1422,6 +1422,7 @@ function toast(type, title, text, duration = 4200){
 
   el.querySelector('.toast-close').addEventListener('click', () => _removeToast(item));
   _layoutToasts();
+  _ensureToastLoop();
 }
 
 function _layoutToasts(){
@@ -1452,8 +1453,9 @@ function _removeToast(item, dir = 1){
   _layoutToasts();
 }
 
+let _toastLoopRafId = null;
 let _lastToastTime = performance.now();
-requestAnimationFrame(function _toastLoop(now){
+function _toastLoop(now){
   const dt = now - _lastToastTime;
   _lastToastTime = now;
   if (!_lucianToastOpen) {
@@ -1463,8 +1465,18 @@ requestAnimationFrame(function _toastLoop(now){
       if (t.left <= 0) _removeToast(t);
     });
   }
-  requestAnimationFrame(_toastLoop);
-});
+  if (_lucianToastList.length > 0) {
+    _toastLoopRafId = requestAnimationFrame(_toastLoop);
+  } else {
+    _toastLoopRafId = null;
+  }
+}
+function _ensureToastLoop(){
+  if (_toastLoopRafId === null && _lucianToastList.length > 0) {
+    _lastToastTime = performance.now();
+    _toastLoopRafId = requestAnimationFrame(_toastLoop);
+  }
+}
 
 async function checkAuth(){
   const { data: auth } = await supabase.auth.getSession();
@@ -1576,7 +1588,7 @@ async function loadAttendance(){
     if (cleanNote === 'Không có dữ liệu tham gia' || cleanNote === 'Camera ESP32 điểm danh AI' || cleanNote.startsWith('Camera ESP32')) {
       cleanNote = '';
     }
-    const cat = r.category === 'Khuôn mặt' ? 'Admin' : (r.category || '');
+    const cat = r.category || '';
     // Hiển thị thời gian điểm danh thực tế (ưu tiên thời điểm đổi trạng thái gần nhất trong audit log)
     const effectiveTime = latestAuditMap[r.mssv] || r.created_at;
     attendanceMap[r.mssv] = {
@@ -1953,6 +1965,8 @@ function renderAttendanceMethodBadge(a) {
 
   if (cat === 'Admin' || cat === 'Admin Batch' || note.includes('Admin') || note.includes('Tích chọn') || note.includes('Thủ công')) {
     methodBadge = '<span style="display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:#fef3c7;color:#b45309;border:1px solid #fde68a">✍️ Tích chọn</span>';
+  } else if (cat === 'Khuôn mặt' && (rawStatus === 'có mặt' || rawStatus === 'đi muộn')) {
+    methodBadge = '<span style="display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd">📷 Quét mặt</span>';
   } else if (rawStatus === 'có mặt' || rawStatus === 'đi muộn') {
     const catLabel = cat && cat !== 'Đi học' && cat !== 'Khuôn mặt' ? ` (${escapeHtml(cat)})` : '';
     methodBadge = '<span style="display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0">📱 Quét QR' + catLabel + '</span>';
@@ -2384,8 +2398,10 @@ async function executeStatusChange(){
 
   // Cập nhật lại danh sách lịch sử hôm nay (để update các số liệu KPI/thẻ phiên)
   await loadTodayHistory();
-  // Đồng thời làm mới bảng chi tiết của phiên này nếu đang mở
-  await viewPastSession(sid, true);
+  // Đồng thời làm mới bảng chi tiết của phiên cũ nếu đang xem phiên không phải phiên hiện tại
+  if (!isCurrentActive) {
+    await viewPastSession(sid, true);
+  }
 
   _pendingStatusChange = null;
 
