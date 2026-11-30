@@ -2674,7 +2674,7 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
 ### [TLOG-078] Làm mới lịch tuần sau khi đồng bộ ME (TASK-067)
 - **Thời gian:** 2026-11-30 (Asia/Saigon)
 - **Kiểm tra mã nguồn:** lưới tuần là iframe `lichhoc.html?embed=1` và không query lại Supabase sau sync. Nút “Đồng bộ từ ME” cũng chỉ hỏi ME một ngày rồi gọi RPC thay toàn bộ bảng, trong khi luồng theo khoảng mới truy vấn nhiều tuần và xóa có giới hạn ngày.
-- **Thay đổi:** sync toàn kỳ thủ công/tự động nay dùng luồng theo khoảng cấu hình; sync riêng ngày từ Zalo giữ nguyên. Sau khi ghi thành công, các luồng sync một sinh viên, theo khoảng, và đồng bộ ngày đều làm mới iframe. Không làm mới khi RPC lỗi. Bổ sung test kiểm tra reload, ba điểm tích hợp và định tuyến full sync tránh RPC thay toàn bảng.
+- **Thay đổi:** sync toàn kỳ thủ công/tự động nay dùng luồng theo khoảng cấu hình; sync riêng ngày từ Zalo giữ nguyên. Sau khi ghi thành công, các luồng sync một sinh viên, theo khoảng, và đồng bộ ngày đều làm mới iframe. Không làm mới khi RPC lỗi. Bổ sung test kiểm tra reload, ba điểm tích hợp, định tuyến full sync tránh RPC thay toàn bảng và cache-buster script `admin.students.js?v=4`.
 - **Lệnh thực tế / kết quả:**
   - `node --check js/admin/admin.students.js; node --check js/lichhoc.js; node --check tests/test_schedule_sync_refresh.test.js` — exit 0.
   - `node tests/test_schedule_sync_refresh.test.js` — exit 0; output: `PASS: iframe refresh helper, three sync paths, and full-sync range routing verified.`
