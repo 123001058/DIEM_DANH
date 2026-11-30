@@ -2681,4 +2681,5 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - `git diff --check` — exit 0; chỉ cảnh báo Git sẽ chuẩn hóa LF sang CRLF cho hai tài liệu đã sửa.
 - **KNOWN:** helper gọi `location.reload()` khi iframe đã nạp cùng nguồn; fallback gán URL iframe nếu reload ném lỗi. Full sync route qua RPC có giới hạn khoảng thay vì RPC thay bảng. Test kiểm tra helper, điểm tích hợp và định tuyến.
 - **UNKNOWN:** lượt này không thực hiện đồng bộ trực tiếp với ME/Supabase trong phiên đăng nhập của người dùng; chưa chứng minh API ME trả lịch hay RPC live đã ghi số buổi nào. Cũng chưa kiểm tra bằng trình duyệt thật rằng iframe đã hiện lịch mới sau thao tác người dùng.
-- **Trạng thái:** VERIFYING; cần triển khai bản Web và kiểm tra bằng tài khoản thật trước khi kết luận end-to-end.
+- **Triển khai:** commit `e9d1c9f` được push fast-forward lên `main`. GitHub Actions run `46333246047` hoàn tất `success`. GET `https://123001058.github.io/DIEM_DANH/admin.html?verify=e9d1c9f` và `https://123001058.github.io/DIEM_DANH/js/admin/admin.students.js?v=4` đều HTTP 200; HTML và JS live khớp file local, HTML gọi cache version `v=4`.
+- **Trạng thái:** VERIFYING; phần sửa đã lên Web, còn thiếu xác minh đồng bộ ME/Supabase trực tiếp bằng tài khoản thật để kết luận end-to-end.

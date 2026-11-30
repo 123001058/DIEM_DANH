@@ -366,4 +366,4 @@ stateDiagram-v2
 
 ### TASK-067 — [VERIFYING] — 2026-11-30
 - Điều tra mã nguồn: lưới tuần là iframe độc lập nên không tự thấy DB mới sau sync. Nút “Đồng bộ từ ME” cũ chỉ hỏi ngày hiện tại rồi dùng RPC thay toàn bộ bảng, có nguy cơ xóa lịch các tuần khác.
-- Đã chuyển đồng bộ toàn kỳ thủ công/tự động sang luồng lấy đủ khoảng cấu hình và refresh iframe sau ghi thành công; nhánh đồng bộ một ngày từ Zalo giữ nguyên. TLOG-078: cú pháp/test điểm gọi PASS; chưa kiểm chứng ME/Supabase/browser thật, chưa đánh dấu DONE.
+- Đã chuyển đồng bộ toàn kỳ thủ công/tự động sang luồng lấy đủ khoảng cấu hình và refresh iframe sau ghi thành công; nhánh đồng bộ một ngày từ Zalo giữ nguyên. Commit `e9d1c9f` đã lên GitHub Pages; run `46333246047` PASS, HTML/JS live khớp local và cache `v=4`. TLOG-078 ghi kiểm thử; còn chờ thử đồng bộ ME/Supabase thật, chưa DONE.

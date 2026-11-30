@@ -1424,7 +1424,7 @@ ode -c js/admin/admin.attendance.js exit 0.
 - Kết quả TASK-066: TLOG-077 ghi toàn bộ Graphify trace, audit readonly, tests/benchmark. Bảo toàn FAS cho quick-enrollment unknown/too_far; skip ở identity nhập nhằng/invalid. Chỉ giới hạn retry refinement thất bại, không cache thành công. Source/logic PASS, trạng thái VERIFYING cho ca người dùng thật; cập nhật hosting v19 sau kiểm tra.
 
 ### [TASK-067] Làm mới lịch tuần sau khi đồng bộ ME (2026-11-30)
-- **Trạng thái:** `[VERIFYING]` — kiểm tra cú pháp và test tích hợp cục bộ PASS theo TLOG-078; chưa chạy ME/Supabase trong phiên đăng nhập thật.
+- **Trạng thái:** `[VERIFYING]` — cú pháp/test tích hợp PASS; commit `e9d1c9f` đã được GitHub Pages phục vụ đúng HTML/JS theo TLOG-078. Chưa chạy đồng bộ ME/Supabase trong phiên đăng nhập thật.
 - **Nguyên nhân đã xác định:** Hai luồng đồng bộ ghi `student_schedules` vào Supabase nhưng chỉ gọi `loadTodaySchoolSchedule()`. Lưới tuần trong `admin.html` là iframe `lichhoc.html?embed=1`, tự tải dữ liệu khi khởi tạo nên vẫn giữ bộ dữ liệu cũ sau sync thành công. Ngoài ra, nút “Đồng bộ từ ME” trước đây chỉ hỏi lịch cho ngày hiện tại rồi gọi RPC xóa/thay toàn bộ bảng, nên có thể làm mất lịch ngoài tuần được hỏi.
 - **Phạm vi:** `js/admin/admin.students.js`, `admin.html` (cache bust), `tests/test_schedule_sync_refresh.test.js`, và ba tài liệu quản trị. Không đổi API ME, phạm vi dữ liệu, điều kiện xóa/ghi của RPC hay giao thức thiết bị.
 - **Triển khai:** Nút “Đồng bộ từ ME” và đồng bộ tự động dùng cùng luồng kéo đủ từng tuần trong khoảng cấu hình, lưu bằng RPC có giới hạn khoảng và giữ lịch ngoài khoảng. Luồng đồng bộ riêng ngày từ Zalo vẫn giữ nguyên. Sau lưu thành công, báo cho iframe tải lại lịch từ Supabase; lựa chọn MSSV đã lưu trong localStorage được giữ.
