@@ -72,6 +72,7 @@ stateDiagram-v2
 | [TASK-051](file:///c:/Users/ACER/Documents/GitHub/DIEM_DANH/docs/AI_PLAN.md#task-051-lập-baseline-hồi-quy-web-điểm-danh-trước-tối-ưu) | Lập baseline hồi quy Web Điểm Danh trước tối ưu | `[VERIFYING]` | High | [TLOG-062](file:///c:/Users/ACER/Documents/GitHub/DIEM_DANH/docs/AI_TEST_LOG.md#tlog-062-baseline-suite-và-checklist-hồi-quy-web-task-051) (157 checks PASS; chờ kiểm thử luồng nghiệp vụ thủ công) | 2026-11-09 |
 | [TASK-052](file:///c:/Users/ACER/Documents/GitHub/DIEM_DANH/docs/AI_PLAN.md#task-052-vá-bảo-mật-xss-chuẩn-hóa-cache-buster-và-dọn-dẹp-mã-nguồn-web-frontend-gói-p0) | Vá bảo mật XSS, chuẩn hóa cache-buster và dọn dẹp mã nguồn Web Frontend (Gói P0) | `[VERIFYING]` | Critical | [TLOG-063](file:///c:/Users/ACER/Documents/GitHub/DIEM_DANH/docs/AI_TEST_LOG.md#tlog-063-kiểm-thử-vá-bảo-mật-xss-chuẩn-hóa-cache-buster-và-dọn-dead-code-frontend-task-052) (157 checks PASS; Copilot xác nhận lại kiểm tra tự động; chờ hồi quy UI thủ công) | 2026-11-09 |
 | [TASK-054](file:///c:/Users/ACER/Documents/GitHub/DIEM_DANH/docs/AI_PLAN.md#task-054-triển-khai-chế-độ-always-active-đồng-bộ-web-admin-kiosk-lcd-và-esp32-cam) | Triển khai chế độ Always-Active đồng bộ Web Admin, Kiosk LCD & ESP32-CAM | `[VERIFYING]` | High | [TLOG-064](file:///c:/Users/ACER/Documents/GitHub/DIEM_DANH/docs/AI_TEST_LOG.md#tlog-064-kiểm-thử-chế-độ-always-active-đồng-bộ-web-admin-kiosk-lcd--esp32-cam-task-054) (157 checks PASS, 2 firmware builds PASS; chờ nạp mạch thật) | 2026-11-09 |
+| TASK-067 | Làm mới lịch tuần sau khi đồng bộ ME | `[VERIFYING]` | High | [TLOG-078](AI_TEST_LOG.md#tlog-078-làm-mới-lịch-tuần-sau-khi-đồng-bộ-me-task-067) (test tích hợp cục bộ PASS; chưa xác nhận E2E tài khoản thật) | 2026-11-30 |
 
 ---
 
@@ -362,3 +363,7 @@ stateDiagram-v2
 
 ### TASK-066 — [VERIFYING] — 2026-11-19 — Web v19 đã được phục vụ
 - TLOG-077: a9dcaf4 đã push; Pages run44482948020completed/success. HTML/JSv19 live khớp mã đãtest. Đã hoàn tất cập nhật phần mềm; chưa xác nhận accuracy/độtrễ trên mặt người dùng. Không nạp lại ESP hoặc sửa dữ liệu hồ sơ.
+
+### TASK-067 — [VERIFYING] — 2026-11-30
+- Điều tra mã nguồn: lưới tuần là iframe độc lập nên không tự thấy DB mới sau sync. Nút “Đồng bộ từ ME” cũ chỉ hỏi ngày hiện tại rồi dùng RPC thay toàn bộ bảng, có nguy cơ xóa lịch các tuần khác.
+- Đã chuyển đồng bộ toàn kỳ thủ công/tự động sang luồng lấy đủ khoảng cấu hình và refresh iframe sau ghi thành công; nhánh đồng bộ một ngày từ Zalo giữ nguyên. TLOG-078: cú pháp/test điểm gọi PASS; chưa kiểm chứng ME/Supabase/browser thật, chưa đánh dấu DONE.

@@ -72,6 +72,17 @@ function getStoredSemesterDateRange() {
   return { start, end };
 }
 
+function refreshEmbeddedMeTimetable() {
+  const frame = document.getElementById('meTimetableFrame');
+  if (!frame || !frame.getAttribute('src')) return;
+  try {
+    frame.contentWindow.location.reload();
+  } catch (error) {
+    // Keep refresh working if the frame is temporarily unavailable.
+    frame.src = `lichhoc.html?embed=1&refresh=${Date.now()}`;
+  }
+}
+
 async function loadSemesterSettings() {
   try {
     let start = '2026-10-12';
@@ -884,6 +895,7 @@ async function syncStudentScheduleSingle(mssv) {
     if (syncErr || !syncRes?.ok) throw new Error(syncRes?.message || syncErr?.message || 'Lỗi lưu lịch.');
 
     toast('ok', 'Đồng bộ xong!', `Đã cập nhật ${syncRes.count} tiết học cho MSSV ${mssv}.`);
+    refreshEmbeddedMeTimetable();
     await renderStudentsTable();
     await loadTodaySchoolSchedule();
 
@@ -893,9 +905,9 @@ async function syncStudentScheduleSingle(mssv) {
   }
 }
 
-async function syncSchedulesForConfiguredRange() {
+async function syncSchedulesForConfiguredRange(sourceButton = null, quiet = false) {
   const range = getStoredSemesterDateRange();
-  const btn = document.getElementById('btnSyncRangeME');
+  const btn = sourceButton || document.getElementById('btnSyncRangeME');
   const oldText = btn ? btn.innerHTML : '';
   const progressEl = document.getElementById('schedRangeSyncProgress');
 
@@ -905,7 +917,7 @@ async function syncSchedulesForConfiguredRange() {
     progressEl.innerHTML = '<span class="spin"></span> Đang khởi tạo đồng bộ khoảng ngày ' + range.start + ' đến ' + range.end + '…';
   }
 
-  toast('info', 'Bắt đầu đồng bộ ME', `Đang đồng bộ TKB từ ${range.start} đến ${range.end} cho cả lớp.`);
+  if (!quiet) toast('info', 'Bắt đầu đồng bộ ME', `Đang đồng bộ TKB từ ${range.start} đến ${range.end} cho cả lớp.`);
 
   try {
     const list = students.filter(s => s.is_active !== false);
@@ -995,11 +1007,13 @@ async function syncSchedulesForConfiguredRange() {
     }
 
     localStorage.setItem('last_me_sync_range', Date.now().toString());
+    localStorage.setItem('last_me_sync', Date.now().toString());
     if (progressEl) {
       progressEl.innerHTML = `<span style="color:var(--ok)">✅ Đã đồng bộ thành công ${syncRes.count} tiết học trong khoảng ${range.start} → ${range.end}!</span>`;
     }
-    toast('ok', 'Đồng bộ hoàn tất!', `Đã cập nhật ${syncRes.count} tiết học cho ${successCount} sinh viên. Lịch ngoài khoảng này được giữ nguyên.`);
+    if (!quiet) toast('ok', 'Đồng bộ hoàn tất!', `Đã cập nhật ${syncRes.count} tiết học cho ${successCount} sinh viên. Lịch ngoài khoảng này được giữ nguyên.`);
 
+    refreshEmbeddedMeTimetable();
     await loadTodaySchoolSchedule();
     return true;
 
@@ -1017,6 +1031,7 @@ async function syncSchedulesForConfiguredRange() {
 
 async function syncSchedulesFromME(isAuto=false,targetDate=null,preserveOtherDays=false,sourceButton=null,quietSuccess=false){
   const btn=sourceButton||document.getElementById('btnSyncME');const oldText=btn?btn.innerHTML:'';
+  if (!targetDate) return syncSchedulesForConfiguredRange(btn, isAuto);
   if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span> Đang đồng bộ…';}
   if(!isAuto)toast('info','Đang kết nối ME…','Đang lấy thời khóa biểu '+(targetDate?'ngày '+targetDate:'mới nhất')+' cho '+(students?.length||31)+' sinh viên.');
   try{
@@ -1064,6 +1079,7 @@ async function syncSchedulesFromME(isAuto=false,targetDate=null,preserveOtherDay
       localStorage.setItem('last_me_sync',Date.now().toString());
       toast('ok','Đã đồng bộ xong!',`Đã cập nhật ${data.count} tiết học từ ME.`);
     }
+    refreshEmbeddedMeTimetable();
     await loadTodaySchoolSchedule();
     return true;
   }catch(err){console.error('syncSchedulesFromME error:',err);toast('err','Đồng bộ thất bại',err.message);return false;}

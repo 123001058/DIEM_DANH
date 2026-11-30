@@ -2670,3 +2670,15 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
 - Python so body source với HEAD: evaluateAdminFaceIdentity, executeFaceCheckin, triggerEspBuzzer, playAdminSuccessBeep, toggleAdminSound giữ nguyên. Không đổi điều kiện nhận diện/còi/debounce4s hoặc firmware/DB. `git diff --check`: exit0, chỉ cảnh báo LF/CRLF.
 - KNOWN: Graphify trace, tests và model benchmark PASS; điểm nhấp nháy nhân tạo đã chặn trong test, gate ambiguity có refinement giữ nguyên an toàn. UNKNOWN: mặt người dùng/cự ly/ánh sáng sau bản sửa và false accept/reject thực tế. Giữ VERIFYING đến khi người dùng kiểm thử; chuẩn bị push/deploy GitHub đúng nơi đã được xác nhận ở TASK-065.
 - Deployment TASK-066: commit a9dcaf4 pushed fast-forward từ83a6f3d lên main. GitHub Pages run44482948020 ban đầu in_progress/live còn sourcecũ; sau20s completed/success đúng a9dcaf4. GET admin.html?verify=a9dcaf4 và js/admin/admin.face.js?v=19 trảHTTP200; so sauchuẩnhóanewline khớp toàn bộ source đãtest. URLrun https://github.com/123001058/DIEM_DANH/actions/runs/44482948020 . Đã cập nhật Web GitHub, không nạp firmware/ghi điểm danh thật. Bổ sung log local sau deploy; phần nhận mặt người dùng vẫn VERIFYING.
+
+### [TLOG-078] Làm mới lịch tuần sau khi đồng bộ ME (TASK-067)
+- **Thời gian:** 2026-11-30 (Asia/Saigon)
+- **Kiểm tra mã nguồn:** lưới tuần là iframe `lichhoc.html?embed=1` và không query lại Supabase sau sync. Nút “Đồng bộ từ ME” cũng chỉ hỏi ME một ngày rồi gọi RPC thay toàn bộ bảng, trong khi luồng theo khoảng mới truy vấn nhiều tuần và xóa có giới hạn ngày.
+- **Thay đổi:** sync toàn kỳ thủ công/tự động nay dùng luồng theo khoảng cấu hình; sync riêng ngày từ Zalo giữ nguyên. Sau khi ghi thành công, các luồng sync một sinh viên, theo khoảng, và đồng bộ ngày đều làm mới iframe. Không làm mới khi RPC lỗi. Bổ sung test kiểm tra reload, ba điểm tích hợp và định tuyến full sync tránh RPC thay toàn bảng.
+- **Lệnh thực tế / kết quả:**
+  - `node --check js/admin/admin.students.js; node --check js/lichhoc.js; node --check tests/test_schedule_sync_refresh.test.js` — exit 0.
+  - `node tests/test_schedule_sync_refresh.test.js` — exit 0; output: `PASS: iframe refresh helper, three sync paths, and full-sync range routing verified.`
+  - `git diff --check` — exit 0; chỉ cảnh báo Git sẽ chuẩn hóa LF sang CRLF cho hai tài liệu đã sửa.
+- **KNOWN:** helper gọi `location.reload()` khi iframe đã nạp cùng nguồn; fallback gán URL iframe nếu reload ném lỗi. Full sync route qua RPC có giới hạn khoảng thay vì RPC thay bảng. Test kiểm tra helper, điểm tích hợp và định tuyến.
+- **UNKNOWN:** lượt này không thực hiện đồng bộ trực tiếp với ME/Supabase trong phiên đăng nhập của người dùng; chưa chứng minh API ME trả lịch hay RPC live đã ghi số buổi nào. Cũng chưa kiểm tra bằng trình duyệt thật rằng iframe đã hiện lịch mới sau thao tác người dùng.
+- **Trạng thái:** VERIFYING; cần triển khai bản Web và kiểm tra bằng tài khoản thật trước khi kết luận end-to-end.
