@@ -1004,6 +1004,15 @@ body.student-menu-open { overflow: hidden; }
 .quiz-review-opt.is-wrong { background:#fee2e2; border-color:#fca5a5; color:#991b1b; }
 .quiz-review-tag { font-size:11px; font-weight:800; white-space:nowrap; }
 .quiz-explanation { margin-top:10px; padding:9px 11px; border-radius:8px; background:var(--surface-2); font-size:12.5px; color:var(--text); line-height:1.45; }
+.quiz-question-img-wrap { margin:0 0 12px; padding:8px; border:1px solid var(--border); border-radius:10px; background:var(--surface-2); text-align:center; }
+.quiz-question-img-wrap.compact { margin:0 0 8px; padding:6px; }
+.quiz-question-img { max-width:100%; max-height:260px; border-radius:6px; object-fit:contain; cursor:zoom-in; display:block; margin:0 auto; }
+.quiz-question-img-wrap.compact .quiz-question-img { max-height:170px; }
+.quiz-question-img-hint { font-size:11px; color:var(--muted); margin-top:5px; font-weight:600; }
+.quiz-img-lightbox { position:fixed; inset:0; z-index:9999; background:rgba(15,23,42,0.88); display:none; align-items:center; justify-content:center; padding:16px; }
+.quiz-img-lightbox.show { display:flex; }
+.quiz-img-lightbox img { max-width:96vw; max-height:90vh; border-radius:10px; background:#fff; box-shadow:0 20px 50px rgba(0,0,0,0.45); object-fit:contain; }
+.quiz-img-lightbox-close { position:absolute; top:14px; right:16px; width:44px; height:44px; border-radius:50%; border:0; background:rgba(255,255,255,0.2); color:#fff; font-size:26px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
 </style>
 <script src="js/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1891,6 +1900,6 @@ window.addEventListener('beforeunload', () => {
 });
 init();
 </script>
-<script src="js/student.quiz.js?v=1"></script>
+<script src="js/student.quiz.js?v=4"></script>
 </body>
 </html>

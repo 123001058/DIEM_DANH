@@ -2701,3 +2701,80 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
 - **KNOWN:** Toàn bộ schema, RLS, seed 55 câu, RPC server-side random câu hỏi + đáp án, anti-F5 resume, chấm điểm và Admin RPCs đã chạy kiểm chứng trực tiếp trên Supabase Cloud thật (ROLLBACK sạch); JS syntax và DOM integration PASS.
 - **UNKNOWN:** Chưa đăng nhập trình duyệt thật (Admin & Sinh viên) để bấm thao tác UI end-to-end trên hosting live và chưa push GitHub Pages.
 - **Trạng thái:** `[VERIFYING]` chờ người dùng nghiệm thu UI trên trình duyệt / push GitHub Pages.
+
+### [TLOG-082] Câu hỏi kèm hình ảnh sơ đồ sân PDF & chuẩn bị phát hành GitHub Pages (TASK-068)
+- **Thời gian:** 2026-12-07 (Asia/Ho_Chi_Minh)
+- **Thay đổi đã kiểm chứng:**
+  - Trích xuất 4 sơ đồ sân từ `ABU_Robocon_2027_V1.1 (1).pdf` (trang 8, 9, 15, 19) và tối ưu RGB ≤1200px tại `images/robocon2027/fig1_field_overview.png` (278.8 KB), `fig2_field_dimensions.png` (352.5 KB), `fig3_labeled_areas.png` (234.2 KB), `fig4_sky_block_layout.png` (91.9 KB).
+  - Gắn `image_url` cho 19 câu hỏi sa hình/khu vực trong `data/robocon_2027_quiz_bank.json` (chọn lọc ảnh không lộ đáp án) và cập nhật `20261207120100_seed_robocon_2027_quiz_bank.sql`.
+  - Migration `supabase/migrations/20261207160000_robocon_quiz_question_images.sql`: thêm cột `image_url` vào `robocon_quiz_questions`, trả `image_url` qua `_robocon_quiz_build_client_questions` (giữ nguyên ẩn đáp án/giải thích) & `_robocon_quiz_finalize_and_review`, cập nhật `start_robocon_quiz_attempt`, `admin_upsert_quiz_question` (11 tham số) và `admin_import_quiz_questions`. Đã áp dụng lên Supabase Cloud (`total_with_img = 19`).
+  - Frontend (`js/student.quiz.js?v=4`, `js/admin/admin.quiz.js?v=4`, `checkin.html`, `admin.html`, `css/admin.css`): hiển thị sơ đồ sân dưới câu hỏi & màn xem lại bài, hỗ trợ bấm phóng to toàn màn hình (`openQuizImageLightbox`), và preset chọn sơ đồ trong modal sửa câu hỏi Admin.
+- **Lệnh thực tế / kết quả:**
+  - `supabase db query --linked -f supabase/migrations/20261207160000_robocon_quiz_question_images.sql --output json` + `supabase migration repair --linked --status applied 20261207160000` + re-seed `20261207120100` — exit 0; `total_with_img = 19`.
+  - Kiểm thử DB trong transaction `ROLLBACK`: `DIAGRAM_QUIZ_DB_CHECKS_PASSED` (exit 0) — `start_robocon_quiz_attempt` và `submit_robocon_quiz_attempt` trả `image_url` khớp nhau và không lộ `correct_index`/`option_order`/`explanation`.
+  - `node tests/test_robocon_quiz.test.js` — exit 0; `Total passed: 13`.
+  - `node tests/e2e_performance_evaluations.test.js` — exit 0; `72/72` PASS.
+  - `git diff --check` — exit 0.
+- **Trạng thái:** `[VERIFYING]` sẵn sàng push lên GitHub Pages để người dùng kiểm tra UI live.
+
+### [TLOG-080] Bổ sung Nút xóa, Lịch sử và Admin tự làm bài (TASK-068)
+- **Thời gian:** 2026-12-07 (Asia/Ho_Chi_Minh)
+- **Phát hiện trước khi sửa:** Kiểm tra `public.admin_mssv` đối chiếu `public.students` trên DB thật cho thấy 4/10 tài khoản Admin (`anhvu`, `thaytai`, `thayvu`, `kiosk_01`) không nằm trong `students`, nên FK `robocon_quiz_attempts_mssv_fkey` sẽ chặn Admin làm bài.
+- **Thay đổi:**
+  - Migration `supabase/migrations/20261207140000_robocon_quiz_admin_play_history_delete.sql`: gỡ FK sang `students`, thêm `admin_delete_quiz_round`, `admin_delete_quiz_attempt`, `admin_get_quiz_history`, và cập nhật `admin_get_quiz_dashboard` (kèm `attempt_count` và hiển thị Admin thi với badge `Admin`).
+  - Tham số hóa `js/student.quiz.js?v=2` (`rootId`, `onSubmitted`, fallback thông báo `toast`) để mount trực tiếp vào `#adminSelfQuizRoot` trong `admin.html` (không duplicate logic thi).
+  - Mở rộng `admin.html`, `css/admin.css` và `js/admin/admin.quiz.js?v=2` với 4 tab (`Đợt thi & Kết quả`, `Lịch sử`, `Làm bài kiểm tra`, `Ngân hàng câu hỏi`), nút xóa đợt (kèm cảnh báo số bài bị xóa) và nút xóa từng lượt làm bài.
+- **Lệnh thực tế / kết quả:**
+  - `supabase db query --linked -f supabase/migrations/20261207140000_robocon_quiz_admin_play_history_delete.sql --output json` + `supabase migration repair --linked --status applied 20261207140000` — exit 0.
+  - Kiểm thử DB thật trong transaction `ROLLBACK`: `ADMIN_PLAY_HISTORY_DELETE_PASSED` (exit 0) — tài khoản Admin không nằm trong `students` tự mở đợt, làm bài, nộp bài thành công, xuất hiện trong `admin_get_quiz_dashboard` và `admin_get_quiz_history` với `is_admin=true`; tài khoản sinh viên thường gọi `admin_delete_quiz_attempt`/`admin_delete_quiz_round` bị từ chối (`ok: false`); Admin xóa lượt làm bài & xóa đợt thành công.
+  - `node tests/test_robocon_quiz.test.js` — exit 0; `Total passed: 11`.
+  - `node tests/e2e_performance_evaluations.test.js` — exit 0; `72/72` PASS.
+  - `git diff --check` — exit 0.
+- **Trạng thái:** `[VERIFYING]` chờ người dùng test trên trình duyệt thật / push GitHub Pages.
+
+### [TLOG-081] Rà soát ngân hàng 55 câu, chuyển sang mở đợt thủ công theo chủ đề & xuất Excel (TASK-068)
+- **Thời gian:** 2026-12-07 (Asia/Ho_Chi_Minh)
+- **Thay đổi đã kiểm chứng:**
+  - `data/robocon_2027_quiz_bank.json` & `supabase/migrations/20261207120100_seed_robocon_2027_quiz_bank.sql`: rà soát và viết lại toàn bộ 55 câu hỏi (`RB27-Q01`..`RB27-Q55`) đối chiếu `ABU_Robocon_2027_V1.1 (1).pdf` (trang 6–41), tách các câu hỏi ghép nhiều chủ đề thành 1 điểm luật rõ ràng (như `RB27-Q09`, `RB27-Q15`, `RB27-Q22`, `RB27-Q52`, `RB27-Q53`, `RB27-Q55`), cân bằng `correct_index`, không có đáp án phụ thuộc vị trí, và seed đủ 55 câu `is_active = true` lên Supabase.
+  - `supabase/migrations/20261207150000_robocon_quiz_manual_rounds.sql`: bỏ hoàn toàn tự động tạo 2 đợt/tuần (`DROP FUNCTION IF EXISTS public.ensure_current_weekly_quiz_round()`), gỡ gọi auto-round trong `get_student_quiz_overview()`, `admin_get_quiz_dashboard(uuid)`, `admin_get_quiz_history(int)`, xóa các đợt `mode='auto'` có 0 bài làm, thêm cột `category_filter` vào `robocon_quiz_rounds`, cập nhật `admin_open_quiz_round` 5 tham số (`p_category_filter`) và lọc câu hỏi theo `category_filter` trong `start_robocon_quiz_attempt`.
+  - `admin.html`, `checkin.html`, `js/admin/admin.quiz.js?v=3`, `js/student.quiz.js?v=3`: bỏ toàn bộ copy lịch cố định tuần, thêm `#quizNewRoundCategory` trong `#quizOpenRoundModal`, hiển thị chủ đề đợt, thêm nút `#btnExportQuizExcel` (`exportAdminQuizRoundExcel()` dùng SheetJS `window.XLSX`).
+- **Lệnh thực tế / kết quả:**
+  - `supabase db query --linked -f ".../verify_quiz_v3.sql" --output json` (chạy trong transaction `BEGIN ... ROLLBACK` trên DB linked thật với tài khoản SV `125001343` và Admin không thuộc `students` `anhvu`) — exit 0:
+    ```json
+    {
+      "status": "ALL_QUIZ_V3_DB_CHECKS_PASSED",
+      "active_q": 55,
+      "cat_q": 9,
+      "rounds_before": 1,
+      "rounds_after_overview": 1,
+      "auto_rounds_after": 0,
+      "admin_score": "3/5",
+      "student_score": "5/5",
+      "student_denied_open": true,
+      "student_denied_del_att": true,
+      "student_denied_del_rnd": true,
+      "remaining_attempts_after_del": 0
+    }
+    ```
+    Xác nhận: `get_student_quiz_overview()` và `admin_get_quiz_dashboard`/`admin_get_quiz_history` không tự tạo đợt `AUTO-...`; Admin mở đợt `category_filter = 'Tính điểm & Thắng thua'` chọn đúng 5/9 câu thuộc chủ đề đó, xáo trộn `options` theo `option_order`, ẩn `correct_index`/`option_order`/`explanation` khỏi payload client và chấm đúng `3/5` (Admin không nằm trong `students`) & `5/5` (SV); SV gọi `admin_open_quiz_round`, `admin_delete_quiz_attempt`, `admin_delete_quiz_round` bị từ chối; Admin xóa lượt làm bài và xóa đợt sạch sẽ (`remaining_attempts_after_del: 0`), sau đó `ROLLBACK`.
+  - `node tests/test_robocon_quiz.test.js` — exit 0; `Total passed: 12` (bao gồm kiểm tra 55 câu JSON, không tự tạo đợt trong 3 RPCs, hỗ trợ `category_filter` trong migration `20261207150000`, `#quizNewRoundCategory`, `#btnExportQuizExcel`, `student.quiz.js?v=3`, `admin.quiz.js?v=3`, `node --check`, inline script `checkin.html`, và 0 file đóng băng `FRZ-001`..`FRZ-005` bị sửa).
+  - `node tests/e2e_performance_evaluations.test.js` — exit 0; `72/72` PASS (`Pass Rate: 100.0%`).
+  - `git diff --check` — exit 0 (chỉ có cảnh báo LF→CRLF của Git trên Windows).
+- **KNOWN:** Toàn bộ 55 câu hỏi đã rà soát + seed lên Supabase Cloud; logic bỏ auto-round, lọc chủ đề `category_filter`, trộn đáp án, chấm điểm, phân quyền xóa đợt/lượt làm bài và Admin tự làm bài đã xác minh trong transaction thật; 12/12 assertions quiz và 72/72 tests đánh giá hiệu suất PASS.
+- **UNKNOWN:** Chưa đăng nhập trình duyệt thật để bấm thao tác mở đợt chọn chủ đề, làm bài và tải file `.xlsx` từ nút `#btnExportQuizExcel` trên hosting live (chưa push GitHub Pages).
+- **Trạng thái:** `[VERIFYING]` chờ người dùng nghiệm thu UI trên trình duyệt / push GitHub Pages.
+
+### [TLOG-082] Câu hỏi kèm hình ảnh sơ đồ sân PDF & chuẩn bị phát hành GitHub Pages (TASK-068)
+- **Thời gian:** 2026-12-07 (Asia/Ho_Chi_Minh)
+- **Thay đổi đã kiểm chứng:**
+  - Trích xuất 4 sơ đồ sân từ `ABU_Robocon_2027_V1.1 (1).pdf` (trang 8, 9, 15, 19) và tối ưu RGB ≤1200px tại `images/robocon2027/fig1_field_overview.png` (278.8 KB), `fig2_field_dimensions.png` (352.5 KB), `fig3_labeled_areas.png` (234.2 KB), `fig4_sky_block_layout.png` (91.9 KB).
+  - Gắn `image_url` cho 19 câu hỏi sa hình/khu vực trong `data/robocon_2027_quiz_bank.json` (chọn lọc ảnh không lộ đáp án) và cập nhật `20261207120100_seed_robocon_2027_quiz_bank.sql`.
+  - Migration `supabase/migrations/20261207160000_robocon_quiz_question_images.sql`: thêm cột `image_url` vào `robocon_quiz_questions`, trả `image_url` qua `_robocon_quiz_build_client_questions` (giữ nguyên ẩn đáp án/giải thích) & `_robocon_quiz_finalize_and_review`, cập nhật `start_robocon_quiz_attempt`, `admin_upsert_quiz_question` (11 tham số) và `admin_import_quiz_questions`. Đã áp dụng lên Supabase Cloud (`total_with_img = 19`).
+  - Frontend (`js/student.quiz.js?v=4`, `js/admin/admin.quiz.js?v=4`, `checkin.html`, `admin.html`, `css/admin.css`): hiển thị sơ đồ sân dưới câu hỏi & màn xem lại bài, hỗ trợ bấm phóng to toàn màn hình (`openQuizImageLightbox`), và preset chọn sơ đồ trong modal sửa câu hỏi Admin.
+- **Lệnh thực tế / kết quả:**
+  - `supabase db query --linked -f supabase/migrations/20261207160000_robocon_quiz_question_images.sql --output json` + `supabase migration repair --linked --status applied 20261207160000` + re-seed `20261207120100` — exit 0; `total_with_img = 19`.
+  - Kiểm thử DB trong transaction `ROLLBACK`: `DIAGRAM_QUIZ_DB_CHECKS_PASSED` (exit 0) — `start_robocon_quiz_attempt` và `submit_robocon_quiz_attempt` trả `image_url` khớp nhau và không lộ `correct_index`/`option_order`/`explanation`.
+  - `node tests/test_robocon_quiz.test.js` — exit 0; `Total passed: 13`.
+  - `node tests/e2e_performance_evaluations.test.js` — exit 0; `72/72` PASS.
+  - `git diff --check` — exit 0.
+- **Trạng thái:** `[VERIFYING]` sẵn sàng push lên GitHub Pages để người dùng kiểm tra UI live.

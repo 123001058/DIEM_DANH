@@ -1433,22 +1433,24 @@ ode -c js/admin/admin.attendance.js exit 0.
 
 ---
 
-### [TASK-068] Kiểm tra Luật ABU Robocon 2027 định kỳ (2 đợt/tuần + Admin mở đợt + Random câu hỏi & đáp án)
+### [TASK-068] Kiểm tra Luật ABU Robocon 2027 (Admin mở đợt theo chủ đề + Random câu hỏi & đáp án + Xuất Excel)
 
 - **Ngày tạo:** 2026-12-07
 - **Mức độ ưu tiên:** High
-- **Mục tiêu:** Xây dựng module kiểm tra luật ABU Robocon 2027 từ file `ABU_Robocon_2027_V1.1 (1).pdf` với 2 đợt tự động cố định mỗi tuần (T2–T4, T5–CN theo giờ VN) và khả năng Admin bấm mở/đóng đợt bất kỳ; random cả câu hỏi lẫn thứ tự đáp án A/B/C/D trên Supabase RPC, chấm điểm server-side và lưu lịch sử làm bài.
+- **Mục tiêu:** Xây dựng module kiểm tra luật ABU Robocon 2027 từ file `ABU_Robocon_2027_V1.1 (1).pdf` (55 câu hỏi chuẩn hóa từng điểm luật), Admin mở đợt thủ công theo nhu cầu và có thể lọc theo chủ đề (`category_filter`), xuất bảng điểm Excel (.xlsx), random cả câu hỏi lẫn thứ tự đáp án A/B/C/D trên Supabase RPC, chấm điểm server-side và lưu lịch sử làm bài.
 - **Phạm vi tác động:**
-  - `data/robocon_2027_quiz_bank.json` (ngân hàng 55 câu hỏi chuẩn xác từ PDF V1.1)
+  - `data/robocon_2027_quiz_bank.json` (ngân hàng 55 câu hỏi chuẩn xác từ PDF V1.1, mỗi câu 1 điểm luật rõ ràng)
   - `supabase/migrations/20261207120000_robocon_rule_quiz.sql` (3 bảng, RLS, 11 RPCs)
-  - `supabase/migrations/20261207120100_seed_robocon_2027_quiz_bank.sql` (seed câu hỏi idempotent)
-  - `checkin.html`, `js/student.quiz.js` (giao diện làm bài sinh viên)
-  - `admin.html`, `js/admin/admin.core.js`, `js/admin/admin.quiz.js` (dashboard quản trị đợt thi, kết quả, ngân hàng câu hỏi)
+  - `supabase/migrations/20261207120100_seed_robocon_2027_quiz_bank.sql` (seed 55 câu hỏi idempotent)
+  - `supabase/migrations/20261207140000_robocon_quiz_admin_play_history_delete.sql` (gỡ FK sang students để Admin thi được, thêm xóa đợt, xóa lượt làm bài, lịch sử tổng hợp)
+  - `supabase/migrations/20261207150000_robocon_quiz_manual_rounds.sql` (bỏ hoàn toàn tự tạo đợt tuần, thêm `category_filter` cho `robocon_quiz_rounds`, `admin_open_quiz_round`, `start_robocon_quiz_attempt` và overview/dashboard/history)
+  - `checkin.html`, `js/student.quiz.js?v=3` (giao diện làm bài dùng chung cho SV & Admin, hiển thị badge chủ đề)
+  - `admin.html`, `css/admin.css`, `js/admin/admin.core.js?v=8`, `js/admin/admin.quiz.js?v=3` (4 tab: Đợt thi & Kết quả + `#btnExportQuizExcel`, Lịch sử, Làm bài kiểm tra, Ngân hàng câu hỏi, `#quizNewRoundCategory` + nút Xóa)
   - `tests/test_robocon_quiz.test.js`, `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
 - **Ràng buộc & Bảo vệ đóng băng:** Không chạm bất kỳ file nào thuộc `FRZ-001`..`FRZ-005` (`esp32_kiosk/*`, `esp32_cam_ai/*`, `supabase/functions/admin-reset-password/*`, `js/admin/admin.face.js`).
 - **Tiêu chí nghiệm thu (DoD):**
-  - [ ] Ngân hàng câu hỏi JSON >= 50 câu bám sát PDF V1.1, mỗi câu đủ 4 đáp án độc lập vị trí, có `rule_reference` và `explanation`.
-  - [ ] SQL migration có 3 bảng, `ENABLE ROW LEVEL SECURITY` chặn sinh viên đọc trực tiếp bảng đáp án, RPC `start_robocon_quiz_attempt` random cả câu hỏi và `option_order`, lưu snapshot chống F5 đổi đề và không trả `correct_index`.
-  - [ ] RPC `ensure_current_weekly_quiz_round` tạo đúng 2 đợt/tuần theo múi giờ `Asia/Ho_Chi_Minh`; Admin có thể mở/đóng đợt bất kỳ, thêm/sửa/xóa/import JSON câu hỏi và xem bài làm từng sinh viên.
-  - [ ] Toàn bộ cú pháp JS/HTML, kiểm thử `tests/test_robocon_quiz.test.js`, hồi quy `FRZ-*` và `git diff --check` PASS 100%.
-- **Phương án kiểm thử:** `node tests/test_robocon_quiz.test.js`, `node --check`, `git diff --check` và kiểm tra trạng thái push migration Supabase.
+  - [x] Ngân hàng câu hỏi JSON 55 câu bám sát PDF V1.1, mỗi câu tập trung 1 điểm luật rõ ràng, đủ 4 đáp án độc lập vị trí, có `rule_reference` và `explanation`.
+  - [x] SQL migration có 3 bảng, `ENABLE ROW LEVEL SECURITY` chặn sinh viên đọc trực tiếp bảng đáp án, RPC `start_robocon_quiz_attempt` lọc theo `category_filter` (nếu có), random cả câu hỏi và `option_order`, lưu snapshot chống F5 đổi đề và không trả `correct_index`.
+  - [x] Bỏ hoàn toàn tự động tạo đợt cố định mỗi tuần (`ensure_current_weekly_quiz_round` đã drop); Admin mở/đóng/xóa đợt bất kỳ theo nhu cầu & chủ đề, xuất Excel bảng điểm, thêm/sửa/xóa/import JSON câu hỏi và tự làm bài kiểm tra.
+  - [x] Toàn bộ cú pháp JS/HTML, kiểm thử DB `ROLLBACK`, `tests/test_robocon_quiz.test.js` (12/12), `tests/e2e_performance_evaluations.test.js` (72/72), hồi quy `FRZ-*` và `git diff --check` PASS 100%.
+- **Phương án kiểm thử:** Transaction `BEGIN ... ROLLBACK` trên Supabase linked DB, `node tests/test_robocon_quiz.test.js`, `node tests/e2e_performance_evaluations.test.js`, `node --check`, `git diff --check`.

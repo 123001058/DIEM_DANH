@@ -1,11 +1,13 @@
 /* =====================================================================
    LH-NaviX Student — student.quiz.js
-   Kiểm tra Luật ABU Robocon 2027 (2 đợt tự động/tuần + đợt Admin mở)
+   Kiểm tra Luật ABU Robocon 2027 (các đợt Admin mở theo nhu cầu)
    Random câu hỏi & đáp án hoàn toàn ở server-side (Supabase RPC).
    ===================================================================== */
 
 (function () {
   const quizState = {
+    rootId: 'studentQuizRoot',
+    onSubmitted: null,
     overview: null,
     activeAttempt: null, // { attempt_id, round_title, questions, answers, expires_at, ... }
     currentIndex: 0,
@@ -15,6 +17,65 @@
     reviewData: null,
     serverOffsetMs: 0
   };
+
+  function notifyQuizError(msg) {
+    if (typeof showResult === 'function') {
+      showResult('error', qEscape(msg));
+    } else if (typeof toast === 'function') {
+      toast('Lỗi kiểm tra luật', msg, 'error');
+    } else {
+      alert(msg);
+    }
+  }
+
+  function safeQuizImageUrl(url) {
+    const u = String(url ?? '').trim();
+    if (!u) return '';
+    if (/^images\/[a-zA-Z0-9_.\-/]+$/i.test(u) || /^https:\/\/[^\s"'<>]+$/i.test(u)) {
+      return u;
+    }
+    return '';
+  }
+
+  function renderQuizImageBlock(url, compact) {
+    const safe = safeQuizImageUrl(url);
+    if (!safe) return '';
+    const esc = qEscape(safe);
+    return `
+      <div class="quiz-question-img-wrap ${compact ? 'compact' : ''}">
+        <img src="${esc}" alt="Sơ đồ sân ABU Robocon 2027" class="quiz-question-img" loading="lazy" onclick="openQuizImageLightbox('${esc}')">
+        <div class="quiz-question-img-hint">🔍 Bấm vào sơ đồ để phóng to</div>
+      </div>
+    `;
+  }
+
+  function openQuizImageLightbox(url) {
+    const safe = safeQuizImageUrl(url);
+    if (!safe) return;
+    let overlay = document.getElementById('quizImageLightbox');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'quizImageLightbox';
+      overlay.className = 'quiz-img-lightbox';
+      overlay.onclick = (e) => {
+        if (e.target === overlay || e.target.classList.contains('quiz-img-lightbox-close')) {
+          closeQuizImageLightbox();
+        }
+      };
+      overlay.innerHTML = `
+        <button type="button" class="quiz-img-lightbox-close" aria-label="Đóng ảnh">×</button>
+        <img id="quizImageLightboxImg" src="" alt="Sơ đồ sân ABU Robocon 2027 phóng to">
+      `;
+      document.body.appendChild(overlay);
+    }
+    const imgEl = document.getElementById('quizImageLightboxImg');
+    if (imgEl) imgEl.src = safe;
+    overlay.classList.add('show');
+  }
+
+  function closeQuizImageLightbox() {
+    document.getElementById('quizImageLightbox')?.classList.remove('show');
+  }
 
   function qEscape(str) {
     if (typeof escapeHtml === 'function') return escapeHtml(str);
@@ -59,7 +120,7 @@
   }
 
   function getRoot() {
-    return document.getElementById('studentQuizRoot');
+    return document.getElementById(quizState.rootId || 'studentQuizRoot');
   }
 
   function updateQuizNavBadge(rounds) {
@@ -71,7 +132,11 @@
     }
   }
 
-  async function initStudentQuizView() {
+  async function initStudentQuizView(options) {
+    if (options && typeof options === 'object') {
+      if (options.rootId) quizState.rootId = options.rootId;
+      if (typeof options.onSubmitted === 'function') quizState.onSubmitted = options.onSubmitted;
+    }
     const root = getRoot();
     if (!root) return;
 
@@ -112,8 +177,9 @@
     const roundsHtml = rounds.length
       ? rounds.map(r => {
           const att = r.attempt;
-          const modeLabel = r.mode === 'manual' ? '🔥 Đợt Admin mở' : '📅 Đợt cố định tuần';
+          const modeLabel = r.mode === 'manual' ? '🔥 Đợt kiểm tra' : '📁 Đợt lưu trữ';
           const modeClass = r.mode === 'manual' ? 'quiz-badge-manual' : 'quiz-badge-auto';
+          const catLabel = r.category_filter ? r.category_filter : 'Tất cả chủ đề';
 
           let statusHtml = '';
           let actionHtml = '';
@@ -134,7 +200,10 @@
           return `
             <div class="quiz-round-card">
               <div class="quiz-round-top">
-                <span class="quiz-badge ${modeClass}">${modeLabel}</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                  <span class="quiz-badge ${modeClass}">${modeLabel}</span>
+                  <span class="quiz-badge" style="background:#e0f2fe;color:#0369a1">🏷️ ${qEscape(catLabel)}</span>
+                </div>
                 ${statusHtml}
               </div>
               <div class="quiz-round-title">${qEscape(r.title)}</div>
@@ -146,7 +215,7 @@
             </div>
           `;
         }).join('')
-      : '<div class="history-empty">Hiện chưa có đợt kiểm tra nào đang mở.</div>';
+      : '<div class="history-empty">Hiện chưa có đợt kiểm tra nào đang mở. Admin sẽ mở đợt mới khi có lịch kiểm tra.</div>';
 
     const historyHtml = history.length
       ? history.map(h => {
@@ -183,7 +252,7 @@
             🧠 Kiểm tra Luật ABU Robocon 2027
           </div>
           <div style="font-size:12px;color:var(--muted);margin-top:3px">
-            2 đợt tự động mỗi tuần (Đợt 1: T2–T4 · Đợt 2: T5–CN) + các đợt Admin mở thêm.
+            Admin mở các đợt kiểm tra theo nhu cầu (toàn bộ luật hoặc theo từng chủ đề).
             Câu hỏi &amp; thứ tự đáp án A/B/C/D xáo trộn ngẫu nhiên theo từng lượt.
           </div>
         </div>
@@ -226,6 +295,7 @@
         attempt_id: data.attempt_id,
         round_id: data.round_id,
         round_title: data.round_title,
+        category_filter: data.category_filter || null,
         duration_minutes: data.duration_minutes,
         expires_at: data.expires_at,
         questions: data.questions || [],
@@ -236,9 +306,7 @@
       renderActiveQuiz();
       startCountdownTimer();
     } catch (err) {
-      if (typeof showResult === 'function') {
-        showResult('error', qEscape(err.message || 'Không thể bắt đầu bài kiểm tra.'));
-      }
+      notifyQuizError(err.message || 'Không thể bắt đầu bài kiểm tra.');
       quizState.activeAttempt = null;
       await initStudentQuizView();
     }
@@ -306,7 +374,7 @@
       <div class="quiz-active-bar">
         <div style="min-width:0">
           <div class="quiz-active-title">${qEscape(att.round_title)}</div>
-          <div class="quiz-active-progress">Đã chọn ${answeredCount}/${questions.length} câu</div>
+          <div class="quiz-active-progress">Đã chọn ${answeredCount}/${questions.length} câu${att.category_filter ? ` · 🏷️ ${qEscape(att.category_filter)}` : ''}</div>
         </div>
         <div class="quiz-timer-pill" id="quizTimerValue">--:--</div>
       </div>
@@ -319,6 +387,7 @@
           <span>${qEscape(q.category || 'Luật Robocon')}</span>
         </div>
         <div class="quiz-question-text">${qEscape(q.question_text)}</div>
+        ${renderQuizImageBlock(q.image_url, false)}
         <div class="quiz-options-list">${optionsHtml}</div>
       </div>
 
@@ -396,10 +465,11 @@
       quizState.activeAttempt = null;
       quizState.reviewData = data;
       renderQuizReview(data);
-    } catch (err) {
-      if (typeof showResult === 'function') {
-        showResult('error', qEscape(err.message || 'Lỗi khi nộp bài.'));
+      if (typeof quizState.onSubmitted === 'function') {
+        try { quizState.onSubmitted(data); } catch (_) {}
       }
+    } catch (err) {
+      notifyQuizError(err.message || 'Lỗi khi nộp bài.');
       startCountdownTimer();
     } finally {
       quizState.submitting = false;
@@ -472,6 +542,7 @@
             <span>${qEscape(item.rule_reference || item.category || '')}</span>
           </div>
           <div class="quiz-question-text" style="font-size:13.5px;margin-bottom:10px">${qEscape(item.question_text)}</div>
+          ${renderQuizImageBlock(item.image_url, true)}
           <div style="display:flex;flex-direction:column;gap:6px">${optsHtml}</div>
           ${item.explanation ? `<div class="quiz-explanation">💡 <b>Giải thích:</b> ${qEscape(item.explanation)}</div>` : ''}
         </div>
@@ -505,4 +576,6 @@
   window.submitActiveQuiz = submitActiveQuiz;
   window.openQuizReviewById = openQuizReviewById;
   window.backToQuizOverview = backToQuizOverview;
+  window.openQuizImageLightbox = openQuizImageLightbox;
+  window.closeQuizImageLightbox = closeQuizImageLightbox;
 })();

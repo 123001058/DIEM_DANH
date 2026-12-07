@@ -122,23 +122,80 @@ check('checkin.html inline scripts are syntactically valid and quiz view/nav int
   assert(checkinHtml.includes('id="snav-quiz"'), 'Missing #snav-quiz in checkin.html');
   assert(checkinHtml.includes('id="view-quiz"'), 'Missing #view-quiz in checkin.html');
   assert(checkinHtml.includes('id="studentQuizRoot"'), 'Missing #studentQuizRoot in checkin.html');
-  assert(checkinHtml.includes('src="js/student.quiz.js?v=1"'), 'Missing student.quiz.js script tag');
+  assert(checkinHtml.includes('src="js/student.quiz.js?v=4"'), 'Missing student.quiz.js?v=4 script tag');
   assert(checkinHtml.includes('initStudentQuizView'), 'Missing initStudentQuizView hook in switchStudentView');
+  assert(!/2 đợt cố định|Thứ 2\s*[–-]\s*4|Thứ 5\s*[–-]\s*CN/i.test(checkinHtml), 'checkin.html must not contain legacy weekly fixed round copy');
 });
 
-check('admin.html and admin.core.js integrate quiz view, modals and script', () => {
+check('admin.html and admin.core.js integrate quiz view, 4 tabs, category filter, Excel export, diagram presets, delete buttons, self-quiz and ?v=4 scripts', () => {
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   const adminCore = fs.readFileSync(path.join(root, 'js/admin/admin.core.js'), 'utf8');
+  const studentQuizJs = fs.readFileSync(path.join(root, 'js/student.quiz.js'), 'utf8');
+  const adminQuizJs = fs.readFileSync(path.join(root, 'js/admin/admin.quiz.js'), 'utf8');
   assert(adminHtml.includes('id="nav-quiz"'), 'Missing #nav-quiz in admin.html');
   assert(adminHtml.includes('id="view-quiz"'), 'Missing #view-quiz in admin.html');
+  assert(adminHtml.includes('id="quizTabResultsBtn"'), 'Missing results tab btn');
+  assert(adminHtml.includes('id="quizTabHistoryBtn"'), 'Missing history tab btn');
+  assert(adminHtml.includes('id="quizTabTakeBtn"'), 'Missing self-take tab btn');
+  assert(adminHtml.includes('id="quizTabBankBtn"'), 'Missing bank tab btn');
+  assert(adminHtml.includes('id="btnDeleteQuizRound"'), 'Missing delete round button in admin.html');
+  assert(adminHtml.includes('id="btnExportQuizExcel"'), 'Missing #btnExportQuizExcel in admin.html');
+  assert(adminHtml.includes('id="quizNewRoundCategory"'), 'Missing #quizNewRoundCategory in admin.html');
+  assert(adminHtml.includes('id="quizQImageInput"'), 'Missing #quizQImageInput in admin.html');
+  assert(adminHtml.includes('id="quizHistoryPanel"'), 'Missing #quizHistoryPanel in admin.html');
+  assert(adminHtml.includes('id="quizTakePanel"'), 'Missing #quizTakePanel in admin.html');
+  assert(adminHtml.includes('id="adminSelfQuizRoot"'), 'Missing #adminSelfQuizRoot in admin.html');
   assert(adminHtml.includes('id="quizOpenRoundModal"'), 'Missing #quizOpenRoundModal in admin.html');
   assert(adminHtml.includes('id="quizQuestionModal"'), 'Missing #quizQuestionModal in admin.html');
   assert(adminHtml.includes('id="quizImportModal"'), 'Missing #quizImportModal in admin.html');
   assert(adminHtml.includes('id="quizReviewModal"'), 'Missing #quizReviewModal in admin.html');
   assert(adminHtml.includes('src="js/admin/admin.core.js?v=8"'), 'Missing bumped admin.core.js?v=8');
-  assert(adminHtml.includes('src="js/admin/admin.quiz.js?v=1"'), 'Missing admin.quiz.js script tag');
+  assert(adminHtml.includes('src="js/student.quiz.js?v=4"'), 'Missing shared student.quiz.js?v=4 in admin.html');
+  assert(adminHtml.includes('src="js/admin/admin.quiz.js?v=4"'), 'Missing admin.quiz.js?v=4 script tag');
+  assert(adminQuizJs.includes('exportAdminQuizRoundExcel'), 'Missing exportAdminQuizRoundExcel in admin.quiz.js');
+  assert(studentQuizJs.includes('openQuizImageLightbox'), 'Missing openQuizImageLightbox in student.quiz.js');
+  assert(!/2 đợt cố định|Thứ 2\s*[–-]\s*4|Thứ 5\s*[–-]\s*CN/i.test(adminHtml + '\n' + adminQuizJs + '\n' + studentQuizJs), 'Legacy fixed weekly schedule copy must be removed');
   assert(adminCore.includes("quiz: 'Kiểm tra luật Robocon 2027'"), 'Missing quiz in viewTitlesMap');
   assert(adminCore.includes("initAdminQuizView"), 'Missing initAdminQuizView in navTo');
+  assert(studentQuizJs.includes('options.rootId'), 'student.quiz.js must support configurable rootId for Admin self-quiz');
+});
+
+check('Follow-up migration 20261207140000 drops students FK and defines delete/history RPCs', () => {
+  const mig2 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261207140000_robocon_quiz_admin_play_history_delete.sql'), 'utf8');
+  assert(mig2.includes('DROP CONSTRAINT IF EXISTS robocon_quiz_attempts_mssv_fkey'), 'Missing FK drop for non-student admins');
+  assert(mig2.includes('FUNCTION public.admin_delete_quiz_round('), 'Missing admin_delete_quiz_round');
+  assert(mig2.includes('FUNCTION public.admin_delete_quiz_attempt('), 'Missing admin_delete_quiz_attempt');
+  assert(mig2.includes('FUNCTION public.admin_get_quiz_history('), 'Missing admin_get_quiz_history');
+  assert(mig2.includes('public.is_admin()'), 'Missing is_admin guard in delete/history RPCs');
+});
+
+check('Manual rounds migration 20261207150000 removes auto-round calls and supports category_filter', () => {
+  const mig3 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261207150000_robocon_quiz_manual_rounds.sql'), 'utf8');
+  assert(mig3.includes('ADD COLUMN IF NOT EXISTS category_filter text DEFAULT NULL'), 'Missing category_filter column');
+  assert(mig3.includes('DROP FUNCTION IF EXISTS public.ensure_current_weekly_quiz_round();'), 'Missing DROP FUNCTION ensure_current_weekly_quiz_round');
+  assert(mig3.includes('p_category_filter text DEFAULT NULL'), 'Missing p_category_filter in admin_open_quiz_round');
+  assert(mig3.includes('(v_round.category_filter IS NULL OR category = v_round.category_filter)'), 'Missing category_filter filter in start_robocon_quiz_attempt');
+
+  for (const fn of ['get_student_quiz_overview', 'admin_get_quiz_dashboard', 'admin_get_quiz_history']) {
+    const fnRegex = new RegExp(`CREATE OR REPLACE FUNCTION public\\.${fn}\\([\\s\\S]*?\\$\\$;`);
+    const match = mig3.match(fnRegex);
+    assert(match, `Missing ${fn} definition in 20261207150000`);
+    assert(!match[0].includes('ensure_current_weekly_quiz_round'), `${fn} must NOT call ensure_current_weekly_quiz_round`);
+  }
+});
+
+check('Field diagram images exist on disk for all image_url entries (>= 15 questions) and migration 20261207160000 preserves answer security', () => {
+  const withImg = bank.filter(q => q.image_url);
+  assert(withImg.length >= 15, `Expected >= 15 questions with image_url, got ${withImg.length}`);
+  for (const q of withImg) {
+    const absImg = path.join(root, q.image_url);
+    assert(fs.existsSync(absImg), `Missing diagram file for ${q.code}: ${q.image_url}`);
+  }
+  const mig4 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261207160000_robocon_quiz_question_images.sql'), 'utf8');
+  assert(mig4.includes('ADD COLUMN IF NOT EXISTS image_url text DEFAULT NULL'), 'Missing image_url column in 20261207160000');
+  const clientFn = mig4.match(/CREATE OR REPLACE FUNCTION public\._robocon_quiz_build_client_questions[\s\S]*?\$\$;/);
+  assert(clientFn && clientFn[0].includes("'image_url'"), '_robocon_quiz_build_client_questions must include image_url');
+  assert(!clientFn[0].includes('correct_index') && !clientFn[0].includes('option_order'), '_robocon_quiz_build_client_questions must NOT expose correct_index or option_order');
 });
 
 // 4. Frozen features guard
