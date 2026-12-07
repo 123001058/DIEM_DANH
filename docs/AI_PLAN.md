@@ -1430,3 +1430,25 @@ ode -c js/admin/admin.attendance.js exit 0.
 - **Triển khai:** Nút “Đồng bộ từ ME” và đồng bộ tự động dùng cùng luồng kéo đủ từng tuần trong khoảng cấu hình, lưu bằng RPC có giới hạn khoảng và giữ lịch ngoài khoảng. Luồng đồng bộ riêng ngày từ Zalo vẫn giữ nguyên. Sau lưu thành công, báo cho iframe tải lại lịch từ Supabase; lựa chọn MSSV đã lưu trong localStorage được giữ.
 - **DoD:** Full sync không còn thay toàn bộ bảng bằng một lần lấy ngày hiện tại; sync theo khoảng giữ lịch ngoài khoảng; các luồng thành công làm lưới tuần tải lại và lỗi không làm mới giả thành công; kiểm tra cú pháp và test tích hợp PASS. Ghi rõ nếu không thể kiểm tra ME/Supabase thực tế.
 - **Rủi ro/giới hạn:** Lưới hiện đặt tuần về tuần hiện tại khi nạp lại; dữ liệu của tuần tương lai vẫn có thể cần người dùng chuyển tuần để quan sát. Kiểm thử kết nối ME trực tiếp phụ thuộc mạng/CORS và tài khoản/dữ liệu thật.
+
+---
+
+### [TASK-068] Kiểm tra Luật ABU Robocon 2027 định kỳ (2 đợt/tuần + Admin mở đợt + Random câu hỏi & đáp án)
+
+- **Ngày tạo:** 2026-12-07
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:** Xây dựng module kiểm tra luật ABU Robocon 2027 từ file `ABU_Robocon_2027_V1.1 (1).pdf` với 2 đợt tự động cố định mỗi tuần (T2–T4, T5–CN theo giờ VN) và khả năng Admin bấm mở/đóng đợt bất kỳ; random cả câu hỏi lẫn thứ tự đáp án A/B/C/D trên Supabase RPC, chấm điểm server-side và lưu lịch sử làm bài.
+- **Phạm vi tác động:**
+  - `data/robocon_2027_quiz_bank.json` (ngân hàng 55 câu hỏi chuẩn xác từ PDF V1.1)
+  - `supabase/migrations/20261207120000_robocon_rule_quiz.sql` (3 bảng, RLS, 11 RPCs)
+  - `supabase/migrations/20261207120100_seed_robocon_2027_quiz_bank.sql` (seed câu hỏi idempotent)
+  - `checkin.html`, `js/student.quiz.js` (giao diện làm bài sinh viên)
+  - `admin.html`, `js/admin/admin.core.js`, `js/admin/admin.quiz.js` (dashboard quản trị đợt thi, kết quả, ngân hàng câu hỏi)
+  - `tests/test_robocon_quiz.test.js`, `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Ràng buộc & Bảo vệ đóng băng:** Không chạm bất kỳ file nào thuộc `FRZ-001`..`FRZ-005` (`esp32_kiosk/*`, `esp32_cam_ai/*`, `supabase/functions/admin-reset-password/*`, `js/admin/admin.face.js`).
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] Ngân hàng câu hỏi JSON >= 50 câu bám sát PDF V1.1, mỗi câu đủ 4 đáp án độc lập vị trí, có `rule_reference` và `explanation`.
+  - [ ] SQL migration có 3 bảng, `ENABLE ROW LEVEL SECURITY` chặn sinh viên đọc trực tiếp bảng đáp án, RPC `start_robocon_quiz_attempt` random cả câu hỏi và `option_order`, lưu snapshot chống F5 đổi đề và không trả `correct_index`.
+  - [ ] RPC `ensure_current_weekly_quiz_round` tạo đúng 2 đợt/tuần theo múi giờ `Asia/Ho_Chi_Minh`; Admin có thể mở/đóng đợt bất kỳ, thêm/sửa/xóa/import JSON câu hỏi và xem bài làm từng sinh viên.
+  - [ ] Toàn bộ cú pháp JS/HTML, kiểm thử `tests/test_robocon_quiz.test.js`, hồi quy `FRZ-*` và `git diff --check` PASS 100%.
+- **Phương án kiểm thử:** `node tests/test_robocon_quiz.test.js`, `node --check`, `git diff --check` và kiểm tra trạng thái push migration Supabase.

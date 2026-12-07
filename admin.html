@@ -101,6 +101,7 @@
       <span class="nav-label">Lịch rảnh / bận</span>
     </button>
     <button class="sidebar-nav-item" id="nav-performance" onclick="navTo('performance')"><span class="nav-icon">📊</span><span class="nav-label">Đánh giá hiệu suất</span></button>
+    <button class="sidebar-nav-item" id="nav-quiz" onclick="navTo('quiz')"><span class="nav-icon">🧠</span><span class="nav-label">Kiểm tra luật Robocon</span></button>
   </nav>
 
   <div class="sidebar-footer">
@@ -1674,6 +1675,145 @@
       </div>
     </section>
 
+    <!-- ==========================================================
+         VIEW 10: KIỂM TRA LUẬT ABU ROBOCON 2027 (2 ĐỢT/TUẦN + ADMIN MỞ ĐỢT)
+         ========================================================== -->
+    <section class="app-view" id="view-quiz">
+      <div class="card" style="padding:18px 22px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2 style="font-size:17px;font-weight:800;margin:0;color:var(--text);display:flex;align-items:center;gap:8px;">
+              <span>🧠</span> Kiểm tra Luật ABU Robocon 2027 (V1.1)
+            </h2>
+            <p style="font-size:12.5px;color:var(--muted);margin:4px 0 0;">
+              Tự động mở <b>2 đợt/tuần</b> (Đợt 1: Thứ 2–Thứ 4 · Đợt 2: Thứ 5–Chủ Nhật) hoặc Admin bấm mở đợt đột xuất. Random cả câu hỏi lẫn thứ tự đáp án A/B/C/D ở máy chủ.
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-primary btn-sm" id="quizTabResultsBtn" onclick="switchAdminQuizTab('results')">📋 Đợt thi &amp; Kết quả</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="quizTabBankBtn" onclick="switchAdminQuizTab('bank')">📚 Ngân hàng câu hỏi</button>
+            <button type="button" class="btn btn-primary" id="btnOpenNewQuizRound" onclick="openOpenQuizRoundModal()" style="background:#16a34a;">+ Mở đợt kiểm tra ngay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: ĐỢT KIỂM TRA & KẾT QUẢ -->
+      <div id="quizResultsPanel">
+        <div class="card" style="padding:16px 20px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;min-width:260px;">
+              <label for="quizRoundSelect" style="font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;">CHỌN ĐỢT:</label>
+              <select id="quizRoundSelect" onchange="onAdminQuizRoundChanged()" style="flex:1;min-width:240px;max-width:520px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;font-weight:700;background:var(--surface);color:var(--text);">
+                <option value="">Đang tải...</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnToggleQuizRound" onclick="toggleCurrentQuizRound()" style="display:none;">🔒 Đóng đợt này</button>
+            </div>
+            <div id="quizRoundMetaInfo" style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);"></div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:16px;">
+          <div class="card kpi-card" style="padding:14px 16px;">
+            <div class="kpi-top"><span class="kpi-label" style="font-size:11px;">ĐÃ HOÀN THÀNH</span></div>
+            <div class="kpi-val" id="quizKpiDone" style="font-size:24px;margin:6px 0 2px;color:var(--primary);">0/0</div>
+            <div class="kpi-sub" style="font-size:11px;">Thành viên đã nộp bài</div>
+          </div>
+          <div class="card kpi-card" style="padding:14px 16px;">
+            <div class="kpi-top"><span class="kpi-label" style="font-size:11px;">ĐIỂM TRUNG BÌNH</span></div>
+            <div class="kpi-val" id="quizKpiAvg" style="font-size:24px;margin:6px 0 2px;">0%</div>
+            <div class="kpi-sub" style="font-size:11px;">Trên các bài đã nộp</div>
+          </div>
+          <div class="card kpi-card" style="padding:14px 16px;">
+            <div class="kpi-top"><span class="kpi-label" style="font-size:11px;">TỈ LỆ ĐẠT (≥70%)</span></div>
+            <div class="kpi-val" id="quizKpiPass" style="font-size:24px;margin:6px 0 2px;color:#16a34a;">0%</div>
+            <div class="kpi-sub" style="font-size:11px;">Nắm vững điều luật</div>
+          </div>
+          <div class="card kpi-card" style="padding:14px 16px;">
+            <div class="kpi-top"><span class="kpi-label" style="font-size:11px;">CHƯA LÀM BÀI</span></div>
+            <div class="kpi-val" id="quizKpiTodo" style="font-size:24px;margin:6px 0 2px;color:#dc2626;">0</div>
+            <div class="kpi-sub" style="font-size:11px;">Cần nhắc làm trước hạn</div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px 22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <h3 style="font-size:15px;font-weight:800;margin:0;color:var(--text);">📊 Bảng điểm thành viên theo đợt</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="quizResultFilter" onchange="filterAdminQuizResults()" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12px;font-weight:600;background:var(--surface);color:var(--text);">
+                <option value="all">Tất cả thành viên</option>
+                <option value="done">Đã nộp bài</option>
+                <option value="pending">Chưa làm / Đang làm</option>
+              </select>
+              <div class="search-wrap">
+                <input type="text" id="quizResultSearch" placeholder="Tìm tên, MSSV..." oninput="filterAdminQuizResults()">
+              </div>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <div class="tbl-scroll" style="max-height:520px;">
+              <table style="min-width:740px;">
+                <thead>
+                  <tr>
+                    <th style="width:45px;text-align:center;">STT</th>
+                    <th style="width:120px;">MSSV</th>
+                    <th>Họ và tên</th>
+                    <th style="width:150px;text-align:center;">Trạng thái</th>
+                    <th style="width:100px;text-align:center;">Điểm</th>
+                    <th style="width:155px;text-align:center;">Thời gian</th>
+                    <th style="width:110px;text-align:center;">Chi tiết</th>
+                  </tr>
+                </thead>
+                <tbody id="quizResultsTbody">
+                  <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">Đang tải dữ liệu...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: NGÂN HÀNG CÂU HỎI -->
+      <div id="quizBankPanel" style="display:none;">
+        <div class="card" style="padding:18px 22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:15px;font-weight:800;margin:0;color:var(--text);">📚 Ngân hàng câu hỏi ABU Robocon 2027</h3>
+              <div id="quizBankCountLabel" style="font-size:12px;color:var(--muted);margin-top:2px;">0 câu hỏi</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="quizBankCategoryFilter" onchange="filterAdminQuizBank()" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12px;font-weight:600;background:var(--surface);color:var(--text);">
+                <option value="all">Tất cả chủ đề</option>
+              </select>
+              <div class="search-wrap">
+                <input type="text" id="quizBankSearch" placeholder="Tìm mã, nội dung, mục luật..." oninput="filterAdminQuizBank()">
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openQuizImportModal()">📥 Nhập JSON</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openQuizQuestionModal()">+ Thêm câu hỏi</button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <div class="tbl-scroll" style="max-height:560px;">
+              <table style="min-width:820px;">
+                <thead>
+                  <tr>
+                    <th style="width:105px;">Mã</th>
+                    <th style="width:155px;">Chủ đề</th>
+                    <th>Câu hỏi &amp; Đáp án đúng</th>
+                    <th style="width:170px;">Trích dẫn luật</th>
+                    <th style="width:85px;text-align:center;">Hiển thị</th>
+                    <th style="width:125px;text-align:center;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="quizBankTbody">
+                  <tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Đang tải...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
 </main>
 </div>
 
@@ -2403,11 +2543,128 @@
   </div>
 </div>
 
+<!-- Modal Mở Đợt Kiểm Tra Luật Robocon -->
+<div class="modal-bg" id="quizOpenRoundModal" onclick="if(event.target===this)closeOpenQuizRoundModal()">
+  <div class="modal" style="max-width:460px;text-align:left">
+    <h3 style="margin:0 0 6px;font-size:16px">🚀 Mở đợt kiểm tra luật Robocon</h3>
+    <p style="margin:0 0 14px;font-size:12px;color:var(--muted)">Sinh viên sẽ làm bài với câu hỏi và thứ tự đáp án xáo trộn ngẫu nhiên.</p>
+    <div class="form-field" style="margin-bottom:10px">
+      <label for="quizNewRoundTitle">Tiêu đề đợt (để trống sẽ tự đặt theo ngày giờ)</label>
+      <input type="text" id="quizNewRoundTitle" placeholder="VD: Kiểm tra nhanh luật V1.1 trước buổi họp tối">
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">
+      <div class="form-field">
+        <label for="quizNewRoundCount">Số câu</label>
+        <input type="number" id="quizNewRoundCount" value="10" min="1" max="50">
+      </div>
+      <div class="form-field">
+        <label for="quizNewRoundDuration">Phút làm</label>
+        <input type="number" id="quizNewRoundDuration" value="10" min="1" max="120">
+      </div>
+      <div class="form-field">
+        <label for="quizNewRoundHours">Mở (giờ)</label>
+        <input type="number" id="quizNewRoundHours" value="48" min="1" max="720">
+      </div>
+    </div>
+    <div class="modal-actions" style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-secondary" onclick="closeOpenQuizRoundModal()">Huỷ</button>
+      <button type="button" class="btn btn-primary" onclick="submitOpenQuizRound()">Mở đợt ngay</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Thêm / Sửa Câu Hỏi Luật -->
+<div class="modal-bg" id="quizQuestionModal" onclick="if(event.target===this)closeQuizQuestionModal()">
+  <div class="modal" style="max-width:580px;text-align:left;max-height:90vh;overflow-y:auto;">
+    <h3 id="quizQuestionModalTitle" style="margin:0 0 12px;font-size:16px">Thêm câu hỏi luật mới</h3>
+    <input type="hidden" id="quizEditQId" value="">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+      <div class="form-field">
+        <label for="quizQCodeInput">Mã câu</label>
+        <input type="text" id="quizQCodeInput" placeholder="Tự động nếu trống">
+      </div>
+      <div class="form-field">
+        <label for="quizQCatInput">Chủ đề</label>
+        <input type="text" id="quizQCatInput" value="Quy trình trận đấu">
+      </div>
+      <div class="form-field">
+        <label for="quizQDiffInput">Độ khó</label>
+        <select id="quizQDiffInput" style="width:100%;padding:8px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);">
+          <option value="easy">Dễ</option>
+          <option value="medium" selected>Trung bình</option>
+          <option value="hard">Khó</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-field" style="margin-bottom:10px">
+      <label for="quizQTextInput">Nội dung câu hỏi *</label>
+      <textarea id="quizQTextInput" rows="2" style="width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font:inherit;box-sizing:border-box"></textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:10px">
+      <label style="font-size:11.5px;font-weight:700;color:var(--muted)">4 ĐÁP ÁN (Thứ tự sẽ tự xáo trộn khi thi; không viết "Cả A và B")</label>
+      <input type="text" id="quizQOpt0" placeholder="Đáp án gốc 1">
+      <input type="text" id="quizQOpt1" placeholder="Đáp án gốc 2">
+      <input type="text" id="quizQOpt2" placeholder="Đáp án gốc 3">
+      <input type="text" id="quizQOpt3" placeholder="Đáp án gốc 4">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <div class="form-field">
+        <label for="quizQCorrectInput">Đáp án đúng *</label>
+        <select id="quizQCorrectInput" style="width:100%;padding:8px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);">
+          <option value="0">Đáp án gốc 1</option>
+          <option value="1">Đáp án gốc 2</option>
+          <option value="2">Đáp án gốc 3</option>
+          <option value="3">Đáp án gốc 4</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="quizQRefInput">Trích dẫn mục &amp; trang</label>
+        <input type="text" id="quizQRefInput" placeholder="VD: Mục 4.4.2 · Trang 21">
+      </div>
+    </div>
+    <div class="form-field" style="margin-bottom:10px">
+      <label for="quizQExpInput">Giải thích sau khi nộp bài</label>
+      <textarea id="quizQExpInput" rows="2" style="width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font:inherit;box-sizing:border-box"></textarea>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:14px;cursor:pointer">
+      <input type="checkbox" id="quizQActiveInput" checked> Bật câu hỏi này trong đề thi
+    </label>
+    <div class="modal-actions" style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-secondary" onclick="closeQuizQuestionModal()">Huỷ</button>
+      <button type="button" class="btn btn-primary" onclick="saveAdminQuizQuestion()">💾 Lưu câu hỏi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Nhập JSON Câu Hỏi -->
+<div class="modal-bg" id="quizImportModal" onclick="if(event.target===this)closeQuizImportModal()">
+  <div class="modal" style="max-width:560px;text-align:left">
+    <h3 style="margin:0 0 6px;font-size:16px">📥 Nhập hàng loạt câu hỏi (JSON)</h3>
+    <p style="margin:0 0 10px;font-size:12px;color:var(--muted)">Dán mảng JSON từ NotebookLM hoặc file backup (`question_text`, `options` 4 phần tử, `correct_index` 0..3, `rule_reference`, `explanation`).</p>
+    <textarea id="quizImportJsonInput" rows="8" placeholder='[{"code":"RB27-Q99","category":"Tính điểm","question_text":"...","options":["...","...","...","..."],"correct_index":0,"rule_reference":"Mục 8.1 · Trang 28","explanation":"..."}]' style="width:100%;padding:10px;border:1px solid var(--border-strong);border-radius:8px;font-family:monospace;font-size:12px;box-sizing:border-box;margin-bottom:14px"></textarea>
+    <div class="modal-actions" style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-secondary" onclick="closeQuizImportModal()">Huỷ</button>
+      <button type="button" class="btn btn-primary" onclick="submitQuizJsonImport()">Nạp vào ngân hàng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Xem Chi Tiết Bài Làm Sinh Viên -->
+<div class="modal-bg" id="quizReviewModal" onclick="if(event.target===this)closeAdminQuizReviewModal()">
+  <div class="modal" style="max-width:640px;text-align:left;max-height:88vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:16px">📖 Chi tiết bài làm sinh viên</h3>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeAdminQuizReviewModal()">Đóng</button>
+    </div>
+    <div id="quizReviewModalBody"></div>
+  </div>
+</div>
+
 <!-- Input chọn ảnh trực tiếp khi nhấp vào Avatar Admin -->
 <input type="file" id="adminAvatarFileInput" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleAdminAvatarSelectedDirect(event)">
 
 <!-- Admin JS: tách theo tính năng, PHẢI nạp theo đúng thứ tự này -->
-<script src="js/admin/admin.core.js?v=7"></script>
+<script src="js/admin/admin.core.js?v=8"></script>
 <script src="js/admin/admin.leave.js?v=7"></script>
 <script src="js/admin/admin.schedules.js?v=2"></script>
 <script src="js/admin/admin.tasks.js?v=5"></script>
@@ -2416,5 +2673,6 @@
 <script src="js/admin/admin.face.js?v=21"></script>
 <script src="js/admin/admin.performance.calc.js?v=1"></script>
 <script src="js/admin/admin.performance.js?v=2"></script>
+<script src="js/admin/admin.quiz.js?v=1"></script>
 </body>
 </html>

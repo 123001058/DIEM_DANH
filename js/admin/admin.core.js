@@ -37,7 +37,8 @@ const viewTitlesMap = {
   feedback: 'Phản hồi ẩn danh',
   'password-reset': 'Reset mật khẩu',
   zalo: 'Lịch rảnh / bận',
-  performance: 'Đánh giá hiệu suất thành viên'
+  performance: 'Đánh giá hiệu suất thành viên',
+  quiz: 'Kiểm tra luật Robocon 2027'
 };
 
 function openHistoryAndReport() { initializeAttendanceReportDates(); loadAttendanceReport(); }
@@ -99,6 +100,9 @@ function navTo(viewName) {
   else if (viewName === 'zalo') initZaloScheduleView();
   else if (viewName === 'performance') {
     if (typeof initPerformanceView === 'function') initPerformanceView();
+  }
+  else if (viewName === 'quiz') {
+    if (typeof initAdminQuizView === 'function') initAdminQuizView();
   }
 }
 

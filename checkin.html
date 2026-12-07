@@ -948,6 +948,62 @@ body.student-menu-open { overflow: hidden; }
     justify-content: center;
   }
 }
+
+/* Robocon Rule Quiz (TASK-068) */
+.quiz-header-box { display:flex; flex-direction:column; gap:8px; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:var(--surface-2); margin-bottom:14px; }
+.quiz-bank-pill { align-self:flex-start; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--primary-soft); color:var(--primary); }
+.quiz-section-label { font-size:12px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.03em; margin-bottom:8px; }
+.quiz-rounds-list, .quiz-history-list { display:flex; flex-direction:column; gap:10px; }
+.quiz-round-card { padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); }
+.quiz-round-top { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+.quiz-badge { font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; }
+.quiz-badge-auto { background:#dbeafe; color:#1d4ed8; }
+.quiz-badge-manual { background:#fef3c7; color:#b45309; }
+.quiz-chip { font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; }
+.quiz-chip-open { background:#e0f2fe; color:#0369a1; }
+.quiz-chip-ok { background:#dcfce7; color:#15803d; }
+.quiz-chip-warn { background:#fef3c7; color:#b45309; }
+.quiz-chip-bad { background:#fee2e2; color:#b91c1c; }
+.quiz-round-title { font-size:14px; font-weight:800; color:var(--text); margin-bottom:6px; line-height:1.4; }
+.quiz-round-meta { display:flex; flex-direction:column; gap:2px; font-size:12px; color:var(--muted); margin-bottom:10px; }
+.quiz-btn-start { padding:11px 14px; font-size:13.5px; }
+.quiz-btn-outline { padding:10px 14px; min-height:44px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface); color:var(--text); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.quiz-btn-outline:disabled { opacity:0.45; cursor:not-allowed; }
+.quiz-history-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:11px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.quiz-history-title { font-size:13px; font-weight:700; color:var(--text); line-height:1.35; }
+.quiz-history-date { font-size:11.5px; color:var(--muted); margin-top:2px; }
+.quiz-link-btn { border:0; background:transparent; color:var(--primary); font:inherit; font-size:12px; font-weight:700; cursor:pointer; padding:4px 0; }
+.quiz-active-bar { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); margin-bottom:10px; }
+.quiz-active-title { font-size:13px; font-weight:800; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.quiz-active-progress { font-size:12px; color:var(--muted); margin-top:2px; }
+.quiz-timer-pill { font-size:16px; font-weight:800; padding:6px 12px; border-radius:10px; background:var(--surface); border:1px solid var(--border-strong); color:var(--text); flex:none; font-variant-numeric:tabular-nums; }
+.quiz-timer-pill.urgent { background:#fee2e2; color:#b91c1c; border-color:#fca5a5; }
+.quiz-dots-wrap { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+.quiz-dot { min-width:34px; height:34px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.quiz-dot.answered { background:#dbeafe; border-color:#60a5fa; color:#1d4ed8; }
+.quiz-dot.current { outline:2px solid var(--primary); outline-offset:1px; font-weight:800; }
+.quiz-question-card { padding:14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); margin-bottom:12px; }
+.quiz-question-meta { display:flex; justify-content:space-between; gap:8px; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:8px; }
+.quiz-question-text { font-size:14.5px; font-weight:700; color:var(--text); line-height:1.5; margin-bottom:12px; }
+.quiz-options-list { display:flex; flex-direction:column; gap:8px; }
+.quiz-option-btn { display:flex; align-items:flex-start; gap:10px; width:100%; min-height:44px; padding:10px 12px; text-align:left; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface); color:var(--text); font:inherit; font-size:13.5px; line-height:1.45; cursor:pointer; transition:border-color .15s, background .15s; }
+.quiz-option-btn.selected { border-color:var(--primary); background:var(--primary-soft); font-weight:600; }
+.quiz-option-letter { width:24px; height:24px; border-radius:6px; background:var(--surface-2); border:1px solid var(--border-strong); display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex:none; }
+.quiz-option-btn.selected .quiz-option-letter { background:var(--primary); color:#fff; border-color:var(--primary); }
+.quiz-nav-actions { display:flex; gap:8px; align-items:center; }
+.quiz-btn-submit { flex:1; padding:11px; background:var(--ok) !important; }
+.quiz-score-banner { padding:16px; border-radius:12px; margin-bottom:12px; text-align:center; }
+.quiz-score-banner.pass { background:#dcfce7; color:#14532d; border:1px solid #86efac; }
+.quiz-score-banner.fail { background:#fef3c7; color:#78350f; border:1px solid #fcd34d; }
+.quiz-score-big { font-size:20px; font-weight:800; margin-top:4px; }
+.quiz-review-card { padding:14px; border-radius:12px; border:1px solid var(--border); background:var(--surface); }
+.quiz-review-card.ok { border-left:4px solid var(--ok); }
+.quiz-review-card.bad { border-left:4px solid var(--err); }
+.quiz-review-opt { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; border:1px solid var(--border); font-size:13px; }
+.quiz-review-opt.is-correct { background:#dcfce7; border-color:#86efac; color:#14532d; font-weight:600; }
+.quiz-review-opt.is-wrong { background:#fee2e2; border-color:#fca5a5; color:#991b1b; }
+.quiz-review-tag { font-size:11px; font-weight:800; white-space:nowrap; }
+.quiz-explanation { margin-top:10px; padding:9px 11px; border-radius:8px; background:var(--surface-2); font-size:12.5px; color:var(--text); line-height:1.45; }
 </style>
 <script src="js/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -969,6 +1025,7 @@ body.student-menu-open { overflow: hidden; }
     <button type="button" id="snav-history" onclick="switchStudentView('history')"><span aria-hidden="true">📋</span> Lịch sử điểm danh</button>
     <button type="button" id="snav-leave" onclick="switchStudentView('leave')"><span aria-hidden="true">📝</span> Xin nghỉ</button>
     <button type="button" id="snav-tasks" onclick="switchStudentView('tasks')"><span aria-hidden="true">✅</span> Nhiệm vụ của tôi</button>
+    <button type="button" id="snav-quiz" onclick="switchStudentView('quiz')"><span aria-hidden="true">🧠</span> Kiểm tra luật Robocon <span id="snavQuizBadge" style="display:none;margin-left:auto;padding:1px 7px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;font-weight:800">0</span></button>
     <button type="button" id="snav-rules" onclick="switchStudentView('rules')"><span aria-hidden="true">📜</span> Nội quy xưởng</button>
     <button type="button" id="snav-feedback" onclick="switchStudentView('feedback')"><span aria-hidden="true">💬</span> Gửi phản hồi ẩn danh</button>
     <a href="face-sinhvien.html" id="snav-face-data"><span aria-hidden="true">📸</span> Khuôn mặt &amp; Ảnh đại diện</a>
@@ -1150,6 +1207,11 @@ body.student-menu-open { overflow: hidden; }
         <textarea id="fbContentInput" rows="4" maxlength="1500" placeholder="Viết phản hồi hoặc báo cáo sự cố tại đây..." style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border-strong);border-radius:8px;font-family:inherit;font-size:13px;resize:vertical;background:var(--surface);color:var(--text)"></textarea>
       </div>
       <button type="button" class="btn-main" id="fbSubmitButton" onclick="submitStudentFeedbackFromCheckin()" style="padding:10px">Gửi phản hồi</button>
+    </section>
+
+    <!-- VIEW 7: KIỂM TRA LUẬT ROBOCON -->
+    <section class="student-view" id="view-quiz">
+      <div id="studentQuizRoot"><div class="history-empty">Đang tải...</div></div>
     </section>
 
     <footer class="footer">LH-NaviX · v2.0.0</footer>
@@ -1507,6 +1569,7 @@ const studentViewTitles = {
   history: 'Lịch sử điểm danh',
   leave: 'Đơn xin nghỉ',
   tasks: 'Nhiệm vụ của tôi',
+  quiz: 'Kiểm tra luật Robocon',
   rules: 'Nội quy xưởng',
   feedback: 'Phản hồi ẩn danh'
 };
@@ -1529,6 +1592,8 @@ function switchStudentView(viewName) {
     loadHistory();
   } else if (viewName === 'tasks') {
     loadMyTasks();
+  } else if (viewName === 'quiz') {
+    if (typeof initStudentQuizView === 'function') initStudentQuizView();
   } else if (viewName === 'rules') {
     loadStudentRules();
   } else if (viewName === 'leave') {
@@ -1826,5 +1891,6 @@ window.addEventListener('beforeunload', () => {
 });
 init();
 </script>
+<script src="js/student.quiz.js?v=1"></script>
 </body>
 </html>

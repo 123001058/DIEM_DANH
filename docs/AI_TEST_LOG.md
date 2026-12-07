@@ -2683,3 +2683,21 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
 - **UNKNOWN:** lượt này không thực hiện đồng bộ trực tiếp với ME/Supabase trong phiên đăng nhập của người dùng; chưa chứng minh API ME trả lịch hay RPC live đã ghi số buổi nào. Cũng chưa kiểm tra bằng trình duyệt thật rằng iframe đã hiện lịch mới sau thao tác người dùng.
 - **Triển khai:** commit `e9d1c9f` được push fast-forward lên `main`. GitHub Actions run `46333246047` hoàn tất `success`. GET `https://123001058.github.io/DIEM_DANH/admin.html?verify=e9d1c9f` và `https://123001058.github.io/DIEM_DANH/js/admin/admin.students.js?v=4` đều HTTP 200; HTML và JS live khớp file local, HTML gọi cache version `v=4`.
 - **Trạng thái:** VERIFYING; phần sửa đã lên Web, còn thiếu xác minh đồng bộ ME/Supabase trực tiếp bằng tài khoản thật để kết luận end-to-end.
+
+### [TLOG-079] Kiểm tra Luật ABU Robocon 2027 định kỳ (TASK-068)
+- **Thời gian:** 2026-12-07 (Asia/Ho_Chi_Minh)
+- **Triển khai:**
+  - Trích xuất 41 trang PDF `ABU_Robocon_2027_V1.1 (1).pdf` (91.491 ký tự) và biên soạn ngân hàng 55 câu hỏi trắc nghiệm chuẩn xác tại `data/robocon_2027_quiz_bank.json` (kèm `rule_reference`, `explanation`, đáp án độc lập vị trí).
+  - Tạo 2 migration `20261207120000_robocon_rule_quiz.sql` (3 bảng, RLS, 12 RPCs + 2 internal helpers) và `20261207120100_seed_robocon_2027_quiz_bank.sql`, đã áp dụng trực tiếp lên Supabase linked project `nhjkpknhybenkxwadvzv` và repair migration history `applied`.
+  - Tích hợp UI sinh viên (`checkin.html`, `js/student.quiz.js?v=1`) và UI quản trị (`admin.html`, `js/admin/admin.core.js?v=8`, `js/admin/admin.quiz.js?v=1`).
+- **Lệnh thực tế / kết quả:**
+  - `supabase db query --linked -f supabase/migrations/20261207120000_robocon_rule_quiz.sql --output json` — exit 0.
+  - `supabase db query --linked -f supabase/migrations/20261207120100_seed_robocon_2027_quiz_bank.sql --output json` + `supabase migration repair --linked --status applied 20261207120000` + `20261207120100` — exit 0; `ensure_current_weekly_quiz_round()` tạo đúng `AUTO-2026-W50-R1` (`2026-12-06T17:00:00Z` .. `2026-12-09T16:59:59Z`).
+  - Kiểm thử DB trong transaction `ROLLBACK` giả lập tài khoản sinh viên thật: `ALL_DB_RLS_AND_RPC_CHECKS_PASSED` (exit 0) — xác nhận RLS trả 0 dòng cho sinh viên đọc thẳng `robocon_quiz_questions`, `active_question_count >= 55`, `start_robocon_quiz_attempt` trả 10 câu không lộ `correct_index`/`option_order`, gọi lại lần 2 trả `resumed: true` giữ nguyên đề (anti-F5), `submit_robocon_quiz_attempt` chấm điểm & trả 10 mục review.
+  - Kiểm thử DB trong transaction `ROLLBACK` giả lập tài khoản Admin: `ADMIN_QUIZ_RPCS_PASSED` (exit 0) — xác nhận `admin_open_quiz_round`, `admin_toggle_quiz_round`, `admin_get_quiz_dashboard` (>= 55 câu hỏi).
+  - `node tests/test_robocon_quiz.test.js` — exit 0; `Total passed: 10` (ngân hàng 55 câu hợp lệ, không có đáp án phụ thuộc vị trí, SQL/RLS/RPC, JS syntax, DOM/routing `checkin.html` & `admin.html`, 0 file đóng băng `FRZ-001`..`FRZ-005` bị sửa).
+  - `node tests/e2e_performance_evaluations.test.js` — exit 0; `72/72` PASS.
+  - `git diff --check` — exit 0.
+- **KNOWN:** Toàn bộ schema, RLS, seed 55 câu, RPC server-side random câu hỏi + đáp án, anti-F5 resume, chấm điểm và Admin RPCs đã chạy kiểm chứng trực tiếp trên Supabase Cloud thật (ROLLBACK sạch); JS syntax và DOM integration PASS.
+- **UNKNOWN:** Chưa đăng nhập trình duyệt thật (Admin & Sinh viên) để bấm thao tác UI end-to-end trên hosting live và chưa push GitHub Pages.
+- **Trạng thái:** `[VERIFYING]` chờ người dùng nghiệm thu UI trên trình duyệt / push GitHub Pages.
