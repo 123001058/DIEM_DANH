@@ -1500,3 +1500,46 @@ ode -c js/admin/admin.attendance.js exit 0.
   - [x] `public.get_open_session()` live trả `null` khi không có phiên/lịch đang mở và `auto_session_settings.enabled = false`.
   - [ ] Kiểm thử E2E trên trình duyệt/điện thoại thật (hẹn lịch, bật mã Checkout, quét QR 0-tap trên mobile, bấm `✓ CO`).
 - **Phương án kiểm thử:** `supabase db query --linked -f tests/test_scheduled_sessions_tdd.sql`, `node tests/test_student_auto_checkout.js`, `node tests/test_admin_scheduled_checkout.js`, `node --check`, `git diff --check`, live query `public.get_open_session()`.
+
+---
+
+### [TASK-071] Chỉnh sửa lịch hẹn phiên tự động đã tạo (Edit Scheduled Sessions)
+
+- **Ngày tạo:** 2026-12-10
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:** Cho phép Admin chỉnh sửa trực tiếp các lịch ca đã tạo trong mục **Hẹn lịch phiên tự động** (tên phiên, ngày, 4 mốc giờ: Giờ mở / Vào ca đúng giờ / Bắt đầu Checkout / Tự đóng & chốt phạt, và loại ca) cả khi lịch đang chờ mở (`scheduled`) lẫn đang chạy (`opened` & phiên còn mở), đồng bộ tức thì với phiên đang chạy và giữ nguyên kiểm tra trùng lịch (`OVERLAP`) loại trừ chính bản ghi đang sửa.
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261210120000_update_scheduled_session.sql` (RPC `admin_update_scheduled_session`)
+  - `admin.html` (banner trạng thái đang sửa, nút Hủy sửa, bump `admin.students.js?v=8`)
+  - `js/admin/admin.students.js` (nút `✏️ Sửa` trên mỗi lịch có thể sửa, đổ dữ liệu về form, lưu qua `admin_update_scheduled_session`, hủy sửa, highlight dòng đang sửa)
+  - `tests/test_scheduled_sessions_tdd.sql`, `tests/test_admin_scheduled_checkout.js`
+  - `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Ràng buộc & Bảo vệ đóng băng:** Không sửa đổi bất kỳ file nào thuộc `FRZ-001`..`FRZ-005` (`esp32_kiosk/*`, `esp32_cam_ai/*`, `admin-reset-password`, `js/admin/admin.face.js`); không thay đổi shape payload `public.get_open_session()`.
+- **Tiêu chí nghiệm thu (DoD):**
+  - [x] RPC `public.admin_update_scheduled_session` áp dụng thành công lên Supabase Cloud: từ chối non-admin, kiểm tra thứ tự giờ, từ chối `close_at <= now()`, từ chối lịch đã `closed`/`cancelled`, kiểm tra `OVERLAP` loại trừ chính nó (`id <> p_id`), đồng bộ phiên `public.sessions` đang mở khi lịch đang ở trạng thái `opened`.
+  - [x] UI danh sách lịch trong `admin.html` + `js/admin/admin.students.js` hiển thị nút `✏️ Sửa` cho lịch `scheduled` và `running` (không hiện cho `closed`), bấm Sửa nạp đúng ngày/tên/4 mốc giờ (múi giờ `Asia/Ho_Chi_Minh`) lên form, lưu thành công cập nhật danh sách và thoát chế độ sửa.
+  - [x] `tests/test_scheduled_sessions_tdd.sql` (ROLLBACK), `tests/test_admin_scheduled_checkout.js`, `tests/test_student_auto_checkout.js`, `node --check`, `git diff --check` đều PASS 100%.
+- **Phương án kiểm thử:** `supabase db query --linked -f tests/test_scheduled_sessions_tdd.sql`, `node tests/test_admin_scheduled_checkout.js`, `node tests/test_student_auto_checkout.js`, `node --check`, `git diff --check`.
+
+---
+
+### [TASK-072] Khắc phục ẩn khung Mã QR Check-in/Checkout trên Web Admin khi mở lại phiên hoặc bật pha Checkout
+
+- **Ngày tạo:** 2026-12-10
+- **Mức độ ưu tiên:** Critical
+- **Mục tiêu:** Đảm bảo khung **Mã QR Check-in / Checkout** luôn hiển thị đầy đủ trên Web Admin (và hoạt động đồng bộ trên `get_open_session()` / `submit_attendance()` / ESP32 Kiosk LCD) kể cả khi mở lại phiên đã quá `duration_min` hoặc bật pha Checkout thủ công.
+- **Nguyên nhân gốc rễ:**
+  1. `admin_reopen_session` đặt `is_open = true` nhưng không gia hạn `checkout_end_at` cho phiên đã quá `started_at + duration_min`, khiến `get_open_session()` trả `null` và `submit_attendance()` báo `SESSION_CLOSED`.
+  2. `admin_set_session_phase` đổi `phase` & xoay `qr_token` nhưng không gia hạn `checkout_end_at` nếu phiên đã hết giờ.
+  3. `viewPastSession(sid)` trong `js/admin/admin.students.js` ẩn cứng `#qrPanel` (`display: none`) ngay cả khi `sess.is_open === true`, và `toggleSessionCheckoutPhase` không hiện lại `#qrPanel`.
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261210123000_fix_reopen_and_phase_qr_expiry.sql`
+  - `js/admin/admin.students.js`, `admin.html` (`admin.students.js?v=9`)
+  - `tests/test_scheduled_sessions_tdd.sql`, `tests/test_admin_scheduled_checkout.js`
+  - `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Ràng buộc & Bảo vệ đóng băng:** Không chạm `esp32_kiosk/`, `esp32_cam_ai/`, `admin-reset-password`, `js/admin/admin.face.js`; giữ nguyên shape `get_open_session()` (`FRZ-001`).
+- **Tiêu chí nghiệm thu (DoD):**
+  - [x] `admin_reopen_session` và `admin_set_session_phase` tự gia hạn `checkout_end_at = now() + 60 phút` khi phiên đang mở nhưng đã quá hạn; `get_open_session()` trả về phiên hợp lệ ngay lập tức.
+  - [x] `viewPastSession(sid)` hiển thị `#qrPanel` và gọi `renderQR()` khi `sess.is_open === true`; chỉ ẩn `#qrPanel` khi `sess.is_open === false`.
+  - [x] `#qrPanel` hiển thị rõ pha hiện tại (`✅ Mã QR Check-in đầu ca` viền xanh lá vs `🚪 Mã QR Checkout ra về` viền xanh dương) và luôn hiện lại khi bấm `toggleSessionCheckoutPhase`.
+  - [x] DB TDD ROLLBACK, Frontend TDD, `node --check`, `git diff --check` đều PASS 100%.

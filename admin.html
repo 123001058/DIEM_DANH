@@ -307,6 +307,11 @@
         </div>
 
         <div id="scheduledSessionsBody" style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
+          <!-- Thanh báo đang ở chế độ chỉnh sửa lịch -->
+          <div id="schedEditBanner" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 11px;border-radius:8px;background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.3);color:#1d4ed8;font-size:12px;font-weight:700">
+            <span id="schedEditBannerText">✏️ Đang chỉnh sửa lịch phiên</span>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="cancelEditScheduledSession()" style="padding:3px 9px;font-size:11.5px">✕ Hủy sửa</button>
+          </div>
           <!-- Hàng chọn ngày & 3 preset ca -->
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -350,6 +355,7 @@
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <button type="button" class="btn btn-primary btn-sm" id="btnCreateScheduledSession" onclick="createScheduledSession()" style="padding:7px 13px;font-size:12.5px;font-weight:700">+ Đặt lịch ca này</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCancelEditScheduled" onclick="cancelEditScheduledSession()" style="display:none;padding:7px 13px;font-size:12.5px;font-weight:700">Hủy sửa</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btnCreateFullDayScheduled" onclick="createFullDayScheduledSessions()" style="padding:7px 13px;font-size:12.5px;font-weight:700;border-color:rgba(37,99,235,0.35);color:#1d4ed8">⚡ Tạo nhanh 3 ca ngày này</button>
             </div>
             <div style="font-size:11px;color:var(--muted)">
@@ -432,7 +438,8 @@
 
         <div class="main-grid">
           <aside class="card qr-panel" id="qrPanel">
-            <div class="qr-panel-title" id="qrPanelTitle">Mã QR điểm danh</div>
+            <div class="qr-panel-title" id="qrPanelTitle">✅ Mã QR Check-in đầu ca</div>
+            <div id="qrPhaseBadge" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;margin:-4px auto 8px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;background:#dcfce7;color:#15803d;border:1px solid #86efac">● ĐANG QUÉT CHECK-IN</div>
             <div class="qr-frame" onclick="toggleFullscreen()" style="cursor:pointer;" title="Nhấp vào mã QR để phóng to toàn màn hình"><div id="qrCanvas"></div></div>
             <div class="qr-timestamp">Sinh lúc <b id="qrBorn">—</b></div>
             <div class="qr-actions">
@@ -2857,7 +2864,7 @@
 <script src="js/admin/admin.leave.js?v=7"></script>
 <script src="js/admin/admin.schedules.js?v=2"></script>
 <script src="js/admin/admin.tasks.js?v=8"></script>
-<script src="js/admin/admin.students.js?v=7"></script>
+<script src="js/admin/admin.students.js?v=9"></script>
 <script src="js/admin/admin.attendance.js?v=3"></script>
 <script src="js/admin/admin.face.js?v=21"></script>
 <script src="js/admin/admin.performance.calc.js?v=1"></script>

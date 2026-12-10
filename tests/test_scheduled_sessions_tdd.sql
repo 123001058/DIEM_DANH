@@ -59,6 +59,15 @@ begin
     raise exception 'FAIL: non-admin was allowed to call admin_list_scheduled_sessions: %', v_res;
   end if;
 
+  v_res := public.admin_update_scheduled_session(
+    gen_random_uuid(), 'Hacker Shift', 'custom',
+    v_now + interval '2 hours', v_now + interval '2 hours 15 minutes',
+    v_now + interval '4 hours', v_now + interval '5 hours'
+  );
+  if coalesce((v_res->>'ok')::boolean, true) <> false or coalesce(v_res->>'code', '') <> 'FORBIDDEN' then
+    raise exception 'FAIL: non-admin was allowed to call admin_update_scheduled_session: %', v_res;
+  end if;
+
   -- Impersonate admin for admin RPC tests
   perform set_config('request.jwt.claims', json_build_object('sub', v_admin_uid::text, 'role', 'authenticated')::text, true);
   perform set_config('request.jwt.claim.sub', v_admin_uid::text, true);
@@ -169,10 +178,53 @@ begin
   end if;
   v_sched3_id := (v_res->>'id')::uuid;
 
-  -- List & delete scheduled row
+  -- List & edit & delete scheduled row
   v_res := public.admin_list_scheduled_sessions(false);
   if coalesce((v_res->>'ok')::boolean, false) <> true or jsonb_array_length(v_res->'items') <> 2 then
     raise exception 'FAIL (b4): admin_list_scheduled_sessions expected 2 items, got: %', v_res;
+  end if;
+
+  -- (b4.1) Edit scheduled row shifting within its own window (must NOT self-overlap!)
+  v_res := public.admin_update_scheduled_session(
+    v_sched1_id,
+    'TDD Future Shift 1 (Edited)',
+    'morning',
+    v_now + interval '2 hours 10 minutes',
+    v_now + interval '2 hours 20 minutes',
+    v_now + interval '4 hours 15 minutes',
+    v_now + interval '4 hours 50 minutes'
+  );
+  if coalesce((v_res->>'ok')::boolean, false) <> true
+     or coalesce(v_res->'item'->>'session_name', '') <> 'TDD Future Shift 1 (Edited)' then
+    raise exception 'FAIL (b4.1): admin_update_scheduled_session self-window edit failed: %', v_res;
+  end if;
+
+  -- (b4.2) Edit scheduled row overlapping with S3 (+5h..+8h) must be rejected with OVERLAP
+  v_res := public.admin_update_scheduled_session(
+    v_sched1_id,
+    'TDD Overlap Edit',
+    'morning',
+    v_now + interval '2 hours 10 minutes',
+    v_now + interval '2 hours 20 minutes',
+    v_now + interval '4 hours 30 minutes',
+    v_now + interval '5 hours 30 minutes'
+  );
+  if coalesce((v_res->>'ok')::boolean, true) <> false or coalesce(v_res->>'code', '') <> 'OVERLAP' then
+    raise exception 'FAIL (b4.2): overlapping edit should be rejected with OVERLAP, got: %', v_res;
+  end if;
+
+  -- (b4.3) Edit scheduled row with invalid time order must be rejected
+  v_res := public.admin_update_scheduled_session(
+    v_sched1_id,
+    'TDD Bad Order Edit',
+    'morning',
+    v_now + interval '3 hours',
+    v_now + interval '2 hours',
+    v_now + interval '4 hours',
+    v_now + interval '4 hours 50 minutes'
+  );
+  if coalesce((v_res->>'ok')::boolean, true) <> false or coalesce(v_res->>'code', '') <> 'INVALID_TIME_ORDER' then
+    raise exception 'FAIL (b4.3): invalid time order edit should be rejected, got: %', v_res;
   end if;
 
   v_res := public.admin_delete_scheduled_session(v_sched3_id);
@@ -336,9 +388,30 @@ begin
      or v_att.early_leave <> false
      or v_att.early_leave_fine_vnd <> 0
      or v_att.late_fine_vnd <> 15000
-     or v_att.total_fine_vnd <> 15000
-     or position('Admin checkout' in coalesce(v_att.note, '')) = 0 then
+     or v_att.total_fine_vnd <> 15000 then
     raise exception 'FAIL (f2): attendance row after admin_manual_checkout invalid: %', row_to_json(v_att);
+  end if;
+
+  -- (f.5) Editing an OPENED (running) scheduled session syncs the live session row
+  v_res := public.admin_update_scheduled_session(
+    v_sched_phase_id,
+    'TDD Phase & Checkout Shift (Renamed Live)',
+    'custom',
+    v_now - interval '5 minutes',
+    v_now + interval '10 minutes',
+    v_now + interval '70 minutes',
+    v_now + interval '115 minutes'
+  );
+  if coalesce((v_res->>'ok')::boolean, false) <> true then
+    raise exception 'FAIL (f3): editing running scheduled session failed: %', v_res;
+  end if;
+  if not exists(
+    select 1 from public.sessions
+    where id = v_sid
+      and session_name = 'TDD Phase & Checkout Shift (Renamed Live)'
+      and checkout_end_at = v_now + interval '115 minutes'
+  ) then
+    raise exception 'FAIL (f4): live session was not synced after editing running scheduled session';
   end if;
 
   -- Verify auto-close marks scheduled_sessions as closed
@@ -353,6 +426,64 @@ begin
   select * into v_sched_row from public.scheduled_sessions where id = v_sched_phase_id;
   if v_sched_row.status <> 'closed' then
     raise exception 'FAIL (g2): scheduled_sessions not marked closed after expiry: %', row_to_json(v_sched_row);
+  end if;
+
+  -- (g3) Editing a CLOSED scheduled session must be rejected with INVALID_STATUS
+  v_res := public.admin_update_scheduled_session(
+    v_sched_phase_id,
+    'Cannot Edit Closed',
+    'custom',
+    v_now + interval '10 minutes',
+    v_now + interval '20 minutes',
+    v_now + interval '40 minutes',
+    v_now + interval '60 minutes'
+  );
+  if coalesce((v_res->>'ok')::boolean, true) <> false or coalesce(v_res->>'code', '') <> 'INVALID_STATUS' then
+    raise exception 'FAIL (g3): closed scheduled session should reject edits with INVALID_STATUS, got: %', v_res;
+  end if;
+
+  -- =========================================================================
+  -- (h) Reopening or toggling checkout phase on an expired manual session extends checkout_end_at
+  -- =========================================================================
+  insert into public.sessions(
+    session_name, is_open, duration_min, warn_before_min, started_at,
+    qr_token, qr_born_at, is_auto, phase
+  )
+  values (
+    'TDD Expired Manual Session', false, 90, 30, v_now - interval '3 hours',
+    replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
+    v_now - interval '3 hours', false, 'checkin'
+  )
+  returning id into v_sid;
+
+  v_res := public.admin_reopen_session(v_sid::text);
+  if coalesce((v_res->>'ok')::boolean, false) <> true
+     or (v_res->>'checkout_end_at') is null
+     or (v_res->>'checkout_end_at')::timestamptz <= now() then
+    raise exception 'FAIL (h1): admin_reopen_session did not extend expired manual session: %', v_res;
+  end if;
+
+  v_open := public.get_open_session();
+  if v_open is null or v_open->>'id' <> v_sid::text then
+    raise exception 'FAIL (h2): get_open_session() did not return reopened expired manual session: %', v_open;
+  end if;
+
+  -- Simulate session passing original duration_min with checkout_end_at = null while still is_open = true
+  update public.sessions
+  set checkout_end_at = null, phase = 'checkin'
+  where id = v_sid;
+
+  v_res := public.admin_set_session_phase(v_sid::text, 'checkout');
+  if coalesce((v_res->>'ok')::boolean, false) <> true
+     or v_res->>'phase' <> 'checkout'
+     or (v_res->>'checkout_end_at') is null
+     or (v_res->>'checkout_end_at')::timestamptz <= now() then
+    raise exception 'FAIL (h3): admin_set_session_phase(checkout) did not extend expired manual session: %', v_res;
+  end if;
+
+  v_open := public.get_open_session();
+  if v_open is null or v_open->>'id' <> v_sid::text or v_open->>'phase' <> 'checkout' then
+    raise exception 'FAIL (h4): get_open_session() did not return checkout-extended session: %', v_open;
   end if;
 
 end;

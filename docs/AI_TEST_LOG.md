@@ -2881,3 +2881,90 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - E2E trên điện thoại/trình duyệt thật: CHƯA KIỂM CHỨNG (cần người dùng test thực tế).
 - **Kết luận:** PASS (Automated DB, Frontend & Static Verification); giữ trạng thái `[VERIFYING]` trong `docs/AI_PROGRESS.md` chờ E2E trình duyệt/mobile thật.
 - **Ghi chú thêm:** Quá trình đối chiếu chéo DB ↔ UI đã phát hiện sớm lỗi `loadScheduledSessions()` đánh dấu nhầm lịch `closed`/`cancelled` có `opened_session_id` là `🟢 Đang chạy`; đã chuyển `@admin-ui` vá bằng `classifyScheduledSessionItem()` + thêm unit test chặn hồi quy và chạy lại toàn bộ suite PASS 100%.
+
+---
+
+### [TLOG-085] Kiểm thử tính năng chỉnh sửa lịch hẹn phiên tự động (TASK-071)
+
+- **Thời gian:** 2026-12-10 11:16:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity / Thinking Partner
+- **Môi trường:** Windows 11 / PowerShell / Node.js / Supabase CLI 2.120.0 / Supabase Cloud
+- **Hạng mục kiểm tra:**
+  1. Áp dụng migration `supabase/migrations/20261210120000_update_scheduled_session.sql` (RPC `public.admin_update_scheduled_session`) lên Supabase Cloud và ghi nhận lịch sử migration `20261210120000`.
+  2. Kiểm thử DB TDD trên Supabase Cloud (`tests/test_scheduled_sessions_tdd.sql`, `BEGIN; ... ROLLBACK;`): từ chối non-admin (`FORBIDDEN`), cho phép sửa khung giờ nằm trong chính khoảng cũ của bản ghi (`id <> p_id`), chặn trùng lịch khác (`OVERLAP`), chặn thứ tự giờ sai (`INVALID_TIME_ORDER`), đồng bộ tên & mốc giờ sang phiên đang mở khi sửa lịch `opened`, từ chối sửa lịch `closed` (`INVALID_STATUS`).
+  3. Kiểm thử Frontend runtime & tĩnh (`tests/test_admin_scheduled_checkout.js`, `tests/test_student_auto_checkout.js`, `node --check`): xác nhận nút `✏️ Sửa` render cho lịch `scheduled`/`running` và ẩn cho `closed`, `extractVnDateAndTime` tách đúng ngày/giờ `+07:00` qua ranh giới ngày UTC, bấm Sửa đổ đúng dữ liệu lên form & đổi nút thành `💾 Lưu thay đổi`, lưu gọi `admin_update_scheduled_session` đúng `p_id` rồi tự thoát chế độ sửa.
+  4. Kiểm tra bảo toàn đóng băng (`FRZ-001`..`FRZ-005`) và `git diff --check`.
+- **Lệnh thực tế đã chạy:**
+  ```powershell
+  supabase db query --linked -f supabase/migrations/20261210120000_update_scheduled_session.sql
+  supabase migration repair --linked --status applied 20261210120000
+  supabase db query --linked -f tests/test_scheduled_sessions_tdd.sql
+  node tests/test_admin_scheduled_checkout.js
+  node tests/test_student_auto_checkout.js
+  node --check js/admin/admin.students.js
+  node --check js/admin/admin.tasks.js
+  git diff --check
+  ```
+- **Kết quả thực tế (Raw Output):**
+  ```text
+  # supabase db query --linked -f supabase/migrations/20261210120000_update_scheduled_session.sql
+  Exit code: 0
+
+  # supabase migration repair --linked --status applied 20261210120000
+  {"versions":["20261210120000"],"status":"applied","repairAll":false,"message":"Migration history repaired"}
+
+  # supabase db query --linked -f tests/test_scheduled_sessions_tdd.sql
+  {
+    "rows": [
+      {
+        "result": "PASS: All scheduled_sessions & quick_checkout TDD checks passed!"
+      }
+    ]
+  }
+
+  # node tests/test_admin_scheduled_checkout.js
+  PASS: admin scheduled sessions (create/edit/delete + runtime edit flow), time validation, not_checked_out filter/stats, ✓ CO button, DOM IDs, and JS syntax verified.
+
+  # node tests/test_student_auto_checkout.js
+  Summary: 5 passed, 0 failed.
+
+  # node --check & git diff --check
+  Exit code: 0 (0 file FRZ-* bị chỉnh sửa)
+  ```
+- **Đánh giá so với DoD:**
+  - RPC `admin_update_scheduled_session` trên Cloud & toàn bộ case DB ROLLBACK: ĐẠT.
+  - UI nút `✏️ Sửa`, nạp dữ liệu lên form, lưu cập nhật & hủy sửa (`admin.html`, `js/admin/admin.students.js?v=8`): ĐẠT.
+  - Test hồi quy & kiểm tra cú pháp / đóng băng: ĐẠT.
+  - Thao tác bấm trực tiếp trên trình duyệt thật: CHƯA KIỂM CHỨNG (chờ người dùng thử trực tiếp).
+- **Kết luận:** PASS (Automated DB, Frontend & Static Verification); chuyển TASK-071 sang `[VERIFYING]` trong `docs/AI_PROGRESS.md`.
+
+---
+
+### [TLOG-086] Khắc phục ẩn khung Mã QR Check-in/Checkout khi mở lại phiên hoặc bật pha Checkout (TASK-072)
+
+- **Thời gian:** 2026-12-10 11:27:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity / Thinking Partner
+- **Môi trường:** Windows 11 / PowerShell / Node.js / Supabase CLI 2.120.0 / Supabase Cloud
+- **Hạng mục kiểm tra:**
+  1. Áp dụng migration `supabase/migrations/20261210123000_fix_reopen_and_phase_qr_expiry.sql` lên Supabase Cloud và đồng bộ `migration repair 20261210123000`.
+  2. Xác minh trực tiếp `public.get_open_session()` trả lại phiên `10/12 sáng` (`phase = "checkout"`, `checkout_end_at = 2026-12-10T05:25:34+00:00`).
+  3. Chạy `tests/test_scheduled_sessions_tdd.sql` (ROLLBACK): kiểm tra case `(h1)–(h4)` mở lại phiên mở tay đã hết hạn và bật pha `checkout` trên phiên đã quá `duration_min` đều tự gia hạn `checkout_end_at` và trả về đúng qua `get_open_session()`.
+  4. Chạy `tests/test_admin_scheduled_checkout.js`, `tests/test_student_auto_checkout.js`, `node --check`, `git diff --check`: xác minh `#qrPhaseBadge`, `syncQrPanelPhaseUi`, `viewPastSession` giữ `#qrPanel` hiện khi `isOpenSession === true`, và `admin.students.js?v=9`.
+- **Kết quả thực tế (Raw Output):**
+  ```text
+  # public.get_open_session() live sau migration
+  {"checkout_end_at":"2026-12-10T05:25:34.212572+00:00","phase":"checkout","session_name":"10/12 sáng"}
+
+  # supabase db query --linked -f tests/test_scheduled_sessions_tdd.sql
+  {"rows":[{"result":"PASS: All scheduled_sessions & quick_checkout TDD checks passed!"}]}
+
+  # node tests/test_admin_scheduled_checkout.js
+  PASS: admin scheduled sessions (create/edit/delete + runtime edit flow), time validation, not_checked_out filter/stats, ✓ CO button, DOM IDs, and JS syntax verified.
+
+  # node tests/test_student_auto_checkout.js
+  Summary: 5 passed, 0 failed.
+
+  # node --check & git diff --check
+  Exit code: 0 (0 file đóng băng FRZ-* bị thay đổi)
+  ```
+- **Kết luận:** PASS (Automated DB, Frontend & Static Verification); giữ trạng thái `[VERIFYING]` chờ người dùng kiểm tra trực tiếp trên web (và push GitHub Pages nếu đang mở bản online).

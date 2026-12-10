@@ -28,13 +28,19 @@ assert.doesNotMatch(
 
 const requiredIds = [
   'scheduledSessionsCard',
+  'schedEditBanner',
+  'schedEditBannerText',
   'schedDate',
   'schedName',
   'schedOpenTime',
   'schedStartTime',
   'schedCheckoutTime',
   'schedCloseTime',
+  'btnCancelEditScheduled',
   'scheduledSessionsList',
+  'qrPanel',
+  'qrPanelTitle',
+  'qrPhaseBadge',
   'btnToggleCheckoutPhase'
 ];
 for (const id of requiredIds) {
@@ -59,12 +65,13 @@ assert.ok(toggleIdx > 0 && closeIdx > toggleIdx && (closeIdx - toggleIdx) < 400,
 
 // Verify cache-busters bumped
 assert.match(adminHtml, /js\/admin\/admin\.tasks\.js\?v=([7-9]|\d{2,})/, 'admin.html must bump admin.tasks.js>=v7');
-assert.match(adminHtml, /js\/admin\/admin\.students\.js\?v=([6-9]|\d{2,})/, 'admin.html must bump admin.students.js>=v6');
+assert.match(adminHtml, /js\/admin\/admin\.students\.js\?v=(9|\d{2,})/, 'admin.html must bump admin.students.js>=v9');
 
 // Verify backend RPC contract names are wired
 for (const rpcName of [
   'admin_list_scheduled_sessions',
   'admin_create_scheduled_session',
+  'admin_update_scheduled_session',
   'admin_delete_scheduled_session',
   'admin_set_session_phase'
 ]) {
@@ -86,13 +93,22 @@ const scheduledHelperBlock = extractBlock(
   'scheduled session preset, validation, and status classification helpers'
 );
 
-const schedCtx = { Date, Number, String, Object };
+const schedCtx = { Date, Number, String, Object, Intl };
 vm.runInNewContext(scheduledHelperBlock, schedCtx);
 
 assert.equal(typeof schedCtx.buildVnIsoTimestamp, 'function', 'buildVnIsoTimestamp must be defined');
 assert.equal(typeof schedCtx.buildScheduledPresetPayload, 'function', 'buildScheduledPresetPayload must be defined');
 assert.equal(typeof schedCtx.validateScheduledSessionTimes, 'function', 'validateScheduledSessionTimes must be defined');
+assert.equal(typeof schedCtx.extractVnDateAndTime, 'function', 'extractVnDateAndTime must be defined');
 assert.equal(typeof schedCtx.classifyScheduledSessionItem, 'function', 'classifyScheduledSessionItem must be defined');
+
+// extractVnDateAndTime must accurately extract VN date & HH:MM across UTC day boundaries
+const vnAfternoon = schedCtx.extractVnDateAndTime('2026-12-10T06:15:00.000Z');
+assert.equal(vnAfternoon.dateKey, '2026-12-10');
+assert.equal(vnAfternoon.timeKey, '13:15');
+const vnMidnight = schedCtx.extractVnDateAndTime('2026-12-10T17:00:00.000Z');
+assert.equal(vnMidnight.dateKey, '2026-12-11');
+assert.equal(vnMidnight.timeKey, '00:00');
 
 // Status classification for scheduled / opened / closed / cancelled
 const stScheduled = schedCtx.classifyScheduledSessionItem({ status: 'scheduled', opened_session_id: null });
@@ -100,6 +116,7 @@ assert.equal(stScheduled.visible, true);
 assert.equal(stScheduled.active, true);
 assert.equal(stScheduled.state, 'scheduled');
 assert.equal(stScheduled.label, '⏳ Chờ mở');
+assert.equal(stScheduled.canEdit, true);
 assert.equal(stScheduled.canDelete, true);
 
 const stOpenedRunning = schedCtx.classifyScheduledSessionItem({ status: 'opened', opened_session_id: 'sid-1', session_is_open: true });
@@ -107,12 +124,15 @@ assert.equal(stOpenedRunning.visible, true);
 assert.equal(stOpenedRunning.active, true);
 assert.equal(stOpenedRunning.state, 'running');
 assert.equal(stOpenedRunning.label, '🟢 Đang chạy');
+assert.equal(stOpenedRunning.canEdit, true);
+assert.equal(stOpenedRunning.canDelete, true);
 
 const stOpenedClosed = schedCtx.classifyScheduledSessionItem({ status: 'opened', opened_session_id: 'sid-2', session_is_open: false });
 assert.equal(stOpenedClosed.visible, true);
 assert.equal(stOpenedClosed.active, false);
 assert.equal(stOpenedClosed.state, 'closed');
 assert.equal(stOpenedClosed.label, '✅ Đã đóng');
+assert.equal(stOpenedClosed.canEdit, false);
 assert.equal(stOpenedClosed.canDelete, false);
 
 const stClosedWithSessionId = schedCtx.classifyScheduledSessionItem({ status: 'closed', opened_session_id: 'sid-3', session_is_open: false });
@@ -120,11 +140,13 @@ assert.equal(stClosedWithSessionId.visible, true);
 assert.equal(stClosedWithSessionId.active, false);
 assert.equal(stClosedWithSessionId.state, 'closed');
 assert.equal(stClosedWithSessionId.label, '✅ Đã đóng');
+assert.equal(stClosedWithSessionId.canEdit, false);
 assert.equal(stClosedWithSessionId.canDelete, false);
 
 const stCancelledWithSessionId = schedCtx.classifyScheduledSessionItem({ status: 'cancelled', opened_session_id: 'sid-4', session_is_open: false });
 assert.equal(stCancelledWithSessionId.visible, false, 'Cancelled schedules must be hidden from list');
 assert.equal(stCancelledWithSessionId.active, false, 'Cancelled schedules must not count as active');
+assert.equal(stCancelledWithSessionId.canEdit, false);
 assert.equal(stCancelledWithSessionId.canDelete, false);
 
 assert.doesNotMatch(
@@ -341,4 +363,123 @@ assert.doesNotMatch(allHtml, /adminManualCheckout\('123000003'/, 'Checked-out SV
 assert.doesNotMatch(allHtml, /adminManualCheckout\('123000004'/, 'Excused SV4 must not have ✓ CO button');
 assert.doesNotMatch(allHtml, /adminManualCheckout\('123000005'/, 'Unmarked SV5 must not have ✓ CO button');
 
-console.log('PASS: admin scheduled sessions, time validation, not_checked_out filter/stats, ✓ CO button, DOM IDs, and JS syntax verified.');
+// Verify QR phase styling & open-session QR visibility in viewPastSession
+assert.match(studentsJs, /function syncQrPanelPhaseUi\(/, 'syncQrPanelPhaseUi must be defined');
+assert.match(studentsJs, /qrPanel\.style\.display\s*=\s*isOpenSession\s*\?\s*''\s*:\s*'none'/, 'viewPastSession must keep #qrPanel visible when session is open');
+
+// Verify edit UI wiring & runtime flow (load -> edit -> save update -> cancel) in admin.students.js
+assert.match(studentsJs, /function editScheduledSession\(/, 'editScheduledSession must be defined');
+assert.match(studentsJs, /function cancelEditScheduledSession\(/, 'cancelEditScheduledSession must be defined');
+assert.match(studentsJs, /onclick="editScheduledSession\('/, 'List items must render editScheduledSession button');
+
+const schedFlowBlock = extractBlock(
+  studentsJs,
+  /const SCHEDULED_SHIFT_PRESETS\s*=/,
+  /window\.deleteScheduledSession\s*=\s*deleteScheduledSession;/,
+  'scheduled session runtime flow'
+);
+
+const mockElements = {
+  scheduledSessionsCard: { scrollIntoView() {} },
+  scheduledSessionsBody: { style: { display: 'flex' } },
+  btnToggleSchedBody: { textContent: '▾ Thu gọn' },
+  schedEditBanner: { style: { display: 'none' } },
+  schedEditBannerText: { textContent: '' },
+  schedDate: { value: '2026-12-10' },
+  schedName: { value: '', focus() {} },
+  schedOpenTime: { value: '07:45' },
+  schedStartTime: { value: '08:00' },
+  schedCheckoutTime: { value: '11:00' },
+  schedCloseTime: { value: '13:15' },
+  btnSchedToday: { style: {} },
+  btnSchedTomorrow: { style: {} },
+  btnCreateScheduledSession: { textContent: '+ Đặt lịch ca này', disabled: false },
+  btnCancelEditScheduled: { style: { display: 'none' } },
+  btnCreateFullDayScheduled: { style: { display: '' } },
+  scheduledSessionsList: { innerHTML: '' },
+  scheduledSessionsCountBadge: { textContent: '' }
+};
+
+const rpcCalls = [];
+const sampleItem = {
+  id: '11111111-2222-3333-4444-555555555555',
+  session_name: 'Ca Chiều (10/12/2026)',
+  shift_code: 'afternoon',
+  open_at: '2026-12-10T06:15:00+00:00',
+  shift_start_at: '2026-12-10T06:30:00+00:00',
+  checkout_start_at: '2026-12-10T09:30:00+00:00',
+  close_at: '2026-12-10T10:15:00+00:00',
+  status: 'scheduled',
+  opened_session_id: null
+};
+
+const flowCtx = {
+  Date, Number, String, Object, Array, Map, Boolean, Intl, Error, console,
+  window: {},
+  document: {
+    getElementById(id) { return mockElements[id] || null; },
+    querySelectorAll() { return []; }
+  },
+  supabase: {
+    async rpc(name, params) {
+      rpcCalls.push({ name, params });
+      if (name === 'admin_list_scheduled_sessions') {
+        return { data: { ok: true, items: [sampleItem] }, error: null };
+      }
+      if (name === 'admin_update_scheduled_session') {
+        return { data: { ok: true, id: params.p_id }, error: null };
+      }
+      return { data: { ok: true }, error: null };
+    }
+  },
+  toast() {},
+  confirm() { return true; },
+  async refreshAll() {},
+  getVietnamDateKey() { return '2026-12-10'; },
+  escapeHtml(v) { return String(v ?? ''); },
+  escapeJsAttr(v) { return String(v ?? ''); }
+};
+
+vm.runInNewContext(schedFlowBlock, flowCtx);
+
+(async () => {
+  await flowCtx.loadScheduledSessions();
+  assert.match(mockElements.scheduledSessionsList.innerHTML, /✏️ Sửa/, 'Rendered list must contain Edit button');
+  assert.match(mockElements.scheduledSessionsList.innerHTML, /🗑 Xóa/, 'Rendered list must contain Delete button');
+
+  flowCtx.editScheduledSession(sampleItem.id);
+  assert.equal(mockElements.schedDate.value, '2026-12-10');
+  assert.equal(mockElements.schedName.value, 'Ca Chiều (10/12/2026)');
+  assert.equal(mockElements.schedOpenTime.value, '13:15');
+  assert.equal(mockElements.schedStartTime.value, '13:30');
+  assert.equal(mockElements.schedCheckoutTime.value, '16:30');
+  assert.equal(mockElements.schedCloseTime.value, '17:15');
+  assert.equal(mockElements.btnCreateScheduledSession.textContent, '💾 Lưu thay đổi');
+  assert.equal(mockElements.schedEditBanner.style.display, 'flex');
+  assert.equal(mockElements.btnCancelEditScheduled.style.display, 'inline-flex');
+  assert.equal(mockElements.btnCreateFullDayScheduled.style.display, 'none');
+
+  // Modify values and save
+  mockElements.schedName.value = 'Ca Chiều (Đổi giờ)';
+  mockElements.schedOpenTime.value = '13:00';
+  mockElements.schedCloseTime.value = '17:30';
+  await flowCtx.createScheduledSession();
+
+  const updateCall = rpcCalls.find(c => c.name === 'admin_update_scheduled_session');
+  assert.ok(updateCall, 'Saving in edit mode must call admin_update_scheduled_session');
+  assert.equal(updateCall.params.p_id, sampleItem.id);
+  assert.equal(updateCall.params.p_name, 'Ca Chiều (Đổi giờ)');
+  assert.equal(updateCall.params.p_open_at, '2026-12-10T13:00:00+07:00');
+  assert.equal(updateCall.params.p_close_at, '2026-12-10T17:30:00+07:00');
+
+  // Should exit edit mode cleanly after save
+  assert.equal(mockElements.btnCreateScheduledSession.textContent, '+ Đặt lịch ca này');
+  assert.equal(mockElements.schedEditBanner.style.display, 'none');
+  assert.equal(mockElements.btnCancelEditScheduled.style.display, 'none');
+  assert.equal(mockElements.btnCreateFullDayScheduled.style.display, '');
+
+  console.log('PASS: admin scheduled sessions (create/edit/delete + runtime edit flow), time validation, not_checked_out filter/stats, ✓ CO button, DOM IDs, and JS syntax verified.');
+})().catch(err => {
+  console.error(err);
+  process.exit(1);
+});
