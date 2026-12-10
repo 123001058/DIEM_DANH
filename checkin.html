@@ -1529,13 +1529,6 @@ async function loadProfile(){
         return false;
       }
     }
-    const { data: devRes, error: devErr } = await supabase.rpc('bind_or_verify_device', { p_device_id: deviceId });
-    if (!devErr && devRes && !devRes.ok && (devRes.code === 'ACCOUNT_BOUND_OTHER_DEVICE' || devRes.code === 'DEVICE_BOUND_OTHER')) {
-      await supabase.auth.signOut();
-      showResult('error', '🔒 ' + escapeHtml(devRes.message || 'Thiết bị không khớp với tài khoản đã khóa.'));
-      setTimeout(() => { location.replace('index.html'); }, 2200);
-      return false;
-    }
   }
 
   const { data: prof } = await supabase.from('profiles').select('full_name, mssv').eq('user_id', currentUser.id).maybeSingle();

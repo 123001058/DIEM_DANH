@@ -88,7 +88,7 @@ async function submitLogin() {
 
     const { data: isAdm } = await supabase.rpc('is_admin');
 
-    // Kiểm tra trình duyệt (chỉ Chrome/Safari thường, chặn ẩn danh) & khóa 1 máy = 1 tài khoản đối với sinh viên
+    // Kiểm tra trình duyệt (chỉ Chrome/Safari thường, chặn ẩn danh) đối với sinh viên (đã bỏ khóa thiết bị khi đăng nhập web khác)
     if (!isAdm) {
       if (typeof checkStudentBrowserCompliance === 'function') {
         const bCheck = await checkStudentBrowserCompliance();
@@ -97,15 +97,6 @@ async function submitLogin() {
           if (err) err.innerText = bCheck.message;
           return;
         }
-      }
-      const devId = typeof getOrCreateDeviceId === 'function' ? getOrCreateDeviceId() : (localStorage.getItem('device_id') || '');
-      const { data: devRes, error: devErr } = await supabase.rpc('bind_or_verify_device', { p_device_id: devId });
-      if (devErr || !devRes?.ok) {
-        await supabase.auth.signOut();
-        if (err) {
-          err.innerText = devRes?.message || devErr?.message || 'Thiết bị này không khớp với tài khoản đã khóa.';
-        }
-        return;
       }
     }
 
@@ -158,27 +149,7 @@ async function autoLogin() {
       }
     }
 
-    const devId = typeof getOrCreateDeviceId === 'function' ? getOrCreateDeviceId() : (localStorage.getItem('device_id') || '');
-    const { data: devRes, error: devErr } = await supabase.rpc('bind_or_verify_device', { p_device_id: devId });
-    if (devErr) {
-      // Lỗi mạng tạm thời -> vẫn vào checkin.html, tuyệt đối không xóa session
-      const qs = window.location.search || '';
-      location.replace('checkin.html' + qs);
-      return;
-    }
-    if (devRes?.ok) {
-      const qs = window.location.search || '';
-      location.replace('checkin.html' + qs);
-      return;
-    }
-    if (devRes?.code === 'ACCOUNT_BOUND_OTHER_DEVICE' || devRes?.code === 'DEVICE_BOUND_OTHER') {
-      await supabase.auth.signOut();
-      openLogin();
-      const err = document.getElementById('errBox');
-      if (err) err.innerText = devRes.message || 'Thiết bị không khớp với tài khoản đã khóa.';
-      return;
-    }
-    // Các trường hợp khác không rõ: vẫn giữ session và vào checkin.html
+    // Đã bỏ khóa thiết bị khi đăng nhập ở web/máy khác -> cho vào thẳng checkin.html
     const qs = window.location.search || '';
     location.replace('checkin.html' + qs);
   } catch (e) {
