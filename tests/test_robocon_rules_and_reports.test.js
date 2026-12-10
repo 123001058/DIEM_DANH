@@ -99,8 +99,27 @@ check('Quiz Bank V1.1: 60 questions, zero deleted 9.4.3 questions, Q31 Mustika+C
   }
   assert(byCode['RB27-Q31'].options[byCode['RB27-Q31'].correct_index].includes('Mustika'), 'Q31 answer must clarify Mustika removal');
   assert(byCode['RB27-Q47'].question_text.includes('Appendix V1.1'), 'Q47 must test Appendix 1.3 vs Rulebook V1.1');
-  assert.strictEqual(byCode['RB27-Q09'].rule_reference.includes('Trang 9'), true, 'Q09 page citation must be Trang 9');
-  assert.strictEqual(byCode['RB27-Q20'].rule_reference.includes('Trang 12'), true, 'Q20 page citation must be Trang 12');
+  assert(byCode['RB27-Q09'].rule_reference.includes('Trang 9'), 'Q09 page citation must be Trang 9');
+  assert(byCode['RB27-Q20'].rule_reference.includes('Trang 12'), 'Q20 page citation must be Trang 12');
+  assert(byCode['RB27-Q28'].options[3].includes('công tắc khởi động BR'), 'Q28 must include BR start switch exception (11.19)');
+  assert(byCode['RB27-Q32'].options[3].includes('dẫn đến cản trở rõ rệt'), 'Q32 must match Rule 6.5 wording');
+  assert(byCode['RB27-Q48'].options[3].includes('sinh viên & Pit Crew'), 'Q48 must scope postgrad ban to student/Pit Crew');
+  assert(!byCode['RB27-Q58'].options[0].includes('ngàm'), 'Q58 must not contain non-PDF claim about ngàm/móc');
+  assert(byCode['RB27-Q45'].explanation.includes('8.1'), 'Q45 explanation must note Transfer points remain valid');
+});
+
+check('Rules Bank: all 12 colliding rule pairs are linked bidirectionally', () => {
+  const byId = Object.fromEntries(rulesBank.rules.map(r => [r.id, r]));
+  const pairs = [
+    ['5.1.4', '6.3'], ['3.5.8', '6.3'], ['5.1.4', '6.6.2'], ['6.4', '6.2'],
+    ['5.3.2', '6.4'], ['4.2.4', '11.19'], ['11.11', '11.4'], ['12.2', '11.4'],
+    ['3.5.7', '8.3.3'], ['3.5.6', '8.3.2'], ['8.6.1', '8.1'], ['3.4.5', '4.4.3'],
+    ['1.1', 'APP-1.3']
+  ];
+  for (const [a, b] of pairs) {
+    assert(byId[a].conflicts.some(c => c.target_id === b), `Missing conflict ${a} -> ${b}`);
+    assert(byId[b].conflicts.some(c => c.target_id === a), `Missing reverse conflict ${b} -> ${a}`);
+  }
 });
 
 // 5. HTML & JS integration checks
@@ -108,13 +127,13 @@ check('admin.html & checkin.html wire Rules Bank + Question Reports + cache-bust
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   const checkinHtml = fs.readFileSync(path.join(root, 'checkin.html'), 'utf8');
   assert(adminHtml.includes('css/robocon.rules.css?v=1'), 'admin.html missing robocon.rules.css');
-  assert(adminHtml.includes('js/robocon.rules.js?v=1'), 'admin.html missing robocon.rules.js');
+  assert(adminHtml.includes('js/robocon.rules.js?v=2'), 'admin.html missing robocon.rules.js?v=2');
   assert(adminHtml.includes('id="quizTabRulesBtn"'), 'admin.html missing quizTabRulesBtn');
   assert(adminHtml.includes('id="quizTabReportsBtn"'), 'admin.html missing quizTabReportsBtn');
   assert(adminHtml.includes('id="adminRulesBankRoot"'), 'admin.html missing adminRulesBankRoot');
   assert(adminHtml.includes('id="adminQuizReportsList"'), 'admin.html missing adminQuizReportsList');
   assert(checkinHtml.includes('css/robocon.rules.css?v=1'), 'checkin.html missing robocon.rules.css');
-  assert(checkinHtml.includes('js/robocon.rules.js?v=1'), 'checkin.html missing robocon.rules.js');
+  assert(checkinHtml.includes('js/robocon.rules.js?v=2'), 'checkin.html missing robocon.rules.js?v=2');
   assert(checkinHtml.includes('js/student.quiz.js?v=6'), 'checkin.html missing student.quiz.js?v=6');
 });
 

@@ -440,7 +440,7 @@
       "Bất kỳ lúc nào nếu robot đứng yên tại chỗ quá 5 giây hoặc mất kết nối tay cầm điều khiển trong khu vực đội nhà",
       "Khi cần chỉnh lại hướng anten vô tuyến hoặc thay pin dự phòng cho robot ngay bên trong Vùng Xuất phát",
       "Khi Robot Xây dựng (BR) bị kẹt trên Tầng 2, thành viên đội được tự chạy lên đỡ robot xuống mà không cần báo trọng tài",
-      "Chỉ khi thực hiện Retry được phép hoặc để nhấn nút dừng khẩn cấp khi có yêu cầu từ trọng tài hoặc vì lý do an toàn"
+      "Chỉ khi bấm công tắc khởi động BR lúc có hiệu lệnh bắt đầu/Retry, thực hiện Retry được phép, hoặc nhấn nút STOP theo yêu cầu trọng tài / vì lý do an toàn"
     ],
     "correct_index": 3,
     "explanation": "Theo Mục 4.2.4 và 11.19, sau khi trận đấu bắt đầu, thành viên bị nghiêm cấm chạm vào robot, sân hoặc vật thể, ngoại trừ: bấm công tắc khởi động BR khi có hiệu lệnh bắt đầu hoặc khi Retry được xác nhận, thực hiện Retry được phép, hoặc nhấn nút dừng khẩn cấp theo yêu cầu trọng tài / vì lý do an toàn.",
@@ -504,11 +504,11 @@
       "Hai robot được phép va chạm đẩy nhau thoải mái vì các Khu vực Dùng chung là vùng tranh chấp tự do của hai đội",
       "Chỉ bị xử phạt Forced Retry nếu va chạm gây hư hỏng kết cấu cơ khí hoặc làm gãy cảm biến của robot đối phương",
       "Khi có va chạm xảy ra bên trong Khu vực Dùng chung, cả hai robot có mặt tại đó đều bị Forced Retry đồng thời",
-      "Mọi tiếp xúc vật lý hoặc hành động cản trở rõ rệt thao tác xử lý vật thể của đối phương đều bị Forced Retry đối với robot vi phạm"
+      "Mọi tiếp xúc vật lý hoặc hành động dẫn đến cản trở rõ rệt thao tác xử lý vật thể của đối phương đều bị Forced Retry đối với robot vi phạm"
     ],
     "correct_index": 3,
-    "explanation": "Mục 6.5 quy định tại các Khu vực Dùng chung, mọi tiếp xúc vật lý hoặc hành động dẫn đến cản trở rõ rệt thao tác xử lý vật thể của đối phương là vi phạm và bị áp dụng Forced Retry lên robot vi phạm.",
-    "rule_reference": "Mục 6.5 · Rulebook V1.1 Trang 20",
+    "explanation": "Mục 6.5 quy định tại các Khu vực Dùng chung, mọi tiếp xúc vật lý hoặc hành động dẫn đến cản trở rõ rệt thao tác xử lý vật thể của đối phương là vi phạm và bị áp dụng Forced Retry lên robot vi phạm. (Lưu ý: nếu va chạm làm đổ tháp mà cả hai robot cùng tiếp xúc tháp tại thời điểm đó thì cả hai đều phải Retry theo Mục 6.6.1.)",
+    "rule_reference": "Mục 6.5 & Mục 6.6.1 · Rulebook V1.1 Trang 20",
     "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
   {
@@ -587,8 +587,8 @@
       "Được phép tự do điều chỉnh lại Khối Đất tầng đáy của đội mình ngay cả khi đối phương đã đặt khối tầng giữa lên phía trên"
     ],
     "correct_index": 0,
-    "explanation": "Theo Mục 3.5.5, đội đối phương bị cấm di chuyển hoặc can thiệp các Khối Đất đã đặt đúng; còn robot của chính đội đó có thể điều chỉnh lại vị trí các Khối Đất của mình trên Building Spot, với điều kiện không có khối nào của đối phương ở phía trên chúng.",
-    "rule_reference": "Mục 3.5.5 · Rulebook V1.1 Trang 12",
+    "explanation": "Theo Mục 3.5.5, đội đối phương bị cấm di chuyển hoặc can thiệp các Khối Đất đã đặt đúng; còn robot của chính đội đó có thể điều chỉnh lại vị trí các Khối Đất của mình trên Building Spot, với điều kiện không có khối nào của đối phương ở phía trên chúng. (Lưu ý va chạm với Mục 6.6.1: nếu khi tự điều chỉnh mà làm đổ tháp hoặc đẩy khối văng khỏi Building Spot thì vẫn bị Forced Retry.)",
+    "rule_reference": "Mục 3.5.5 & Mục 6.6.1 · Rulebook V1.1 Trang 12, 20",
     "image_url": null
   },
   {
@@ -619,7 +619,7 @@
       "2 điểm cho Khối Đất và 5 điểm cho Khối Trời, tính lại mỗi lần thả vào Transfer Area"
     ],
     "correct_index": 2,
-    "explanation": "Mỗi khối (Khối Đất hoặc Khối Trời) sau khi TR thả/nhả ra và nằm hoàn toàn bên trong ranh giới thẳng đứng của Khu vực Chuyển giao (1000 mm × 1000 mm) được thưởng ngay 5 điểm vĩnh viễn, chỉ tính duy nhất 1 lần cho mỗi khối kể cả khi sau đó BR lấy đi, Khối Đất bị Failure (Mục 5.1.4) hoặc Khối Trời bị mất hiệu lực (Mục 6.3).",
+    "explanation": "Theo Mục 8.1, mỗi khối (chỉ áp dụng cho Khối Đất hoặc Khối Trời, không tính cho Mustika) sau khi TR thả/nhả ra và nằm hoàn toàn bên trong ranh giới thẳng đứng của Transfer Area (1000 mm × 1000 mm) được thưởng ngay 5 điểm vĩnh viễn, tính duy nhất 1 lần cho mỗi khối kể cả khi sau đó BR lấy đi, Khối Đất bị Failure (Mục 5.1.4) hoặc Khối Trời bị mất hiệu lực (Mục 6.3).",
     "rule_reference": "Mục 8.1, Mục 5.1.4 & Mục 6.3 · Rulebook V1.1 Trang 17, 19, 22",
     "image_url": null
   },
@@ -699,8 +699,8 @@
       "Điểm số vẫn thuộc về đội có màu hướng lên trên gần nhất trước đó"
     ],
     "correct_index": 3,
-    "explanation": "Theo Mục 3.5.6, nếu một Khối Trời đã đặt đúng sau đó bị xoay khiến không có màu của đội nào hướng lên trên, điểm số vẫn thuộc về đội có màu hướng lên trên gần nhất trước đó.",
-    "rule_reference": "Mục 3.5.6 · Rulebook V1.1 Trang 12–13",
+    "explanation": "Theo Mục 3.5.6 (ngoại lệ bổ sung cho Mục 8.3.2), Khối Trời chỉ ghi điểm khi nằm phẳng và mặt trên hoàn toàn là màu một đội; nếu đặt sai mặt ngay từ đầu thì 0 điểm. Tuy nhiên, nếu một Khối Trời đã đặt đúng trước đó rồi sau đó bị xoay khiến không còn màu đội nào hướng lên trên, điểm số vẫn thuộc về đội có màu hướng lên gần nhất trước đó.",
+    "rule_reference": "Mục 3.5.6 & Mục 8.3.2 · Rulebook V1.1 Trang 12–13, 23",
     "image_url": null
   },
   {
@@ -715,8 +715,8 @@
       "Robot bị phạt Forced Retry ngay sau khi hết giờ và đội bị trừ 10 điểm"
     ],
     "correct_index": 0,
-    "explanation": "Mục 4.6.3, 8.6.1 và 9.4.2 quy định rõ: bất kỳ vật thể nào vẫn đang bị robot chạm vào, kẹp giữ hoặc chịu sự nâng đỡ vật lý khi còi báo kết thúc 3 phút vang lên sẽ nhận 0 điểm (bị loại khỏi tổng điểm cuối cùng).",
-    "rule_reference": "Mục 4.6.3, Mục 8.6.1 & Mục 9.4.2 · Rulebook V1.1 Trang 16, 23, 25",
+    "explanation": "Mục 4.6.3, 8.6.1 và 9.4.2 quy định rõ: bất kỳ vật thể nào vẫn đang bị robot chạm vào, kẹp giữ hoặc nâng đỡ khi còi báo kết thúc 3 phút vang lên sẽ nhận 0 điểm cho nhiệm vụ tương ứng (không tính điểm tháp/Mustika). Lưu ý đối chiếu Mục 8.1: 5 điểm Chuyển giao (Transfer Points) đã trao vĩnh viễn trước đó cho khối này vẫn được giữ nguyên.",
+    "rule_reference": "Mục 4.6.3, 8.1, 8.6.1 & 9.4.2 · Rulebook V1.1 Trang 16, 22–23, 25",
     "image_url": null
   },
   {
@@ -760,7 +760,7 @@
       "Chính xác 4 sinh viên + 1 giảng viên hướng dẫn, và tối đa 2 sinh viên Pit Crew cùng trường (cho phép học viên cao học làm Pit Crew)",
       "Chính xác 3 sinh viên + 1 giảng viên hướng dẫn, không được đăng ký thêm Pit Crew vào khu vực chuẩn bị sân",
       "Tối đa 3 sinh viên chính thức + 2 giảng viên hướng dẫn, và tối đa 4 sinh viên Pit Crew hỗ trợ trong suốt trận đấu",
-      "Chính xác 3 sinh viên + 1 giảng viên hướng dẫn, và tối đa 3 sinh viên Pit Crew cùng trường (chỉ bậc đại học/cao đẳng, cấm sau đại học)"
+      "Chính xác 3 sinh viên + 1 giảng viên hướng dẫn, và tối đa 3 sinh viên Pit Crew cùng trường (sinh viên & Pit Crew phải bậc đại học/cao đẳng, cấm sau đại học)"
     ],
     "correct_index": 3,
     "explanation": "Mỗi đội gồm chính xác 3 sinh viên và 1 người hướng dẫn (giảng viên) cùng cơ sở giáo dục, cộng thêm tối đa 3 sinh viên Pit Crew (được hỗ trợ setup nhưng trong trận phải ở lại Pit Area). Sinh viên sau đại học (cao học/nghiên cứu sinh) bị nghiêm cấm tuyệt đối tham gia ở các vai trò này.",
@@ -827,8 +827,8 @@
       "Nghiêm cấm tuyệt đối TR và BR giao tiếp với nhau; chỉ công tắc khởi động và chức năng Freeze/Resume được truyền tới BR"
     ],
     "correct_index": 3,
-    "explanation": "Mục 11.11 nghiêm cấm tuyệt đối TR và BR truyền thông/giao tiếp với nhau trong quá trình thi đấu. BR chỉ có thể tự động quan sát môi trường bằng cảm biến trên thân; không thông tin nào được truyền tới BR ngoại trừ công tắc khởi động và chức năng Freeze/Resume.",
-    "rule_reference": "Mục 11.11 & Mục 11.19 · Rulebook V1.1 Trang 26–27",
+    "explanation": "Mục 11.11 nghiêm cấm tuyệt đối TR và BR truyền thông/giao tiếp với nhau trong trận đấu. Tuy nhiên theo Mục 11.11(a), BR vẫn được phép dùng cảm biến gắn trên thân (camera, LiDAR...) để tự quan sát sân, vật thể và vị trí các robot khác miễn TR không chủ động gửi tín hiệu mã hóa; không thông tin nào được truyền từ bên ngoài vào BR ngoại trừ công tắc khởi động (11.19) và Freeze/Resume (11.4).",
+    "rule_reference": "Mục 11.11, Mục 11.4 & Mục 11.19 · Rulebook V1.1 Trang 26–27",
     "image_url": null
   },
   {
@@ -917,13 +917,13 @@
     "difficulty": "medium",
     "question_text": "Theo Luật V1.1 và Phụ lục V1.1, quy cách bề mặt và màu sắc của Khối Đất (Earth Block) và Khối Trời (Sky Block) là gì?",
     "options": [
-      "Hộp carton sóng 3 lớp giữ nguyên màu gốc sản xuất (không dán sticker, bỏ móc/ngàm gia cố ở Khối Trời); màu Khối Trời khác nhẹ so với Khối Đất",
+      "Hộp carton sóng 3 lớp giữ nguyên màu gốc của nhà sản xuất (không dán sticker); màu Khối Trời khác nhẹ so với màu Khối Đất",
       "Hộp gỗ ép dán decal màu đỏ/xanh kín cả 6 mặt và gắn sẵn ngàm nhựa gia cố ở 4 góc Khối Trời",
       "Hộp nhựa ABS đúc nguyên khối có dán sticker phản quang trên mặt trên để cảm biến dễ nhận diện",
       "Hộp carton 5 lớp sơn phủ dầu màu đỏ/xanh đồng nhất tuyệt đối giữa Khối Đất và Khối Trời"
     ],
     "correct_index": 0,
-    "explanation": "Bản V1.1 sửa quy cách Khối Đất và Khối Trời thành hộp carton sóng 3 lớp dùng màu gốc của nhà sản xuất (bỏ dán sticker 6 mặt và bỏ ngàm/móc gia cố của V1.0). Phụ lục V1.1 lưu ý màu Khối Trời khác nhẹ so với màu Khối Đất.",
+    "explanation": "Bản V1.1 quy định Khối Đất và Khối Trời đều là hộp carton sóng 3 lớp giữ nguyên màu gốc của nhà sản xuất (không dán sticker). Phụ lục V1.1 (Trang 3, 10) lưu ý thêm màu của Khối Trời khác nhẹ so với màu Khối Đất và Khối Trời có thiết kế chia hai nửa đỏ/xanh.",
     "rule_reference": "Mục 2, Mục 14 · Rulebook V1.1 Trang 8, 31 & Appendix Trang 3, 10",
     "image_url": "images/robocon2027/fig5_appendix_objects.png"
   },

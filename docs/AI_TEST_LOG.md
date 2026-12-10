@@ -3118,3 +3118,25 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   [{"result": "DB_ROLLBACK_TEST_PASS"}]
   ```
 - **Kết luận:** PASS (Automated JS/JSON/Search/Cloud DB ROLLBACK PASS; chờ kiểm thử UI trực tiếp trên trình duyệt)
+
+---
+
+### [TLOG-092] Chuẩn hóa nốt 9 câu Quiz & 12 cặp luật va chạm 2 chiều trên Ngân hàng Luật V1.1 (TASK-077)
+
+- **Thời gian:** 2026-12-10 20:30:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity (Dev-Team + Polish)
+- **Hạng mục kiểm tra:**
+  1. Cập nhật wording + ngoại lệ cho 9 câu (`Q28`, `Q32`, `Q37`, `Q39`, `Q44`, `Q45`, `Q48`, `Q52`, `Q58`) trong `data/robocon_2027_quiz_bank.json`, giữ nguyên `code`, `id` và `correct_index`.
+  2. Gắn đủ liên kết xung đột/ngoại lệ 2 chiều cho cả 12+ cặp luật va chạm trong `data/robocon_2027_rules_bank.json` (37 điều luật có thẻ `conflicts`) và bump cache-buster `?v=2`.
+  3. Áp dụng migration `20261210200000_robocon_quiz_v11_wording_and_collisions_polish.sql` lên Supabase Cloud.
+- **Lệnh thực tế đã chạy:**
+  ```powershell
+  node tests/test_robocon_rules_and_reports.test.js
+  npx supabase db query --linked -f supabase/migrations/20261210200000_robocon_quiz_v11_wording_and_collisions_polish.sql
+  ```
+- **Kết quả thực tế (Raw Output):**
+  ```text
+  SUMMARY: 9 checks passed.
+  Supabase Cloud migration: exit code 0 (rows: []).
+  ```
+- **Kết luận:** PASS
