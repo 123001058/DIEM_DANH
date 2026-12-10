@@ -2778,3 +2778,26 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - `node tests/e2e_performance_evaluations.test.js` — exit 0; `72/72` PASS.
   - `git diff --check` — exit 0.
 - **Trạng thái:** `[VERIFYING]` sẵn sàng push lên GitHub Pages để người dùng kiểm tra UI live.
+
+---
+
+### [TLOG-083] Kiểm thử Tự động mở phiên 3 ca, Checkout QR, Tính phạt & Khóa 1 máy = 1 tài khoản (TASK-069)
+
+- **Thời gian:** 2026-12-10 09:35:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity / Thinking Partner
+- **Môi trường:** Windows 11 / PowerShell / Node.js / Supabase CLI 2.120.0 / Supabase Cloud
+- **Lệnh thực tế đã chạy:**
+  ```powershell
+  supabase db query --linked -f supabase/migrations/20261210100000_auto_sessions_checkout_penalties_device_lock.sql
+  node --check js/config.js js/auth.js js/admin/admin.tasks.js js/admin/admin.students.js (+ vm.Script checkin.html)
+  supabase db query --linked "select calculate_late_fine_vnd(0..90), get_auto_session_settings(), get_open_session();"
+  supabase db query --linked "begin; ... finalize_session_penalties(v_sid); ... rollback;"
+  git diff --check
+  ```
+- **Kết quả thực tế:**
+  - Migration `20261210100000_auto_sessions_checkout_penalties_device_lock.sql`: Exit code 0.
+  - `calculate_late_fine_vnd`: `0→0`, `1→1000`, `15→15000`, `30→30000`, `31→50000`, `90→50000` (PASS).
+  - `get_open_session()` live: tự động mở `Ca Sáng 10/12/2026` (`shift_code: "morning"`, `shift_start_at: 08:00 VN`, `checkout_start_at: 11:00 VN`, `checkout_end_at: 13:15 VN`, `phase: "checkin"`), bảo toàn 100% các trường `FRZ-001` cho ESP32 Kiosk LCD.
+  - ROLLBACK test `finalize_session_penalties`: `ALL_5_PENALTY_CASES_PASS` (đúng giờ+CO=0đ, trễ 12p+CO=12k, trễ 12p+không CO=62k, trễ 35p+không CO=100k trần, vắng có phép=0đ).
+  - Syntax check JS & `checkin.html` inline script: 5/5 PASS; `git diff --check`: Exit code 0; không sửa `esp32_kiosk/` và `esp32_cam_ai/`.
+- **Kết luận:** PASS (DB & Static checks); trạng thái `[VERIFYING]` chờ kiểm thử tương tác trên điện thoại/trình duyệt thật (khóa máy, quét QR check-in/checkout, Admin gỡ khóa máy).

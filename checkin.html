@@ -1016,7 +1016,7 @@ body.student-menu-open { overflow: hidden; }
 </style>
 <script src="js/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/config.js?v=9"></script>
+<script src="js/config.js?v=10"></script>
 </head>
 <body>
 <div class="bg-grid"></div>
@@ -1041,7 +1041,7 @@ body.student-menu-open { overflow: hidden; }
     <a href="lichhoc.html" id="snav-timetable"><span aria-hidden="true">📅</span> Thời khóa biểu ME</a>
     <hr style="border:none;border-top:1px solid var(--border);margin:8px 0;">
     <a href="change-password.html" id="snav-change-pwd"><span aria-hidden="true">🔑</span> Đổi mật khẩu</a>
-    <button type="button" id="snav-logout" onclick="logoutStudent()" style="color:var(--err) !important;"><span aria-hidden="true">🚪</span> Đăng xuất</button>
+    <button type="button" id="snav-logout" onclick="logoutStudent()" style="display:none;color:var(--err) !important;"><span aria-hidden="true">🚪</span> Đăng xuất</button>
   </nav>
 </aside>
 <div class="wrap">
@@ -1068,7 +1068,7 @@ body.student-menu-open { overflow: hidden; }
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span class="user-btn-label">Đổi MK</span>
         </a>
-        <button class="logout logout-danger" onclick="logoutStudent()" title="Đăng xuất">
+        <button id="headerLogoutBtn" class="logout logout-danger" onclick="logoutStudent()" title="Đăng xuất" style="display:none">
           <span class="user-btn-label">Đăng xuất</span>
         </button>
       </div>
@@ -1252,16 +1252,28 @@ body.student-menu-open { overflow: hidden; }
 </nav>
 
 <script>
-let currentUser = null, currentProfile = null;
+let currentUser = null, currentProfile = null, currentUserIsAdmin = false;
 let currentSession = null, sessionToken = null;
 let deviceId = '', scanner = null, isScanning = false, isProcessingScan = false, refreshTimer = null;
 let chimeAudioCtx = null;
 let myLeaveCache = [];
 
 function getDeviceId(){
+  if (typeof getOrCreateDeviceId === 'function') return getOrCreateDeviceId();
   let id = localStorage.getItem('device_id');
   if (!id){ id = 'dev_' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('device_id', id); }
   return id;
+}
+function calcPreviewLateFineVnd(lateMin){
+  const m = Math.max(0, Math.floor(Number(lateMin) || 0));
+  if (m <= 0) return 0;
+  return m <= 30 ? m * 1000 : 50000;
+}
+function isCurrentSessionCheckout(){
+  if (!currentSession) return false;
+  if (currentSession.phase === 'checkout') return true;
+  if (currentSession.checkout_start_at && Date.now() >= new Date(currentSession.checkout_start_at).getTime()) return true;
+  return false;
 }
 function fmtTime(sec){ return String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0'); }
 function showResult(type, html){ const b = document.getElementById('resultBox'); b.className = 'result ' + type + ' show'; b.innerHTML = html; }
@@ -1388,8 +1400,30 @@ function playChime(){
 }
 async function loadProfile(){
   const { data: auth } = await supabase.auth.getSession();
-  if (!auth?.session){ location.href = 'index.html'; return false; }
+  if (!auth?.session){ location.href = 'index.html' + (window.location.search || ''); return false; }
   currentUser = auth.session.user;
+
+  // Kiểm tra quyền Admin & khóa cứng 1 máy = 1 tài khoản cho sinh viên
+  try {
+    const { data: isAdm } = await supabase.rpc('is_admin');
+    currentUserIsAdmin = !!isAdm;
+  } catch(e) { currentUserIsAdmin = false; }
+
+  const snavLogout = document.getElementById('snav-logout');
+  const hdrLogout = document.getElementById('headerLogoutBtn');
+  if (snavLogout) snavLogout.style.display = currentUserIsAdmin ? '' : 'none';
+  if (hdrLogout) hdrLogout.style.display = currentUserIsAdmin ? '' : 'none';
+
+  if (!currentUserIsAdmin) {
+    const { data: devRes, error: devErr } = await supabase.rpc('bind_or_verify_device', { p_device_id: deviceId });
+    if (devErr || !devRes?.ok) {
+      await supabase.auth.signOut();
+      showResult('error', '🔒 ' + escapeHtml(devRes?.message || devErr?.message || 'Thiết bị không khớp với tài khoản đã khóa.'));
+      setTimeout(() => { location.replace('index.html'); }, 2200);
+      return false;
+    }
+  }
+
   const { data: prof } = await supabase.from('profiles').select('full_name, mssv').eq('user_id', currentUser.id).maybeSingle();
   currentProfile = prof || {};
   const name = currentProfile.full_name || currentUser.email;
@@ -1431,58 +1465,50 @@ async function loadSession(){
     return;
   }
   currentSession = data;
-  const { id, session_name, duration_min, started_at } = data;
-  box.className = 'session state-open';
-  document.getElementById('sessionStatusText').textContent = 'Phiên đang mở';
-  document.getElementById('sessionName').textContent = session_name;
-  document.getElementById('sessionTime').textContent = new Date(started_at).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' });
+  const { id, session_name, duration_min, started_at, shift_start_at, checkout_start_at, checkout_end_at } = data;
+  const isCheckout = isCurrentSessionCheckout();
+  box.className = isCheckout ? 'session state-warn' : 'session state-open';
+  document.getElementById('sessionStatusText').textContent = isCheckout ? '🔵 Đang mở CHECKOUT' : 'Phiên đang mở';
+  document.getElementById('sessionName').textContent = session_name + (isCheckout ? ' (Checkout ra về)' : '');
+  document.getElementById('sessionTime').textContent = new Date(shift_start_at || started_at).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' });
+  const coLabel = checkout_start_at && checkout_end_at
+    ? '<span>🚪 Checkout: ' + new Date(checkout_start_at).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' }) + '–' + new Date(checkout_end_at).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' }) + '</span>'
+    : '';
   document.getElementById('sessionMeta').innerHTML =
     '<span>🔑 ID: <code>' + String(id).slice(0,8) + '</code></span>' +
-    (duration_min ? '<span>⏱ ' + duration_min + ' phút</span>' : '<span>⏱ Không giới hạn</span>') +
-    '<span>🟡 Đi muộn sau: ' + (data.warn_before_min || 30) + ' phút</span>';
+    (shift_start_at
+      ? '<span>⏰ Vào ca: ' + new Date(shift_start_at).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' }) + '</span>'
+      : (duration_min ? '<span>⏱ ' + duration_min + ' phút</span>' : '<span>⏱ Không giới hạn</span>')) +
+    coLabel;
+  const checkinBtn = document.getElementById('btnCheckin');
+  if (checkinBtn) {
+    checkinBtn.innerHTML = isCheckout ? '🚪 Xác nhận Checkout ra về' : '✓ Xác nhận điểm danh';
+  }
   if (sessionToken && previousSession &&
       (previousSession.id !== data.id ||
+       previousSession.phase !== data.phase ||
        (previousSession.qr_born_at && data.qr_born_at && previousSession.qr_born_at !== data.qr_born_at))){
     sessionToken = null; updateScanBtn();
-    showResult('warning', '⚠️ Mã QR đã được đổi. Vui lòng quét lại mã mới.');
+    showResult('warning', isCheckout
+      ? '🔵 Đã chuyển sang mã QR Checkout ra về. Vui lòng quét mã Checkout mới.'
+      : '⚠️ Mã QR đã được đổi. Vui lòng quét lại mã mới.');
   }
   clearInterval(refreshTimer); tickCountdown();
   refreshTimer = setInterval(tickCountdown, 1000);
 }
 function tickCountdown(){
   if (!currentSession) return;
-  const { started_at, duration_min, warn_before_min } = currentSession;
+  const { started_at, duration_min, warn_before_min, shift_start_at, checkout_start_at, checkout_end_at } = currentSession;
   const el = document.getElementById('sessionCountdown');
   const box = document.getElementById('sessionBox');
   const statusTxt = document.getElementById('sessionStatusText');
 
-  const start = new Date(started_at).getTime();
   const now = Date.now();
-  const lateMin = Math.max(1, warn_before_min || 30);
-  const lateDeadline = start + lateMin * 60000;
+  const endTs = checkout_end_at
+    ? new Date(checkout_end_at).getTime()
+    : (duration_min ? new Date(started_at).getTime() + duration_min * 60000 : null);
 
-  if (!duration_min){
-    if (now < lateDeadline) {
-      const leftUntilLate = Math.max(0, Math.floor((lateDeadline - now) / 1000));
-      if (leftUntilLate <= 300) {
-        box.className = 'session state-warn';
-        el.textContent = '⚠️ Khẩn trương! Còn ' + fmtTime(leftUntilLate) + ' trước khi tính Đi muộn';
-      } else {
-        box.className = 'session state-open';
-        el.textContent = '⏱ Còn ' + fmtTime(leftUntilLate) + ' để có mặt đúng giờ (sau đó tính Đi muộn)';
-      }
-    } else {
-      const lateDiffMin = Math.floor((now - lateDeadline) / 60000) + 1;
-      box.className = 'session state-warn';
-      if (statusTxt) statusTxt.textContent = 'Đang mở (Giai đoạn Đi muộn)';
-      el.textContent = '🟡 Đang ở giai đoạn Đi muộn (+' + lateDiffMin + 'p) · Quét sẽ tính Đi muộn';
-    }
-    return;
-  }
-
-  const end = start + duration_min * 60000;
-  const leftSession = Math.max(0, Math.floor((end - now) / 1000));
-  if (leftSession === 0){
+  if (endTs && now >= endTs){
     box.className = 'session state-closed';
     if (statusTxt) statusTxt.textContent = 'Đã đóng';
     el.textContent = '⏱ Phiên đã kết thúc';
@@ -1490,33 +1516,48 @@ function tickCountdown(){
     return;
   }
 
-  if (now < lateDeadline) {
+  // Pha Checkout (từ giờ nghỉ đến trước ca liền kề)
+  if (isCurrentSessionCheckout()) {
+    const leftCo = endTs ? Math.max(0, Math.floor((endTs - now) / 1000)) : 0;
+    box.className = 'session state-warn';
+    if (statusTxt) statusTxt.textContent = '🔵 Đang mở CHECKOUT';
+    el.textContent = '🚪 Còn ' + fmtTime(leftCo) + ' để quét Checkout (không quét = về sớm, phạt 50.000đ)';
+    const checkinBtn = document.getElementById('btnCheckin');
+    if (checkinBtn && !checkinBtn.disabled) checkinBtn.innerHTML = '🚪 Xác nhận Checkout ra về';
+    return;
+  }
+
+  // Pha Check-in
+  const lateDeadline = shift_start_at
+    ? new Date(shift_start_at).getTime()
+    : new Date(started_at).getTime() + Math.max(1, warn_before_min || 30) * 60000;
+
+  if (now <= lateDeadline) {
     const leftUntilLate = Math.max(0, Math.floor((lateDeadline - now) / 1000));
     if (leftUntilLate <= 300) {
       box.className = 'session state-warn';
-      el.textContent = '⚠️ Khẩn trương! Còn ' + fmtTime(leftUntilLate) + ' trước khi tính Đi muộn';
+      el.textContent = '⚠️ Sắp vào giờ! Còn ' + fmtTime(leftUntilLate) + ' để điểm danh đúng giờ (0đ phạt)';
     } else {
       box.className = 'session state-open';
-      el.textContent = '⏱ Còn ' + fmtTime(leftUntilLate) + ' để có mặt đúng giờ (sau đó tính Đi muộn)';
+      el.textContent = '⏱ Còn ' + fmtTime(leftUntilLate) + ' để điểm danh đúng giờ (0đ phạt)';
     }
   } else {
-    const lateDiffMin = Math.floor((now - lateDeadline) / 60000) + 1;
+    const lateDiffMin = Math.max(1, Math.ceil((now - lateDeadline) / 60000));
+    const estFine = calcPreviewLateFineVnd(lateDiffMin);
     box.className = 'session state-warn';
-    if (leftSession <= 300) {
-      el.textContent = '⚠️ Sắp đóng phiên! Còn ' + fmtTime(leftSession) + ' · Đang trễ +' + lateDiffMin + 'p (sẽ tính Đi muộn)';
-    } else {
-      el.textContent = '🟡 Quét lúc này sẽ tính Đi muộn (+' + lateDiffMin + 'p) · Đóng phiên sau ' + fmtTime(leftSession);
-    }
+    if (statusTxt) statusTxt.textContent = lateDiffMin > 30 ? '🔴 Trễ >30 phút' : '🟡 Đang trễ giờ';
+    el.textContent = '🟡 Quét lúc này trễ +' + lateDiffMin + 'p · Tiền phạt dự kiến: ' + formatVnd(estFine);
   }
 }
 async function doCheckin(){
   hideResult();
   if (!currentProfile?.mssv) return showResult('error', 'Tài khoản chưa có MSSV.');
   if (!currentSession) return showResult('error', 'Chưa có phiên điểm danh nào mở.');
-  if (!sessionToken) return showResult('warning', 'Vui lòng quét mã QR trước khi điểm danh.');
-  const category = document.getElementById('category').value;
+  if (!sessionToken) return showResult('warning', 'Vui lòng quét mã QR trước khi xác nhận.');
+  const isCheckout = isCurrentSessionCheckout();
+  const category = document.getElementById('category').value || (isCheckout ? 'Checkout' : '');
   const note = document.getElementById('note').value.trim();
-  if (!category) return showResult('warning', 'Vui lòng chọn Lĩnh vực.');
+  if (!isCheckout && !category) return showResult('warning', 'Vui lòng chọn Lĩnh vực.');
   const btn = document.getElementById('btnCheckin');
   btn.disabled = true;
   const oldHTML = btn.innerHTML;
@@ -1532,28 +1573,59 @@ async function doCheckin(){
     else if (!data?.ok){
       let type = 'error';
       let icon = '✕ ';
-      if (data?.code === 'ALREADY'){ type = 'warning'; icon = '✓ '; }
+      if (data?.code === 'ALREADY' || data?.code === 'ALREADY_CHECKED_OUT'){ type = 'warning'; icon = '✓ '; }
       else if (data?.code === 'HAS_CLASS_SCHEDULE'){ type = 'warning'; icon = '⛔ '; }
-      showResult(type, icon + (data.message || 'Điểm danh thất bại.'));
+      const fineNote = (data?.total_fine_vnd > 0)
+        ? '<br><b>💰 Tiền phạt hiện tại ca này: ' + formatVnd(data.total_fine_vnd) + '</b>'
+        : '';
+      showResult(type, icon + escapeHtml(data.message || 'Điểm danh thất bại.') + fineNote);
     } else {
       playChime();
-      const { data: sum } = await supabase.rpc('get_session_summary', { p_session_id: String(currentSession.id) });
-      const statsHTML = sum?.ok ? '<div class="stat-summary">' +
-        '<div class="stat-item c-present"><b>' + sum.present + '</b><span>Đã ĐD</span></div>' +
-        '<div class="stat-item c-absent"><b>' + sum.absent + '</b><span>Vắng</span></div>' +
-        '<div class="stat-item c-unmarked"><b>' + sum.unmarked + '</b><span>Chưa quét</span></div></div>' : '';
-      const isLate = data?.status === 'đi muộn';
-      const resType = isLate ? 'warning' : 'success';
-      const resTitle = isLate ? '🟡 Ghi nhận: Đi muộn' : '✓ Điểm danh thành công';
-      showResult(resType,
-        '<div class="result-title">' + resTitle + '</div>' +
-        '<div class="result-info"><b>' + escapeHtml(data.name || '') + '</b> · MSSV: <b>' + escapeHtml(data.mssv || '') + '</b><br>' +
-        new Date().toLocaleString('vi-VN') + '<br>' +
-        'Phiên: ' + escapeHtml(currentSession.session_name) + ' · ' + escapeHtml(category) + 
-        (isLate ? '<br><b style="color:#b45309">⚠️ Bạn đã quét sau thời gian quy định nên hệ thống tính Đi muộn.</b>' : '') +
-        '</div>' + statsHTML);
-      document.getElementById('note').value = '';
-      localStorage.setItem('saved_category', category);
+      const isCoOk = data?.code === 'CHECKOUT_OK' || data?.phase === 'checkout';
+      const lateMin = Number(data?.late_minutes || 0);
+      const lateFine = Number(data?.late_fine_vnd || 0);
+      const totalFine = Number(data?.total_fine_vnd || 0);
+
+      if (isCoOk) {
+        const coTimeStr = data?.checked_out_at
+          ? new Date(data.checked_out_at).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' })
+          : new Date().toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' });
+        showResult('success',
+          '<div class="result-title">🚪 Checkout thành công</div>' +
+          '<div class="result-info"><b>' + escapeHtml(data.name || '') + '</b> · MSSV: <b>' + escapeHtml(data.mssv || '') + '</b><br>' +
+          'Giờ ra về: <b>' + coTimeStr + '</b> · Phiên: ' + escapeHtml(currentSession.session_name) + '<br>' +
+          '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:' + (totalFine > 0 ? '#fef3c7;color:#92400e' : '#dcfce7;color:#166534') + ';font-weight:700">' +
+            (totalFine > 0
+              ? '💰 Tổng tiền phạt ca này: ' + formatVnd(totalFine) + (lateMin > 0 ? ' (Đi trễ +' + lateMin + 'p)' : '')
+              : '✅ Không bị phạt về sớm · Tổng tiền phạt ca này: 0đ') +
+          '</div></div>');
+      } else {
+        const { data: sum } = await supabase.rpc('get_session_summary', { p_session_id: String(currentSession.id) });
+        const statsHTML = sum?.ok ? '<div class="stat-summary">' +
+          '<div class="stat-item c-present"><b>' + sum.present + '</b><span>Đã ĐD</span></div>' +
+          '<div class="stat-item c-absent"><b>' + sum.absent + '</b><span>Vắng</span></div>' +
+          '<div class="stat-item c-unmarked"><b>' + sum.unmarked + '</b><span>Chưa quét</span></div></div>' : '';
+        const isLate = data?.status === 'đi muộn';
+        const resType = isLate ? 'warning' : 'success';
+        const resTitle = isLate ? '🟡 Ghi nhận: Đi muộn' : '✓ Điểm danh thành công';
+        const fineBox = isLate
+          ? '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-weight:700">💰 Trễ +' + lateMin + ' phút · Tiền phạt: ' + formatVnd(lateFine) + (lateMin > 30 ? ' (Mức >30 phút)' : ' (1.000đ/phút)') + '</div>'
+          : '<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#dcfce7;border:1px solid #bbf7d0;color:#166534;font-weight:700">✅ Đúng giờ · Tiền phạt: 0đ</div>';
+        const coRemind = data?.checkout_start_at
+          ? '<div style="margin-top:6px;font-size:12px;color:#475569">🚪 Nhớ quét <b>Checkout</b> từ <b>' + new Date(data.checkout_start_at).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' }) + '</b> (không quét = về sớm, phạt 50.000đ).</div>'
+          : '';
+        showResult(resType,
+          '<div class="result-title">' + resTitle + '</div>' +
+          '<div class="result-info"><b>' + escapeHtml(data.name || '') + '</b> · MSSV: <b>' + escapeHtml(data.mssv || '') + '</b><br>' +
+          new Date().toLocaleString('vi-VN') + '<br>' +
+          'Phiên: ' + escapeHtml(currentSession.session_name) + ' · ' + escapeHtml(category) +
+          fineBox + coRemind +
+          '</div>' + statsHTML);
+        document.getElementById('note').value = '';
+        if (category && category !== 'Checkout') localStorage.setItem('saved_category', category);
+      }
+      sessionToken = null;
+      updateScanBtn();
     }
   } catch(e){ showResult('error', 'Lỗi kết nối: ' + e.message); }
   finally { isProcessingScan = false; btn.disabled = false; btn.innerHTML = oldHTML; }
@@ -1792,6 +1864,10 @@ async function toggleWakeLock(){
 }
 function updateWakeUI(){ document.getElementById('wakeSwitch').classList.toggle('active', wakeActive); }
 function logoutStudent(){
+  if (!currentUserIsAdmin) {
+    showResult('warning', '🔒 Tài khoản sinh viên được khóa cố định trên thiết bị này và không thể đăng xuất.');
+    return;
+  }
   if (!confirm('Đăng xuất khỏi tài khoản này?')) return;
   localStorage.removeItem('saved_creds');
   supabase.auth.signOut().then(() => location.href = 'index.html');
@@ -1886,6 +1962,10 @@ async function init(){
         if (payload.new.qr_born_at !== currentSession.qr_born_at){
           currentSession.qr_born_at = payload.new.qr_born_at;
           if (sessionToken){ sessionToken = null; updateScanBtn(); showResult('warning', '⚠️ Mã QR đã được đổi. Vui lòng quét lại.'); }
+        }
+        if (payload.new.phase && payload.new.phase !== currentSession.phase){
+          loadSession();
+          return;
         }
         if (payload.new.is_open === false){ currentSession = null; loadSession(); }
       }

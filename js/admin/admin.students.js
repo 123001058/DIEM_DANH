@@ -294,6 +294,7 @@ async function loadStudentsManagement() {
 
   await refreshStudentTeamsData();
   await refreshStudentFaceDataMap();
+  await refreshStudentDeviceLockMap();
 
   const groupsEl = document.getElementById('stuKpiGroups');
   if (groupsEl) groupsEl.textContent = (teamGroups || []).length;
@@ -302,6 +303,38 @@ async function loadStudentsManagement() {
 }
 
 let studentFaceDataMap = new Map();
+let studentDeviceLockMap = new Map();
+async function refreshStudentDeviceLockMap() {
+  try {
+    const { data, error } = await supabase.rpc('admin_get_device_locks');
+    studentDeviceLockMap.clear();
+    if (!error && data?.ok && data.locks) {
+      Object.entries(data.locks).forEach(([mssv, info]) => {
+        studentDeviceLockMap.set(mssv, info);
+      });
+    }
+  } catch (e) {
+    console.warn('[refreshStudentDeviceLockMap]', e);
+  }
+}
+
+async function unlockStudentDevice(mssv, name) {
+  if (!confirm(`Gỡ khóa thiết bị cho ${name || mssv} (${mssv})?\nSinh viên sẽ có thể đăng nhập trên điện thoại/trình duyệt mới.`)) return;
+  try {
+    const { data, error } = await supabase.rpc('admin_unlock_student_device', { p_mssv: mssv });
+    if (error || !data?.ok) {
+      toast('err', 'Gỡ khóa thất bại', data?.message || error?.message || 'Lỗi không xác định.');
+      return;
+    }
+    toast('ok', 'Đã gỡ khóa thiết bị', data.message || `Đã gỡ khóa cho ${mssv}.`);
+    await refreshStudentDeviceLockMap();
+    renderStudentsTable();
+  } catch (e) {
+    toast('err', 'Lỗi kết nối', e.message);
+  }
+}
+window.unlockStudentDevice = unlockStudentDevice;
+
 async function refreshStudentFaceDataMap() {
   try {
     const { data } = await supabase.from('student_face_data').select('mssv, descriptors, thumbnails, updated_at');
@@ -385,6 +418,15 @@ async function renderStudentsTable() {
       const avatarSrc = s.avatar || `images/faces/${s.mssv}.png`;
       const avatarHtml = `<img src="${escapeHtml(avatarSrc)}" onerror="this.src='images/logo.png'" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid var(--border);flex-shrink:0;">`;
 
+      const devLock = studentDeviceLockMap.get(s.mssv);
+      const isDevLocked = !!(devLock && devLock.locked);
+      const devLockBadge = isDevLocked
+        ? '<span style="font-size:10px;font-weight:700;color:#1d4ed8;background:#dbeafe;padding:1px 6px;border-radius:4px;margin-left:4px" title="Tài khoản đang khóa cố định trên 1 thiết bị">🔒 Đã khóa máy</span>'
+        : '';
+      const unlockDevBtn = isDevLocked
+        ? `<button class="btn btn-secondary btn-sm" onclick="unlockStudentDevice('${escapeJsAttr(s.mssv)}', '${escapeJsAttr(s.name)}')" title="Gỡ khóa thiết bị để sinh viên đăng nhập máy mới" style="font-size:11px;padding:3px 7px;color:#1d4ed8">🔓 Gỡ máy</button>`
+        : '';
+
       const toggleActionBtn = isActive
         ? `<button class="btn btn-secondary btn-sm" onclick="toggleStudentActive('${s.mssv}', true)" title="Tạm dừng hoạt động sinh viên" style="font-size:11px;padding:3px 7px">⏸ Ngừng</button>`
         : `<button class="btn btn-secondary btn-sm" onclick="toggleStudentActive('${s.mssv}', false)" title="Khôi phục hoạt động" style="font-size:11px;padding:3px 7px;color:var(--ok)">▶ Bật</button>`;
@@ -399,6 +441,7 @@ async function renderStudentsTable() {
               <div>
                 <span style="font-weight:700;font-size:13px">${escapeHtml(s.name)}</span>
                 ${isLeader ? '<span style="font-size:10px;font-weight:800;color:#d97706;background:#fef3c7;padding:1px 5px;border-radius:4px;border:1px solid #fde68a;margin-left:4px;">⭐ Đội trưởng</span>' : ''}
+                ${devLockBadge}
               </div>
             </div>
           </td>
@@ -407,8 +450,9 @@ async function renderStudentsTable() {
           <td style="width:85px">
             <span style="font-size:12px;color:var(--muted)" id="schedCount_${s.mssv}">—</span>
           </td>
-          <td style="text-align:right;width:260px">
-            <div style="display:inline-flex;gap:5px;align-items:center">
+          <td style="text-align:right;width:290px">
+            <div style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+              ${unlockDevBtn}
               <button class="btn btn-secondary btn-sm" onclick="openAdminFaceEnrollModal('${escapeJsAttr(s.mssv)}')" title="Chụp & huấn luyện khuôn mặt AI cho sinh viên này" style="font-size:11px;padding:3px 7px">
                 📷 Mẫu mặt
               </button>
@@ -1090,35 +1134,140 @@ function startCountdown(){
   tickCountdown();
   countdownTimer = setInterval(tickCountdown, 1000);
 }
+let _autoPhaseSyncing = false;
+function _fmtShiftMin(totalMin) {
+  const m = ((totalMin % 1440) + 1440) % 1440;
+  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+}
+function updateAutoSchedulePreview() {
+  const en = document.getElementById('autoSessionEnabled')?.checked !== false;
+  const earlyEl = document.getElementById('autoEarlyOpenMin');
+  const closeEl = document.getElementById('autoEveningCloseTime');
+  const prevEl = document.getElementById('autoSchedulePreview');
+  if (!prevEl) return;
+  if (!en) {
+    prevEl.textContent = 'Đang tắt — chỉ mở phiên thủ công';
+    prevEl.style.background = 'rgba(100,116,139,0.12)';
+    prevEl.style.color = '#475569';
+    return;
+  }
+  const early = Math.max(0, Math.min(60, parseInt(earlyEl?.value, 10) || 0));
+  const evClose = closeEl?.value || '21:30';
+  prevEl.textContent = `Sáng ${_fmtShiftMin(480 - early)} • Chiều ${_fmtShiftMin(810 - early)} • Tối ${_fmtShiftMin(1050 - early)} (Checkout Tối đến ${evClose})`;
+  prevEl.style.background = 'rgba(37,99,235,0.1)';
+  prevEl.style.color = '#1d4ed8';
+}
+window.updateAutoSchedulePreview = updateAutoSchedulePreview;
+
+async function loadAutoSessionSettings() {
+  try {
+    const { data, error } = await supabase.rpc('get_auto_session_settings');
+    if (error || !data?.ok) return;
+    const enEl = document.getElementById('autoSessionEnabled');
+    const earlyEl = document.getElementById('autoEarlyOpenMin');
+    const closeEl = document.getElementById('autoEveningCloseTime');
+    if (enEl) enEl.checked = data.enabled !== false;
+    if (earlyEl) earlyEl.value = String(data.early_open_min ?? 15);
+    if (closeEl && data.evening_checkout_close_time) closeEl.value = data.evening_checkout_close_time;
+    updateAutoSchedulePreview();
+  } catch (e) {
+    console.warn('[loadAutoSessionSettings]', e);
+  }
+}
+window.loadAutoSessionSettings = loadAutoSessionSettings;
+
+async function saveAutoSessionSettings() {
+  const btn = document.getElementById('btnSaveAutoSession');
+  const enabled = document.getElementById('autoSessionEnabled')?.checked !== false;
+  const earlyMin = Math.max(0, Math.min(60, parseInt(document.getElementById('autoEarlyOpenMin')?.value, 10) || 0));
+  const evClose = document.getElementById('autoEveningCloseTime')?.value || '21:30';
+  if (btn) btn.disabled = true;
+  try {
+    const { data, error } = await supabase.rpc('admin_update_auto_session_settings', {
+      p_enabled: enabled,
+      p_early_open_min: earlyMin,
+      p_evening_checkout_close_time: evClose
+    });
+    if (error || !data?.ok) {
+      toast('err', 'Lưu thất bại', data?.message || error?.message || 'Không lưu được cấu hình.');
+      return;
+    }
+    updateAutoSchedulePreview();
+    toast('ok', 'Đã lưu lịch tự động', enabled
+      ? `Tự động mở sớm ${earlyMin} phút trước mỗi ca (Checkout Tối đóng lúc ${evClose}).`
+      : 'Đã tạm tắt tự động mở phiên.');
+    await refreshAll();
+  } catch (e) {
+    toast('err', 'Lỗi kết nối', e.message);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+window.saveAutoSessionSettings = saveAutoSessionSettings;
+
 function tickCountdown(){
   if (!currentSession) return;
   const chip = document.getElementById('countdownChip');
   const txt = document.getElementById('countdownText');
   const warnEl = document.getElementById('qrWarning');
   const lateDisp = document.getElementById('sessionLateDisplay');
+  const qrTitle = document.getElementById('qrPanelTitle');
+  const sPill = document.getElementById('sessionBarPill');
 
   const start = new Date(currentSession.started_at).getTime();
   const now = Date.now();
-  const lateMin = Math.max(1, currentSession.warn_before_min || 30);
-  const lateDeadline = start + lateMin * 60000;
+  const coStartTs = currentSession.checkout_start_at ? new Date(currentSession.checkout_start_at).getTime() : null;
+  const coEndTs = currentSession.checkout_end_at ? new Date(currentSession.checkout_end_at).getTime() : null;
+  const isCheckout = currentSession.phase === 'checkout' || (coStartTs && now >= coStartTs);
 
-  // Cập nhật hiển thị tiến độ đi muộn trên thanh Session Meta
+  // Khi vừa vượt qua mốc checkout_start_at nhưng session local vẫn ở pha checkin -> sync ngay để nhận mã QR Checkout mới
+  if (coStartTs && now >= coStartTs && currentSession.phase !== 'checkout' && !_autoPhaseSyncing) {
+    _autoPhaseSyncing = true;
+    refreshAll().finally(() => { _autoPhaseSyncing = false; });
+    return;
+  }
+
+  if (qrTitle) {
+    qrTitle.textContent = isCheckout ? '🚪 Mã QR Checkout ra về' : 'Mã QR điểm danh';
+  }
+  if (sPill && isCheckout) {
+    sPill.className = 'session-pill pill-on';
+    sPill.innerHTML = '<span class="net-dot"></span>🔵 Pha Checkout';
+  }
+
+  // Cập nhật hiển thị tiến độ đi muộn / checkout trên thanh Session Meta
   if (lateDisp) {
-    if (now < lateDeadline) {
-      const leftUntilLate = Math.max(0, Math.floor((lateDeadline - now) / 1000));
-      lateDisp.innerHTML = lateMin + ' phút <span style="font-size:11.5px;color:var(--ok);font-weight:600">(còn ' + fmtTime(leftUntilLate) + ' đúng giờ)</span>';
+    if (isCheckout) {
+      lateDisp.innerHTML = '<span style="color:#1d4ed8;font-weight:800">Đang mở Checkout (không quét = phạt 50.000đ)</span>';
+    } else if (currentSession.shift_start_at) {
+      const shiftStartTs = new Date(currentSession.shift_start_at).getTime();
+      if (now <= shiftStartTs) {
+        const leftUntilLate = Math.max(0, Math.floor((shiftStartTs - now) / 1000));
+        lateDisp.innerHTML = 'Vào ca ' + fmtClock(new Date(shiftStartTs)) + ' <span style="font-size:11.5px;color:var(--ok);font-weight:600">(còn ' + fmtTime(leftUntilLate) + ' đúng giờ)</span>';
+      } else {
+        const lateDiffMin = Math.max(1, Math.ceil((now - shiftStartTs) / 60000));
+        const finePreview = lateDiffMin <= 30 ? lateDiffMin * 1000 : 50000;
+        lateDisp.innerHTML = '<span style="font-size:11.5px;color:#b91c1c;font-weight:700">Trễ +' + lateDiffMin + 'p (Phạt ' + formatVnd(finePreview) + ')</span>';
+      }
     } else {
-      const lateDiffMin = Math.floor((now - lateDeadline) / 60000) + 1;
-      lateDisp.innerHTML = lateMin + ' phút <span style="font-size:11.5px;color:#d97706;font-weight:700">(đang tính Đi muộn +' + lateDiffMin + 'p)</span>';
+      const lateMin = Math.max(1, currentSession.warn_before_min || 30);
+      const lateDeadline = start + lateMin * 60000;
+      if (now < lateDeadline) {
+        const leftUntilLate = Math.max(0, Math.floor((lateDeadline - now) / 1000));
+        lateDisp.innerHTML = lateMin + ' phút <span style="font-size:11.5px;color:var(--ok);font-weight:600">(còn ' + fmtTime(leftUntilLate) + ' đúng giờ)</span>';
+      } else {
+        const lateDiffMin = Math.floor((now - lateDeadline) / 60000) + 1;
+        lateDisp.innerHTML = lateMin + ' phút <span style="font-size:11.5px;color:#d97706;font-weight:700">(đang tính Đi muộn +' + lateDiffMin + 'p)</span>';
+      }
     }
   }
 
-  if (!currentSession.duration_min){ txt.textContent = '∞'; chip.className = 'countdown-chip'; warnEl.classList.remove('show'); return; }
-  const end = start + currentSession.duration_min * 60000;
+  const end = coEndTs || (currentSession.duration_min ? start + currentSession.duration_min * 60000 : null);
+  if (!end){ txt.textContent = '∞'; chip.className = 'countdown-chip'; warnEl.classList.remove('show'); return; }
   const left = Math.max(0, Math.floor((end - now) / 1000));
   if (left === 0){
     txt.textContent = '00:00'; chip.className = 'countdown-chip danger'; warnEl.classList.add('show');
-    if (!_closingSession){ _closingSession = true; toast('warn', 'Phiên đã tự đóng', 'Hết thời gian mở phiên.'); autoCloseSession(); }
+    if (!_closingSession){ _closingSession = true; toast('warn', 'Phiên đã tự đóng', 'Hết thời gian mở phiên — đang chốt phạt.'); autoCloseSession(); }
     return;
   }
   txt.textContent = fmtTime(left);
@@ -1143,6 +1292,7 @@ function setupRealtime(){
 }
 function renderAll(){ updateStats(); renderTable(); renderGroupsTableIfVisible(); }
 async function refreshAll(){
+  await loadAutoSessionSettings();
   await loadSession();
   if (!currentSession){ showEmpty(); return; }
   const mainGrid = document.querySelector('.main-grid');

@@ -1454,3 +1454,25 @@ ode -c js/admin/admin.attendance.js exit 0.
   - [x] Bỏ hoàn toàn tự động tạo đợt cố định mỗi tuần (`ensure_current_weekly_quiz_round` đã drop); Admin mở/đóng/xóa đợt bất kỳ theo nhu cầu & chủ đề, xuất Excel bảng điểm, thêm/sửa/xóa/import JSON câu hỏi và tự làm bài kiểm tra.
   - [x] Toàn bộ cú pháp JS/HTML, kiểm thử DB `ROLLBACK`, `tests/test_robocon_quiz.test.js` (12/12), `tests/e2e_performance_evaluations.test.js` (72/72), hồi quy `FRZ-*` và `git diff --check` PASS 100%.
 - **Phương án kiểm thử:** Transaction `BEGIN ... ROLLBACK` trên Supabase linked DB, `node tests/test_robocon_quiz.test.js`, `node tests/e2e_performance_evaluations.test.js`, `node --check`, `git diff --check`.
+
+---
+
+### [TASK-069] Tự động mở phiên 3 ca, Checkout QR + phạt về sớm 50k, tính tiền phạt tức thì & khóa 1 máy = 1 tài khoản
+
+- **Ngày tạo:** 2026-12-10
+- **Mức độ ưu tiên:** Critical
+- **Mục tiêu:**
+  1. Tự động mở 3 ca cố định theo bảng quy định (Sáng `08:00–11:00`, Chiều `13:30–16:30`, Tối `17:30–20:30`), cho phép Admin chỉnh thời gian mở sớm cụ thể (`early_open_min`, 0–60p, mặc định 15p) và giờ đóng Checkout ca Tối (mặc định `21:30`).
+  2. Tái sử dụng chung phiên & QR động sẵn có (`checkin.html?t=`), bảo toàn 100% `FRZ-001` ESP32 Kiosk LCD: tới giờ nghỉ (`11:00`, `16:30`, `20:30`) tự chuyển `phase = 'checkout'` và xoay mã QR mới đến trước giờ mở ca liền kề; ai không quét checkout bị tính về sớm (`50.000đ`).
+  3. Tính và hiển thị tiền phạt ngay sau khi quét và khi chốt phiên: trễ 1–30p `1.000đ/phút`, trễ >30p `50.000đ/ca`, về sớm `50.000đ/ca`, vắng không phép `100.000đ/ca` (cộng dồn trần `100.000đ/ca`, `vắng có phép = 0đ`). Bỏ qua phần quy định xin phép nhóm theo yêu cầu người dùng.
+  4. Khóa thiết bị 1 máy = 1 tài khoản cho sinh viên (ràng buộc `profiles.locked_device_id` unique trên DB, tự động giữ đăng nhập, ẩn/chặn nút đăng xuất sinh viên); Admin giữ nguyên đăng xuất và có nút "Gỡ máy" trong Quản lý sinh viên.
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261210100000_auto_sessions_checkout_penalties_device_lock.sql`
+  - `js/config.js`, `js/auth.js`, `checkin.html`, `index.html`
+  - `admin.html`, `js/admin/admin.tasks.js`, `js/admin/admin.students.js`
+  - Đồng bộ cache-buster `config.js?v=10` trên 7 file HTML.
+- **Tiêu chí nghiệm thu (DoD):**
+  - [x] Migration áp dụng thành công lên Supabase Cloud; `get_open_session()` tự mở ca đúng khung giờ và giữ nguyên toàn bộ field `FRZ-001`.
+  - [x] `calculate_late_fine_vnd` và `finalize_session_penalties` đạt 100% kiểm thử thực tế trên DB (ROLLBACK).
+  - [x] Toàn bộ JS & inline script `checkin.html` qua kiểm tra cú pháp (`node --check` / `vm.Script`), `git diff --check` sạch, không chạm `esp32_kiosk/` và `esp32_cam_ai/`.
+  - [ ] Kiểm thử E2E trên trình duyệt thật (đăng nhập khóa máy, quét QR check-in/checkout, Admin gỡ khóa máy).

@@ -86,13 +86,28 @@ async function submitLogin() {
       return;
     }
 
+    const { data: isAdm } = await supabase.rpc('is_admin');
+
+    // Khóa cứng 1 máy = 1 tài khoản đối với sinh viên
+    if (!isAdm) {
+      const devId = typeof getOrCreateDeviceId === 'function' ? getOrCreateDeviceId() : (localStorage.getItem('device_id') || '');
+      const { data: devRes, error: devErr } = await supabase.rpc('bind_or_verify_device', { p_device_id: devId });
+      if (devErr || !devRes?.ok) {
+        await supabase.auth.signOut();
+        if (err) {
+          err.innerText = devRes?.message || devErr?.message || 'Thiết bị này không khớp với tài khoản đã khóa.';
+        }
+        return;
+      }
+    }
+
     try { 
       localStorage.removeItem('saved_creds'); 
       localStorage.setItem('saved_mssv', rawInput); 
     } catch (e) { }
 
-    const { data: isAdm } = await supabase.rpc('is_admin');
-    location.href = isAdm ? 'admin.html' : 'checkin.html';
+    const qs = window.location.search || '';
+    location.href = isAdm ? 'admin.html' : ('checkin.html' + qs);
   } catch (e) {
     if (err) err.innerText = 'Lỗi hệ thống: ' + e.message;
   } finally {
@@ -108,10 +123,23 @@ async function autoLogin() {
     const { data } = await supabase.auth.getSession();
     if (data?.session) {
       const { data: isAdm } = await supabase.rpc('is_admin');
+      if (!isAdm) {
+        const devId = typeof getOrCreateDeviceId === 'function' ? getOrCreateDeviceId() : (localStorage.getItem('device_id') || '');
+        const { data: devRes } = await supabase.rpc('bind_or_verify_device', { p_device_id: devId });
+        if (devRes?.ok) {
+          // Sinh viên đã đăng nhập: tự vào thẳng trang điểm danh, không cần đăng nhập lại
+          const qs = window.location.search || '';
+          location.replace('checkin.html' + qs);
+          return;
+        } else {
+          await supabase.auth.signOut();
+          return;
+        }
+      }
       const btn = document.getElementById('btnOpenLogin');
       if (btn) {
-        btn.innerHTML = isAdm ? '🛠️ Vào trang quản trị →' : '📷 Vào trang điểm danh →';
-        btn.onclick = () => { location.href = isAdm ? 'admin.html' : 'checkin.html'; };
+        btn.innerHTML = '🛠️ Vào trang quản trị →';
+        btn.onclick = () => { location.href = 'admin.html'; };
       }
     }
   } catch (e) {

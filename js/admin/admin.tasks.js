@@ -1565,7 +1565,7 @@ async function loadSession(){
 async function loadAttendance(){
   if (!currentSession) return;
   const { data, error } = await supabase.from('attendance')
-    .select('mssv, full_name, status, category, note, created_at')
+    .select('mssv, full_name, status, category, note, created_at, late_minutes, late_fine_vnd, checked_out_at, early_leave, early_leave_fine_vnd, absent_fine_vnd, total_fine_vnd')
     .eq('session_id', currentSession.id);
   if (error){
     console.error('loadAttendance error:', error);
@@ -1600,7 +1600,14 @@ async function loadAttendance(){
       time: effectiveTime ? fmtClock(new Date(effectiveTime)) : '—',
       editedAt: latestAuditMap[r.mssv] || null,
       category: cat,
-      note: cleanNote
+      note: cleanNote,
+      lateMinutes: Number(r.late_minutes || 0),
+      lateFineVnd: Number(r.late_fine_vnd || 0),
+      checkedOutAt: r.checked_out_at || null,
+      earlyLeave: !!r.early_leave,
+      earlyLeaveFineVnd: Number(r.early_leave_fine_vnd || 0),
+      absentFineVnd: Number(r.absent_fine_vnd || 0),
+      totalFineVnd: Number(r.total_fine_vnd || 0)
     };
   });
 
@@ -2015,9 +2022,16 @@ function renderTable(){
       const methodRow = renderAttendanceMethodBadge(a);
       const schedColHtml = getStudentScheduleCellHtml(s.mssv);
       const cleanNote = getStudentCleanNote(a?.note);
+      const coBadge = a?.checkedOutAt
+        ? `<div style="margin-top:3px;font-size:10.5px;font-weight:700;color:#15803d">🚪 Checkout ${fmtClock(new Date(a.checkedOutAt))}</div>`
+        : (a?.earlyLeave ? '<div style="margin-top:3px;font-size:10.5px;font-weight:700;color:#b91c1c">⚠️ Về sớm (chưa checkout)</div>' : '');
+      const fineVal = Number(a?.totalFineVnd || (rawStatus === 'vắng không phép' ? 100000 : 0));
+      const fineBadge = fineVal > 0
+        ? `<span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:10.5px;font-weight:800;margin-left:4px">💰 ${formatVnd(fineVal)}</span>`
+        : '';
       const noteHtml = cleanNote
-        ? `<span style="font-size:11.5px;color:var(--text);font-weight:600;word-break:break-word" title="${escapeHtml(cleanNote)}">📝 ${escapeHtml(cleanNote)}</span>`
-        : `<span style="font-size:11px;color:var(--muted);font-style:italic">—</span>`;
+        ? `<span style="font-size:11.5px;color:var(--text);font-weight:600;word-break:break-word" title="${escapeHtml(cleanNote)}">📝 ${escapeHtml(cleanNote)}</span>${fineBadge}`
+        : (fineBadge || `<span style="font-size:11px;color:var(--muted);font-style:italic">—</span>`);
 
       return '<tr>' +
         '<td><div class="student-cell"><div class="avt">' + s.name.trim().slice(-1) + '</div><div><div class="td-name">' + escapeHtml(s.name) + '</div>' + methodRow + resetRequestLabel + '</div></div></td>' +
@@ -2029,7 +2043,7 @@ function renderTable(){
           '<option value="vắng có phép" ' + (rawStatus==='vắng có phép'?'selected':'') + '>Vắng có phép</option>' +
           '<option value="vắng không phép" ' + (rawStatus==='vắng không phép'?'selected':'') + '>Vắng không phép</option>' +
         '</select></td>' +
-        '<td class="td-mono">' + (a?.time || '—') + '</td>' +
+        '<td class="td-mono">' + (a?.time || '—') + coBadge + '</td>' +
         '<td>' + schedColHtml + '</td>' +
         '<td><div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' +
           '<div style="flex:1;min-width:0">' + noteHtml + '</div>' +
