@@ -294,7 +294,6 @@ async function loadStudentsManagement() {
 
   await refreshStudentTeamsData();
   await refreshStudentFaceDataMap();
-  await refreshStudentDeviceLockMap();
 
   const groupsEl = document.getElementById('stuKpiGroups');
   if (groupsEl) groupsEl.textContent = (teamGroups || []).length;
@@ -303,37 +302,6 @@ async function loadStudentsManagement() {
 }
 
 let studentFaceDataMap = new Map();
-let studentDeviceLockMap = new Map();
-async function refreshStudentDeviceLockMap() {
-  try {
-    const { data, error } = await supabase.rpc('admin_get_device_locks');
-    studentDeviceLockMap.clear();
-    if (!error && data?.ok && data.locks) {
-      Object.entries(data.locks).forEach(([mssv, info]) => {
-        studentDeviceLockMap.set(mssv, info);
-      });
-    }
-  } catch (e) {
-    console.warn('[refreshStudentDeviceLockMap]', e);
-  }
-}
-
-async function unlockStudentDevice(mssv, name) {
-  if (!confirm(`Gỡ khóa thiết bị cho ${name || mssv} (${mssv})?\nSinh viên sẽ có thể đăng nhập trên điện thoại/trình duyệt mới.`)) return;
-  try {
-    const { data, error } = await supabase.rpc('admin_unlock_student_device', { p_mssv: mssv });
-    if (error || !data?.ok) {
-      toast('err', 'Gỡ khóa thất bại', data?.message || error?.message || 'Lỗi không xác định.');
-      return;
-    }
-    toast('ok', 'Đã gỡ khóa thiết bị', data.message || `Đã gỡ khóa cho ${mssv}.`);
-    await refreshStudentDeviceLockMap();
-    renderStudentsTable();
-  } catch (e) {
-    toast('err', 'Lỗi kết nối', e.message);
-  }
-}
-window.unlockStudentDevice = unlockStudentDevice;
 
 async function refreshStudentFaceDataMap() {
   try {
@@ -418,15 +386,6 @@ async function renderStudentsTable() {
       const avatarSrc = s.avatar || `images/faces/${s.mssv}.png`;
       const avatarHtml = `<img src="${escapeHtml(avatarSrc)}" onerror="this.src='images/logo.png'" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid var(--border);flex-shrink:0;">`;
 
-      const devLock = studentDeviceLockMap.get(s.mssv);
-      const isDevLocked = !!(devLock && devLock.locked);
-      const devLockBadge = isDevLocked
-        ? '<span style="font-size:10px;font-weight:700;color:#1d4ed8;background:#dbeafe;padding:1px 6px;border-radius:4px;margin-left:4px" title="Tài khoản đang khóa cố định trên 1 thiết bị">🔒 Đã khóa máy</span>'
-        : '';
-      const unlockDevBtn = isDevLocked
-        ? `<button class="btn btn-secondary btn-sm" onclick="unlockStudentDevice('${escapeJsAttr(s.mssv)}', '${escapeJsAttr(s.name)}')" title="Gỡ khóa thiết bị để sinh viên đăng nhập máy mới" style="font-size:11px;padding:3px 7px;color:#1d4ed8">🔓 Gỡ máy</button>`
-        : '';
-
       const toggleActionBtn = isActive
         ? `<button class="btn btn-secondary btn-sm" onclick="toggleStudentActive('${s.mssv}', true)" title="Tạm dừng hoạt động sinh viên" style="font-size:11px;padding:3px 7px">⏸ Ngừng</button>`
         : `<button class="btn btn-secondary btn-sm" onclick="toggleStudentActive('${s.mssv}', false)" title="Khôi phục hoạt động" style="font-size:11px;padding:3px 7px;color:var(--ok)">▶ Bật</button>`;
@@ -441,7 +400,6 @@ async function renderStudentsTable() {
               <div>
                 <span style="font-weight:700;font-size:13px">${escapeHtml(s.name)}</span>
                 ${isLeader ? '<span style="font-size:10px;font-weight:800;color:#d97706;background:#fef3c7;padding:1px 5px;border-radius:4px;border:1px solid #fde68a;margin-left:4px;">⭐ Đội trưởng</span>' : ''}
-                ${devLockBadge}
               </div>
             </div>
           </td>
@@ -452,7 +410,6 @@ async function renderStudentsTable() {
           </td>
           <td style="text-align:right;width:290px">
             <div style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
-              ${unlockDevBtn}
               <button class="btn btn-secondary btn-sm" onclick="openAdminFaceEnrollModal('${escapeJsAttr(s.mssv)}')" title="Chụp & huấn luyện khuôn mặt AI cho sinh viên này" style="font-size:11px;padding:3px 7px">
                 📷 Mẫu mặt
               </button>
