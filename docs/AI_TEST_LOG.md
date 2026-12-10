@@ -3140,3 +3140,19 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   Supabase Cloud migration: exit code 0 (rows: []).
   ```
 - **Kết luận:** PASS
+
+---
+
+### [TLOG-093] Kiểm định & Vá chặn trước ngày bàn giao (Pre-Handover Go/No-Go)
+
+- **Thời gian:** 2026-12-10 22:38:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity (Dev-Team Pre-Handover Audit & Fix)
+- **Hạng mục đã vá:**
+  1. Mở lại nút Đăng xuất (`#snav-logout`, `#headerLogoutBtn`) và gỡ chặn trong `logoutStudent()` trên `checkin.html` để sinh viên dùng chung máy có thể đăng xuất sạch phiên Supabase.
+  2. Gỡ chặn cứng trình duyệt trong `js/config.js` (`checkAllowedStudentBrowser` / `checkStudentBrowserCompliance`): cho phép mọi trình duyệt phổ biến (Chrome, Safari, Edge, Firefox, Cốc Cốc, SamsungBrowser, Incognito, Zalo/FB in-app); riêng Zalo/FB in-app hiện cảnh báo mềm không chặn nhắc mở Chrome/Safari nếu cần camera QR.
+  3. Đồng bộ cache-buster `js/config.js?v=13`, `css/theme.css?v=8`, `css/index.css?v=7` trên đủ 7 trang HTML.
+  4. Cập nhật 4 test assertions cũ (`test_student_auto_checkout.js`, `test_robocon_quiz.test.js`, `test_time_and_minor_bugs_tdd.js`, `test_schedule_sync_refresh.test.js`) cho khớp phiên bản mới.
+- **Kết quả kiểm thử:**
+  - `11/11` bộ test trong `tests/*.js` **PASS** (0 FAIL).
+  - `17/17` file JS syntax **ALL_OK**, `7/7` file HTML inline script **ALL_OK**, **0** version mismatch, **0** handover traps.
+- **Kết luận:** PASS (READY FOR HANDOVER)

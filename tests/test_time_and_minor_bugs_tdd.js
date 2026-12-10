@@ -51,7 +51,7 @@ test('[TM-1] js/config.js exposes getVnDateKey, syncServerClock, getServerNowMs 
     'sync_faces_to_cloud.html',
   ];
   for (const p of pages) {
-    assert(read(p).includes('js/config.js?v=12'), `${p} must reference js/config.js?v=12`);
+    assert(read(p).includes('js/config.js?v=13'), `${p} must reference js/config.js?v=13`);
   }
 });
 

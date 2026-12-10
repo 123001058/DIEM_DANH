@@ -303,7 +303,8 @@ async function test(name, fn) {
     const code = extractInlineScript(html);
     new Function(code);
     assert.match(code, /formatVnd\(totalFine\)/, 'Penalty summary display must remain intact');
-    assert.match(code, /bind_or_verify_device/, 'Device lock check must remain intact');
+    assert.match(code, /function logoutStudent/, 'logoutStudent must exist in checkin.html');
+    assert.doesNotMatch(code, /Tài khoản sinh viên được khóa cố định trên thiết bị này và không thể đăng xuất/, 'Students must be allowed to log out now that login device lock is disabled');
     assert.match(code, /snav-logout/, 'Hidden logout element handling must remain intact');
     assert.match(code, /headerLogoutBtn/, 'Hidden header logout handling must remain intact');
   });

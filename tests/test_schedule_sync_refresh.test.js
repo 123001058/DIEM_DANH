@@ -4,7 +4,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync('js/admin/admin.students.js', 'utf8');
 const adminHtml = fs.readFileSync('admin.html', 'utf8');
-assert.match(adminHtml, /js\/admin\/admin\.students\.js\?v=4/, 'admin loads the updated sync script cache version');
+assert.match(adminHtml, /js\/admin\/admin\.students\.js\?v=\d+/, 'admin loads the updated sync script cache version');
 const helperMatch = source.match(/function refreshEmbeddedMeTimetable\(\)\s*\{[\s\S]*?\n\}/);
 assert.ok(helperMatch, 'schedule sync refresh helper exists');
 

@@ -1035,7 +1035,7 @@ body.student-menu-open { overflow: hidden; }
 </style>
 <script src="js/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/config.js?v=12"></script>
+<script src="js/config.js?v=13"></script>
 </head>
 <body>
 <div class="bg-grid"></div>
@@ -1057,7 +1057,7 @@ body.student-menu-open { overflow: hidden; }
     <hr style="border:none;border-top:1px solid var(--border);margin:8px 0;">
     <a href="admin.html" id="snav-back-admin" style="display:none;color:var(--primary) !important;font-weight:700;"><span aria-hidden="true">🛠️</span> Quay lại trang Admin</a>
     <a href="change-password.html" id="snav-change-pwd"><span aria-hidden="true">🔑</span> Đổi mật khẩu</a>
-    <button type="button" id="snav-logout" onclick="logoutStudent()" style="display:none;color:var(--err) !important;"><span aria-hidden="true">🚪</span> Đăng xuất</button>
+    <button type="button" id="snav-logout" onclick="logoutStudent()" style="color:var(--err) !important;"><span aria-hidden="true">🚪</span> Đăng xuất</button>
   </nav>
 </aside>
 <div class="wrap">
@@ -1088,7 +1088,7 @@ body.student-menu-open { overflow: hidden; }
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span class="user-btn-label">Đổi MK</span>
         </a>
-        <button id="headerLogoutBtn" class="logout logout-danger" onclick="logoutStudent()" title="Đăng xuất" style="display:none">
+        <button id="headerLogoutBtn" class="logout logout-danger" onclick="logoutStudent()" title="Đăng xuất">
           <span class="user-btn-label">Đăng xuất</span>
         </button>
       </div>
@@ -1499,7 +1499,7 @@ async function loadProfile(){
   if (!auth?.session){ location.href = 'index.html' + (window.location.search || ''); return false; }
   currentUser = auth.session.user;
 
-  // Kiểm tra quyền Admin & khóa cứng 1 máy = 1 tài khoản cho sinh viên
+  // Kiểm tra quyền Admin
   let adminCheckFailed = false;
   try {
     const { data: isAdm, error: admErr } = await supabase.rpc('is_admin');
@@ -1514,8 +1514,8 @@ async function loadProfile(){
   const hdrLogout = document.getElementById('headerLogoutBtn');
   const snavBackAdmin = document.getElementById('snav-back-admin');
   const hdrBackAdmin = document.getElementById('headerBackAdminBtn');
-  if (snavLogout) snavLogout.style.display = currentUserIsAdmin ? '' : 'none';
-  if (hdrLogout) hdrLogout.style.display = currentUserIsAdmin ? '' : 'none';
+  if (snavLogout) snavLogout.style.display = '';
+  if (hdrLogout) hdrLogout.style.display = '';
   if (snavBackAdmin) snavBackAdmin.style.display = currentUserIsAdmin ? '' : 'none';
   if (hdrBackAdmin) hdrBackAdmin.style.display = currentUserIsAdmin ? 'inline-flex' : 'none';
 
@@ -1527,6 +1527,9 @@ async function loadProfile(){
         showResult('error', '🚫 ' + escapeHtml(bCheck.message));
         setTimeout(() => { location.replace('index.html'); }, 2500);
         return false;
+      }
+      if (bCheck.warning) {
+        showResult('warning', '⚠️ ' + escapeHtml(bCheck.warning));
       }
     }
   }
@@ -1966,10 +1969,6 @@ async function loadStudentLeaveNotifications(){
 }
 async function markLeaveNotificationRead(id){await supabase.from('in_app_notifications').update({is_read:true}).eq('id',id);await loadStudentLeaveNotifications();}
 function logoutStudent(){
-  if (!currentUserIsAdmin) {
-    showResult('warning', '🔒 Tài khoản sinh viên được khóa cố định trên thiết bị này và không thể đăng xuất.');
-    return;
-  }
   if (!confirm('Đăng xuất khỏi tài khoản này?')) return;
   localStorage.removeItem('saved_creds');
   supabase.auth.signOut().then(() => location.href = 'index.html');

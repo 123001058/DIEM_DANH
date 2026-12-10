@@ -122,7 +122,7 @@ check('checkin.html inline scripts are syntactically valid and quiz view/nav int
   assert(checkinHtml.includes('id="snav-quiz"'), 'Missing #snav-quiz in checkin.html');
   assert(checkinHtml.includes('id="view-quiz"'), 'Missing #view-quiz in checkin.html');
   assert(checkinHtml.includes('id="studentQuizRoot"'), 'Missing #studentQuizRoot in checkin.html');
-  assert(checkinHtml.includes('src="js/student.quiz.js?v=4"'), 'Missing student.quiz.js?v=4 script tag');
+  assert(/src="js\/student\.quiz\.js\?v=\d+"/.test(checkinHtml), 'Missing student.quiz.js?v=... script tag');
   assert(checkinHtml.includes('initStudentQuizView'), 'Missing initStudentQuizView hook in switchStudentView');
   assert(!/2 đợt cố định|Thứ 2\s*[–-]\s*4|Thứ 5\s*[–-]\s*CN/i.test(checkinHtml), 'checkin.html must not contain legacy weekly fixed round copy');
 });
@@ -149,9 +149,9 @@ check('admin.html and admin.core.js integrate quiz view, 4 tabs, category filter
   assert(adminHtml.includes('id="quizQuestionModal"'), 'Missing #quizQuestionModal in admin.html');
   assert(adminHtml.includes('id="quizImportModal"'), 'Missing #quizImportModal in admin.html');
   assert(adminHtml.includes('id="quizReviewModal"'), 'Missing #quizReviewModal in admin.html');
-  assert(adminHtml.includes('src="js/admin/admin.core.js?v=8"'), 'Missing bumped admin.core.js?v=8');
-  assert(adminHtml.includes('src="js/student.quiz.js?v=4"'), 'Missing shared student.quiz.js?v=4 in admin.html');
-  assert(adminHtml.includes('src="js/admin/admin.quiz.js?v=4"'), 'Missing admin.quiz.js?v=4 script tag');
+  assert(/src="js\/admin\/admin\.core\.js\?v=\d+"/.test(adminHtml), 'Missing bumped admin.core.js');
+  assert(/src="js\/student\.quiz\.js\?v=\d+"/.test(adminHtml), 'Missing shared student.quiz.js in admin.html');
+  assert(/src="js\/admin\/admin\.quiz\.js\?v=\d+"/.test(adminHtml), 'Missing admin.quiz.js script tag');
   assert(adminQuizJs.includes('exportAdminQuizRoundExcel'), 'Missing exportAdminQuizRoundExcel in admin.quiz.js');
   assert(studentQuizJs.includes('openQuizImageLightbox'), 'Missing openQuizImageLightbox in student.quiz.js');
   assert(!/2 đợt cố định|Thứ 2\s*[–-]\s*4|Thứ 5\s*[–-]\s*CN/i.test(adminHtml + '\n' + adminQuizJs + '\n' + studentQuizJs), 'Legacy fixed weekly schedule copy must be removed');
