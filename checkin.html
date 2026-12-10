@@ -1561,14 +1561,15 @@ function tickCountdown(){
     return;
   }
 
-  // Pha Check-in
+  // Pha Check-in: qua hẳn trọn phút vào ca (VD 13:30:59 đúng giờ, >= 13:31:00 mới tính trễ +1p)
   syncCheckoutPhaseUI();
   const lateDeadline = shift_start_at
     ? new Date(shift_start_at).getTime()
     : new Date(started_at).getTime() + Math.max(1, warn_before_min || 30) * 60000;
+  const lateGraceEnd = lateDeadline + 60000;
 
-  if (now <= lateDeadline) {
-    const leftUntilLate = Math.max(0, Math.floor((lateDeadline - now) / 1000));
+  if (now < lateGraceEnd) {
+    const leftUntilLate = Math.max(0, Math.ceil((lateGraceEnd - now) / 1000));
     if (leftUntilLate <= 300) {
       box.className = 'session state-warn';
       el.textContent = '⚠️ Sắp vào giờ! Còn ' + fmtTime(leftUntilLate) + ' để điểm danh đúng giờ (0đ phạt)';
@@ -1577,7 +1578,7 @@ function tickCountdown(){
       el.textContent = '⏱ Còn ' + fmtTime(leftUntilLate) + ' để điểm danh đúng giờ (0đ phạt)';
     }
   } else {
-    const lateDiffMin = Math.max(1, Math.ceil((now - lateDeadline) / 60000));
+    const lateDiffMin = Math.max(1, Math.floor((now - lateDeadline) / 60000));
     const estFine = calcPreviewLateFineVnd(lateDiffMin);
     box.className = 'session state-warn';
     if (statusTxt) statusTxt.textContent = lateDiffMin > 30 ? '🔴 Trễ >30 phút' : '🟡 Đang trễ giờ';

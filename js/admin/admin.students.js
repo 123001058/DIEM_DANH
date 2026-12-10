@@ -1796,22 +1796,24 @@ function tickCountdown(){
       lateDisp.innerHTML = '<span style="color:#1d4ed8;font-weight:800">Đang mở Checkout (không quét = phạt 50.000đ)</span>';
     } else if (currentSession.shift_start_at) {
       const shiftStartTs = new Date(currentSession.shift_start_at).getTime();
-      if (now <= shiftStartTs) {
-        const leftUntilLate = Math.max(0, Math.floor((shiftStartTs - now) / 1000));
+      const shiftGraceEnd = shiftStartTs + 60000;
+      if (now < shiftGraceEnd) {
+        const leftUntilLate = Math.max(0, Math.ceil((shiftGraceEnd - now) / 1000));
         lateDisp.innerHTML = 'Vào ca ' + fmtClock(new Date(shiftStartTs)) + ' <span style="font-size:11.5px;color:var(--ok);font-weight:600">(còn ' + fmtTime(leftUntilLate) + ' đúng giờ)</span>';
       } else {
-        const lateDiffMin = Math.max(1, Math.ceil((now - shiftStartTs) / 60000));
+        const lateDiffMin = Math.max(1, Math.floor((now - shiftStartTs) / 60000));
         const finePreview = lateDiffMin <= 30 ? lateDiffMin * 1000 : 50000;
         lateDisp.innerHTML = '<span style="font-size:11.5px;color:#b91c1c;font-weight:700">Trễ +' + lateDiffMin + 'p (Phạt ' + formatVnd(finePreview) + ')</span>';
       }
     } else {
       const lateMin = Math.max(1, currentSession.warn_before_min || 30);
       const lateDeadline = start + lateMin * 60000;
-      if (now < lateDeadline) {
-        const leftUntilLate = Math.max(0, Math.floor((lateDeadline - now) / 1000));
+      const lateGraceEnd = lateDeadline + 60000;
+      if (now < lateGraceEnd) {
+        const leftUntilLate = Math.max(0, Math.ceil((lateGraceEnd - now) / 1000));
         lateDisp.innerHTML = lateMin + ' phút <span style="font-size:11.5px;color:var(--ok);font-weight:600">(còn ' + fmtTime(leftUntilLate) + ' đúng giờ)</span>';
       } else {
-        const lateDiffMin = Math.floor((now - lateDeadline) / 60000) + 1;
+        const lateDiffMin = Math.max(1, Math.floor((now - lateDeadline) / 60000));
         lateDisp.innerHTML = lateMin + ' phút <span style="font-size:11.5px;color:#d97706;font-weight:700">(đang tính Đi muộn +' + lateDiffMin + 'p)</span>';
       }
     }

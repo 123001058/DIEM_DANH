@@ -2968,3 +2968,30 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   Exit code: 0 (0 file đóng băng FRZ-* bị thay đổi)
   ```
 - **Kết luận:** PASS (Automated DB, Frontend & Static Verification); giữ trạng thái `[VERIFYING]` chờ người dùng kiểm tra trực tiếp trên web (và push GitHub Pages nếu đang mở bản online).
+
+---
+
+### [TLOG-087] Kiểm thử quy tắc tính đi muộn & phạt theo trọn phút (TASK-073)
+
+- **Thời gian:** 2026-12-10 13:45:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity / Thinking Partner
+- **Môi trường:** Windows 11 / PowerShell / Node.js / Supabase CLI 2.120.0 / Supabase Cloud
+- **Hạng mục kiểm tra:**
+  1. Áp dụng migration `supabase/migrations/20261210140000_late_grace_full_minute.sql` (`submit_attendance`, `kiosk_record_face_checkin`, `admin_recalc_attendance_fine`) lên Supabase Cloud và đồng bộ lịch sử `20261210140000`.
+  2. Chạy kiểm thử ROLLBACK 14 ca mốc biên (7 mốc QR `submit_attendance` + 7 mốc Face AI `kiosk_record_face_checkin`): `+0s`, `+30s`, `+59s` → `có mặt (0p, 0đ)`; `+60s`, `+85s` → `đi muộn (+1p, 1.000đ)`; `+30m59s` → `đi muộn (+30p, 30.000đ)`; `+31m00s` → `đi muộn (+31p, 50.000đ)`.
+  3. Đồng bộ đếm ngược trong `checkin.html` và `js/admin/admin.students.js?v=10` (`admin.html`), chạy `test_admin_scheduled_checkout.js`, `test_student_auto_checkout.js`, `test_checkout_fines_and_excel.js`, `node --check`, `git diff --check`.
+- **Kết quả thực tế (Raw Output):**
+  ```text
+  # Migration & repair
+  Exit code: 0; {"versions":["20261210140000"],"status":"applied"}
+
+  # 14-case ROLLBACK boundary test (QR + Face AI)
+  {"rows":[{"result":"PASS: All 14 boundary cases (7 QR + 7 Face AI) verified!"}]}
+
+  # Frontend tests & syntax
+  PASS: admin scheduled sessions (create/edit/delete + runtime edit flow)...
+  Summary: 5 passed, 0 failed. (test_student_auto_checkout.js)
+  PASS: Web 7-column table, Giờ vào invariant, clean notes, undo checkout, fines, and styled Excel exporter verified.
+  node --check & git diff --check: Exit code 0
+  ```
+- **Kết luận:** PASS (DB & Frontend Automated Verification); chuyển TASK-073 sang `[VERIFYING]` trong `docs/AI_PROGRESS.md`.

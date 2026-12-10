@@ -1543,3 +1543,21 @@ ode -c js/admin/admin.attendance.js exit 0.
   - [x] `viewPastSession(sid)` hiển thị `#qrPanel` và gọi `renderQR()` khi `sess.is_open === true`; chỉ ẩn `#qrPanel` khi `sess.is_open === false`.
   - [x] `#qrPanel` hiển thị rõ pha hiện tại (`✅ Mã QR Check-in đầu ca` viền xanh lá vs `🚪 Mã QR Checkout ra về` viền xanh dương) và luôn hiện lại khi bấm `toggleSessionCheckoutPhase`.
   - [x] DB TDD ROLLBACK, Frontend TDD, `node --check`, `git diff --check` đều PASS 100%.
+
+---
+
+### [TASK-073] Chỉ tính đi muộn & phạt sau khi qua hẳn trọn phút vào ca (floor thay cho ceil)
+
+- **Ngày tạo:** 2026-12-10
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:** Sửa quy tắc tính phút trễ & đồng hồ đếm ngược trên cả Backend (Supabase RPC) và Frontend (`checkin.html`, `js/admin/admin.students.js`): trong trọn phút vào ca (VD `13:30:00` – `13:30:59`) vẫn tính **đúng giờ (0đ)**; chỉ khi qua hẳn phút tiếp theo (`>= 13:31:00`, tức `floor(diff_sec / 60) >= 1`) mới tính đi muộn `+1p (1.000đ)` và tăng tròn phút (`13:31:25` = `+1p`, `14:00:59` = `+30p`, `14:01:00` = `+31p = 50.000đ`).
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261210140000_late_grace_full_minute.sql` (`submit_attendance`, `kiosk_record_face_checkin`, `admin_recalc_attendance_fine`)
+  - `checkin.html`, `js/admin/admin.students.js`, `admin.html` (`admin.students.js?v=10`)
+  - `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [x] Mốc `shift_start_at + 0s`, `+30s`, `+59s` được ghi nhận `có mặt`, `late_minutes = 0`, `late_fine_vnd = 0`.
+  - [x] Mốc `shift_start_at + 60s` (`13:31:00`) và `+85s` (`13:31:25`) tính đúng `đi muộn`, `late_minutes = 1`, `late_fine_vnd = 1000`.
+  - [x] Mốc `+30m 59s` (`14:00:59`) tính `30p = 30.000đ`; mốc `+31m 00s` (`14:01:00`) tính `31p = 50.000đ`.
+  - [x] Đồng hồ đếm ngược trên `checkin.html` và `js/admin/admin.students.js` khớp tuyệt đối với DB.
+  - [x] Kiểm thử DB ROLLBACK, Frontend tests, `node --check` và `git diff --check` PASS 100%.
