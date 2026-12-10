@@ -49,6 +49,13 @@
       <span class="nav-label">Điểm danh (Phiên & QR)</span>
       <span class="nav-badge" id="navAttendanceBadge">Phiên</span>
     </button>
+    <button type="button" class="sidebar-nav-item" id="nav-self-checkin" onclick="location.href='checkin.html'" title="Mở camera quét mã QR điểm danh & Checkout">
+      <span class="nav-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3z"></path><path d="M20 14v3h-3"></path><path d="M14 20h6"></path></svg>
+      </span>
+      <span class="nav-label">Quét mã QR điểm danh</span>
+      <span class="nav-badge" style="background:#dbeafe;color:#1d4ed8;font-weight:800">QR</span>
+    </button>
     <button class="sidebar-nav-item" id="nav-face-cam" onclick="navTo('face-cam')">
       <span class="nav-icon">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
@@ -145,6 +152,12 @@
     </div>
 
     <div class="topbar-right">
+      <!-- Nút mở nhanh camera quét QR điểm danh / Checkout cho Admin -->
+      <button type="button" class="btn btn-secondary btn-sm" id="btnAdminQuickScan" onclick="location.href='checkin.html'" title="Mở camera quét mã QR điểm danh & Checkout" style="height:40px;padding:0 11px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:#1d4ed8;border-color:rgba(37,99,235,0.3);background:rgba(37,99,235,0.06);white-space:nowrap;touch-action:manipulation;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3z"></path><path d="M20 14v3h-3"></path><path d="M14 20h6"></path></svg>
+        <span>Quét QR</span>
+      </button>
+
       <!-- Chuông thông báo nhắc việc cho Admin -->
       <div class="topbar-notify-wrap" style="position:relative;">
         <button type="button" class="btn btn-icon btn-secondary" id="btnAdminNotifyBell" onclick="toggleAdminNotifyDropdown()" title="Thông báo nhắc việc" style="position:relative;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;">

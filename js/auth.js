@@ -115,7 +115,8 @@ async function submitLogin() {
     } catch (e) { }
 
     const qs = window.location.search || '';
-    location.href = isAdm ? 'admin.html' : ('checkin.html' + qs);
+    const hasQrParams = /[?&](t|s)=/.test(qs);
+    location.href = (isAdm && !hasQrParams) ? 'admin.html' : ('checkin.html' + qs);
   } catch (e) {
     if (err) err.innerText = 'Lỗi hệ thống: ' + e.message;
   } finally {
@@ -139,8 +140,10 @@ async function autoLogin() {
     }
 
     if (isAdm) {
-      // Admin đã đăng nhập sẵn -> tự vào thẳng trang quản trị, không cần đăng nhập lại
-      location.replace('admin.html');
+      // Nếu Admin mở từ link quét QR (?t=... hoặc ?s=...) -> vào thẳng checkin.html để quét/checkout
+      const qs = window.location.search || '';
+      const hasQrParams = /[?&](t|s)=/.test(qs);
+      location.replace(hasQrParams ? ('checkin.html' + qs) : 'admin.html');
       return;
     }
 

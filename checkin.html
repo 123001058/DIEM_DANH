@@ -1040,6 +1040,7 @@ body.student-menu-open { overflow: hidden; }
     <a href="face-sinhvien.html" id="snav-face-data"><span aria-hidden="true">📸</span> Khuôn mặt &amp; Ảnh đại diện</a>
     <a href="lichhoc.html" id="snav-timetable"><span aria-hidden="true">📅</span> Thời khóa biểu ME</a>
     <hr style="border:none;border-top:1px solid var(--border);margin:8px 0;">
+    <a href="admin.html" id="snav-back-admin" style="display:none;color:var(--primary) !important;font-weight:700;"><span aria-hidden="true">🛠️</span> Quay lại trang Admin</a>
     <a href="change-password.html" id="snav-change-pwd"><span aria-hidden="true">🔑</span> Đổi mật khẩu</a>
     <button type="button" id="snav-logout" onclick="logoutStudent()" style="display:none;color:var(--err) !important;"><span aria-hidden="true">🚪</span> Đăng xuất</button>
   </nav>
@@ -1064,6 +1065,10 @@ body.student-menu-open { overflow: hidden; }
         <div class="user-id" id="userId">—</div>
       </div>
       <div class="user-box-actions">
+        <a href="admin.html" id="headerBackAdminBtn" class="logout" style="display:none; text-decoration:none; color:#1d4ed8; background:rgba(37,99,235,0.1); border:1px solid rgba(37,99,235,0.28); align-items:center; gap:5px; font-weight:700;" title="Quay lại trang quản trị Admin">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span class="user-btn-label">Admin</span>
+        </a>
         <a href="change-password.html" class="logout" style="text-decoration:none; color:var(--text); background:var(--surface-2); display:inline-flex; align-items:center; gap:5px;" title="Đổi mật khẩu">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span class="user-btn-label">Đổi MK</span>
@@ -1428,8 +1433,12 @@ async function loadProfile(){
 
   const snavLogout = document.getElementById('snav-logout');
   const hdrLogout = document.getElementById('headerLogoutBtn');
+  const snavBackAdmin = document.getElementById('snav-back-admin');
+  const hdrBackAdmin = document.getElementById('headerBackAdminBtn');
   if (snavLogout) snavLogout.style.display = currentUserIsAdmin ? '' : 'none';
   if (hdrLogout) hdrLogout.style.display = currentUserIsAdmin ? '' : 'none';
+  if (snavBackAdmin) snavBackAdmin.style.display = currentUserIsAdmin ? '' : 'none';
+  if (hdrBackAdmin) hdrBackAdmin.style.display = currentUserIsAdmin ? 'inline-flex' : 'none';
 
   if (!currentUserIsAdmin) {
     if (typeof checkStudentBrowserCompliance === 'function') {
