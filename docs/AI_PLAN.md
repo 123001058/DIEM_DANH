@@ -1580,3 +1580,22 @@ ode -c js/admin/admin.attendance.js exit 0.
   - [x] `init()` gọi `loadSession()` và xử lý `?t=` ngay sau `loadProfile()` (lazy-load 4 tab phụ khi mở tab, không tự mark `read_at` ở màn Điểm danh), dọn `?t=` sau cả Check-in lẫn Checkout, `onScanSuccess` refresh phiên nếu thiếu `currentSession`, so sánh `qr_born_at` bằng timestamp, bắt lỗi `is_admin()`.
   - [x] Tab Lịch sử hiện giờ Checkout & tiền phạt; tab Xin nghỉ thu gọn hộp chat từng đơn; Sidebar bỏ trùng Bottom Nav.
   - [x] `tests/test_student_auto_checkout.js`, kiểm tra cú pháp HTML inline script và `git diff --check` PASS 100%.
+
+---
+
+### [TASK-075] Vá P0 bảo mật Supabase, tiền phạt, lỗi thao tác Admin & treo tab/Quiz Sinh viên (TDD)
+
+- **Ngày tạo:** 2026-12-10
+- **Mức độ ưu tiên:** Critical
+- **Mục tiêu:** Vá triệt để theo chuẩn TDD (RED → GREEN) toàn bộ nhóm lỗi P0 đã được `/dev-team` kiểm chứng 100% thật: 4 lỗ hổng phân quyền DB, `admin_batch_set_status` treo phạt 100k, miễn phạt chéo ca ở `finalize_session_penalties`, Stored XSS Phản hồi ẩn danh, duplicate listener `executeStatusChange`, `viewPastSession` đóng nhầm phiên đang mở & cache thiếu cột, cắt cụt 1.000 dòng & thiếu `late_minutes`/`shift_start_at` ở Đánh giá hiệu suất, Ma trận Zalo thiếu `tinh_trang === 2`, treo tab `2^N` ở `face-sinhvien.html`, và Quiz hủy autosave / kẹt nút Nộp.
+- **Phạm vi tác động:**
+  - Tests: `tests/test_security_and_fines_tdd.sql`, `tests/test_p0_bugfixes_tdd.js`
+  - DB Migration: `supabase/migrations/20261210160000_security_hardening_and_fines_fix.sql`
+  - Frontend: `face-sinhvien.html`, `admin.html`, `checkin.html`, `js/admin/admin.tasks.js`, `js/admin/admin.students.js`, `js/admin/admin.performance.js`, `js/student.quiz.js`
+  - Docs: `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Ràng buộc & Bảo vệ đóng băng:** Tuyệt đối không chạm `FRZ-001`..`FRZ-005` (`esp32_kiosk/*`, `esp32_cam_ai/*`, `admin-reset-password`, `js/admin/admin.face.js`); giữ nguyên payload `get_open_session()`.
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] Cả 2 bộ test mới (`tests/test_security_and_fines_tdd.sql`, `tests/test_p0_bugfixes_tdd.js`) chạy RED trên code cũ và ghi nhận RED checkpoint commit.
+  - [ ] Migration `20261210160000_security_hardening_and_fines_fix.sql` áp dụng thành công lên Supabase Cloud; DB ROLLBACK test PASS 100%.
+  - [ ] Toàn bộ sửa đổi Frontend vượt qua `tests/test_p0_bugfixes_tdd.js` + toàn bộ test hồi quy cũ (`test_student_auto_checkout.js`, `test_admin_scheduled_checkout.js`, `test_checkout_fines_and_excel.js`, `test_robocon_quiz.test.js`, `e2e_performance_evaluations.test.js`) và `node --check` / `git diff --check`.
+  - [ ] Ghi nhận bằng chứng RED + GREEN vào `docs/AI_TEST_LOG.md` (`TLOG-089`) và push sạch lên `origin/main`.
