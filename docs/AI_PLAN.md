@@ -1624,3 +1624,26 @@ ode -c js/admin/admin.attendance.js exit 0.
   - [x] Migration `20261210170000_fix_reopen_checkout_note_and_server_time.sql` áp dụng thành công lên Supabase Cloud; DB ROLLBACK test PASS 100%; dữ liệu Ca Tối/Ca Chiều 10/12 sạch 100%.
   - [x] Toàn bộ Frontend PASS `tests/test_time_and_minor_bugs_tdd.js` + toàn bộ test hồi quy + `node --check` + `git diff --check`.
   - [x] Ghi nhận `TLOG-090` vào `docs/AI_TEST_LOG.md`, cập nhật `AI_PROGRESS.md` sang `[VERIFYING]`, commit GREEN và push lên `origin/main`.
+
+---
+
+### [TASK-077] Chuẩn hóa 60 câu hỏi Quiz ABU Robocon 2027 V1.1, xây Ngân hàng Luật V1.1 (tìm kiếm từ khóa/số mục & luật xung đột) và tính năng Báo cáo câu sai + Admin phản hồi
+
+- **Ngày tạo:** 2026-12-10
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:**
+  1. Kiểm toán toàn bộ 60 câu hỏi Quiz đối chiếu trực tiếp 3 tài liệu PDF chính thức (`Rulebook V1.1`, `Appendix V1.1`, `Redline V1.1`) và sửa triệt để mọi câu mâu thuẫn/lệch luật/sai số trang.
+  2. Xây dựng Ngân hàng Luật (`data/robocon_2027_rules_bank.json`, `js/robocon.rules.js`, `css/robocon.rules.css`) cho cả Admin (`admin.html`) và Sinh viên (`checkin.html`), hỗ trợ tìm từ khóa song ngữ EN–VI (vd: `earth`, `khối đất`), tra cứu mã mục chính xác (`1.1`, `3.5.4` không dính nhầm `1.10`/`11.1`), đếm tổng điều luật liên quan và hiển thị rõ các luật xung đột/ngoại lệ/thay đổi V1.1.
+  3. Bổ sung tính năng **Báo cáo câu sai** ngay tại câu đang làm và trong màn Xem lại bài (`student.quiz.js`), kèm tab **Báo cáo câu sai** trong Admin (`admin.quiz.js`) để xem lại, sửa nhanh câu hỏi và phản hồi trực tiếp cho người báo cáo (`robocon_quiz_question_reports` + 4 RPCs + RLS).
+- **Phạm vi tác động:**
+  - `data/robocon_2027_rules_bank.json` (mới, 174 điều luật)
+  - `data/robocon_2027_quiz_bank.json` (cập nhật Q05, Q09, Q20, Q22, Q25, Q27, Q28, Q29, Q31, Q33, Q36, Q37, Q39, Q44, Q46, Q47)
+  - `supabase/migrations/20261210190000_robocon_quiz_v11_fixes_and_question_reports.sql` (mới, đã apply cloud)
+  - `js/robocon.rules.js`, `css/robocon.rules.css` (mới)
+  - `js/student.quiz.js`, `js/admin/admin.quiz.js`, `admin.html`, `checkin.html`
+  - `tests/test_robocon_rules_and_reports.test.js` (mới)
+- **Tiêu chí nghiệm thu (DoD):**
+  - [x] Không còn câu hỏi nào tham chiếu Mục `9.4.3` đã bị xóa ở V1.1; sửa mâu thuẫn Q31 (Mustika + Carry Limit) và toàn bộ ngoại lệ/số trang.
+  - [x] Ngân hàng luật 174 điều luật không lỗi liên kết chéo; tìm `earth` ra >= 35 luật kèm luật xung đột/ngoại lệ; tìm `1.1` không khớp nhầm `1.10`/`11.1`.
+  - [x] Migration Supabase áp dụng thành công, bảng `robocon_quiz_question_reports` bật RLS, 4 RPCs hoạt động qua test `BEGIN...ROLLBACK`.
+  - [ ] Người dùng xác nhận trực tiếp trên trình duyệt (Admin & Student).

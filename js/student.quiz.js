@@ -15,7 +15,11 @@
     saveTimerId: null,
     submitting: false,
     reviewData: null,
-    serverOffsetMs: 0
+    serverOffsetMs: 0,
+    overviewSubTab: 'rounds', // 'rounds' | 'rules' | 'reports'
+    myReports: [],
+    myReportsLoaded: false,
+    reportDraft: null
   };
 
   function notifyQuizError(msg) {
@@ -245,6 +249,32 @@
         }).join('')
       : '<div class="history-empty">Bạn chưa hoàn thành bài kiểm tra luật nào.</div>';
 
+    const isStudentPortal = quizState.rootId === 'studentQuizRoot';
+    const subTab = isStudentPortal ? (quizState.overviewSubTab || 'rounds') : 'rounds';
+
+    const subTabBarHtml = isStudentPortal ? `
+      <div class="quiz-subtab-bar">
+        <button type="button" class="quiz-subtab-btn ${subTab === 'rounds' ? 'active' : ''}" onclick="switchStudentQuizSubTab('rounds')">📝 Đợt kiểm tra</button>
+        <button type="button" class="quiz-subtab-btn ${subTab === 'rules' ? 'active' : ''}" onclick="switchStudentQuizSubTab('rules')">📖 Ngân hàng luật V1.1</button>
+        <button type="button" class="quiz-subtab-btn ${subTab === 'reports' ? 'active' : ''}" onclick="switchStudentQuizSubTab('reports')">🚩 Báo cáo của tôi</button>
+      </div>
+    ` : '';
+
+    let bodyHtml = '';
+    if (subTab === 'rules') {
+      bodyHtml = `<div id="studentRulesBankRoot"></div>`;
+    } else if (subTab === 'reports') {
+      bodyHtml = renderMyQuizReportsHtml();
+    } else {
+      bodyHtml = `
+        <div class="quiz-section-label">Đợt kiểm tra đang mở</div>
+        <div class="quiz-rounds-list">${roundsHtml}</div>
+
+        <div class="quiz-section-label" style="margin-top:18px">Lịch sử làm bài gần đây</div>
+        <div class="quiz-history-list">${historyHtml}</div>
+      `;
+    }
+
     root.innerHTML = `
       <div class="quiz-header-box">
         <div>
@@ -258,13 +288,82 @@
         </div>
         <div class="quiz-bank-pill">📚 ${activeBankCount} câu hỏi (V1.1)</div>
       </div>
-
-      <div class="quiz-section-label">Đợt kiểm tra đang mở</div>
-      <div class="quiz-rounds-list">${roundsHtml}</div>
-
-      <div class="quiz-section-label" style="margin-top:18px">Lịch sử làm bài gần đây</div>
-      <div class="quiz-history-list">${historyHtml}</div>
+      ${subTabBarHtml}
+      ${bodyHtml}
     `;
+
+    if (subTab === 'rules' && typeof mountRoboconRulesBank === 'function') {
+      mountRoboconRulesBank('studentRulesBankRoot');
+    } else if (subTab === 'reports' && !quizState.myReportsLoaded) {
+      loadMyQuizReports();
+    }
+  }
+
+  function switchStudentQuizSubTab(tab) {
+    quizState.overviewSubTab = ['rounds', 'rules', 'reports'].includes(tab) ? tab : 'rounds';
+    if (quizState.overviewSubTab === 'reports') {
+      quizState.myReportsLoaded = false;
+    }
+    renderQuizOverview();
+  }
+
+  function formatReportStatusBadge(status) {
+    if (status === 'resolved') return '<span class="quiz-chip quiz-chip-ok">✅ Đã sửa / Hoàn tất</span>';
+    if (status === 'replied') return '<span class="quiz-chip" style="background:#dbeafe;color:#1d4ed8">💬 Admin đã phản hồi</span>';
+    if (status === 'dismissed') return '<span class="quiz-chip" style="background:#f1f5f9;color:#475569">ℹ️ Đã giải đáp / Giữ nguyên</span>';
+    return '<span class="quiz-chip quiz-chip-warn">⏳ Chờ Admin xem</span>';
+  }
+
+  function renderMyQuizReportsHtml() {
+    if (!quizState.myReportsLoaded) {
+      return '<div class="history-empty">Đang tải danh sách báo cáo câu hỏi của bạn...</div>';
+    }
+    const list = quizState.myReports || [];
+    if (!list.length) {
+      return '<div class="history-empty">Bạn chưa gửi báo cáo câu hỏi nào. Khi làm bài hoặc xem lại đáp án, bấm <b>🚩 Báo cáo câu sai</b> nếu thấy câu hỏi mâu thuẫn với luật V1.1.</div>';
+    }
+    return `
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${list.map(r => `
+          <div class="quiz-report-card status-${qEscape(r.status || 'open')}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <span class="rb-sec-pill">${qEscape(r.question_code || 'CÂU HỎI')}</span>
+                <span class="rb-src-pill">${qEscape(r.category_tag || 'Góp ý')}</span>
+              </div>
+              ${formatReportStatusBadge(r.status)}
+            </div>
+            ${r.question_snapshot ? `<div style="font-size:13px;font-weight:700;color:var(--text)">${qEscape(r.question_snapshot)}</div>` : ''}
+            <div style="font-size:12.5px;color:var(--text);background:#f8fafc;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0">
+              <b>Lý do bạn báo cáo:</b> ${qEscape(r.reason)}
+              <div style="font-size:11px;color:var(--muted);margin-top:4px">Gửi lúc: ${formatDateTimeVN(r.created_at)}</div>
+            </div>
+            ${r.admin_reply ? `
+              <div class="quiz-report-reply-box">
+                <div><b>💬 Phản hồi từ ${qEscape(r.replied_by || 'Admin')}:</b> ${qEscape(r.admin_reply)}</div>
+                ${r.replied_at ? `<div style="font-size:11px;opacity:0.8;margin-top:3px">${formatDateTimeVN(r.replied_at)}</div>` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  async function loadMyQuizReports() {
+    try {
+      const { data, error } = await supabase.rpc('student_get_my_quiz_reports');
+      if (error) throw error;
+      if (!data?.ok) throw new Error(data?.message || 'Không tải được báo cáo.');
+      quizState.myReports = data.reports || [];
+      quizState.myReportsLoaded = true;
+      renderQuizOverview();
+    } catch (err) {
+      quizState.myReportsLoaded = true;
+      quizState.myReports = [];
+      notifyQuizError(err.message || 'Không tải được danh sách báo cáo.');
+      renderQuizOverview();
+    }
   }
 
   async function startOrResumeQuiz(roundId) {
@@ -386,8 +485,11 @@
 
       <div class="quiz-question-card">
         <div class="quiz-question-meta">
-          <span>Câu ${idx + 1}/${questions.length}</span>
-          <span>${qEscape(q.category || 'Luật Robocon')}</span>
+          <span>Câu ${idx + 1}/${questions.length} · ${qEscape(q.code || '')}</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span>${qEscape(q.category || 'Luật Robocon')}</span>
+            <button type="button" class="quiz-report-trigger-btn" onclick="openActiveQuestionReport()">🚩 Báo cáo câu sai</button>
+          </div>
         </div>
         <div class="quiz-question-text">${qEscape(q.question_text)}</div>
         ${renderQuizImageBlock(q.image_url, false)}
@@ -554,6 +656,9 @@
           ${renderQuizImageBlock(item.image_url, true)}
           <div style="display:flex;flex-direction:column;gap:6px">${optsHtml}</div>
           ${item.explanation ? `<div class="quiz-explanation">💡 <b>Giải thích:</b> ${qEscape(item.explanation)}</div>` : ''}
+          <div style="display:flex;justify-content:flex-end;margin-top:8px">
+            <button type="button" class="quiz-report-trigger-btn" onclick="openReviewQuestionReport(${idx})">🚩 Báo cáo câu này sai / mâu thuẫn luật</button>
+          </div>
         </div>
       `;
     }).join('');
@@ -578,6 +683,165 @@
     initStudentQuizView();
   }
 
+  function openActiveQuestionReport() {
+    const att = quizState.activeAttempt;
+    if (!att || !att.questions || !att.questions.length) return;
+    const q = att.questions[quizState.currentIndex];
+    if (!q) return;
+    openQuizReportModal({
+      questionId: q.question_id || null,
+      questionCode: q.code || '',
+      questionText: q.question_text || '',
+      attemptId: att.attempt_id || null
+    });
+  }
+
+  function openReviewQuestionReport(reviewIdx) {
+    const rd = quizState.reviewData;
+    const item = rd?.review?.[reviewIdx];
+    if (!item) return;
+    openQuizReportModal({
+      questionId: item.question_id || null,
+      questionCode: item.code || '',
+      questionText: item.question_text || '',
+      attemptId: rd.attempt_id || null
+    });
+  }
+
+  function openQuizReportModal(draft) {
+    quizState.reportDraft = {
+      questionId: draft.questionId || null,
+      questionCode: draft.questionCode || '',
+      questionText: draft.questionText || '',
+      attemptId: draft.attemptId || null,
+      tag: 'Mâu thuẫn luật'
+    };
+
+    let overlay = document.getElementById('quizReportModalOverlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'quizReportModalOverlay';
+      overlay.className = 'quiz-report-overlay';
+      overlay.onclick = (e) => {
+        if (e.target === overlay) closeQuizReportModal();
+      };
+      overlay.innerHTML = `
+        <div class="quiz-report-dialog" role="dialog" aria-modal="true" aria-label="Báo cáo câu hỏi sai">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div style="font-size:15px;font-weight:800;color:#b91c1c">🚩 Báo cáo câu hỏi sai / mâu thuẫn luật</div>
+            <button type="button" class="rb-clear-btn" style="position:static" onclick="closeQuizReportModal()" aria-label="Đóng">✕</button>
+          </div>
+          <div id="quizReportQuestionPreview" style="font-size:12.5px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;color:#334155;line-height:1.45"></div>
+          <div>
+            <div style="font-size:12px;font-weight:800;color:#475569;margin-bottom:6px">Loại vấn đề:</div>
+            <div class="quiz-report-tags" id="quizReportTagsWrap">
+              <button type="button" class="quiz-report-tag-btn active" onclick="selectQuizReportTag(this, 'Mâu thuẫn luật')">Mâu thuẫn luật V1.1</button>
+              <button type="button" class="quiz-report-tag-btn" onclick="selectQuizReportTag(this, 'Sai đáp án')">Sai đáp án</button>
+              <button type="button" class="quiz-report-tag-btn" onclick="selectQuizReportTag(this, 'Đề bài chưa rõ')">Đề bài chưa rõ</button>
+              <button type="button" class="quiz-report-tag-btn" onclick="selectQuizReportTag(this, 'Khác')">Khác</button>
+            </div>
+          </div>
+          <div>
+            <label for="quizReportReasonInput" style="display:block;font-size:12px;font-weight:800;color:#475569;margin-bottom:6px">Mô tả chi tiết lý do sai (tối thiểu 5 ký tự):</label>
+            <textarea id="quizReportReasonInput" class="quiz-report-textarea" placeholder="Ví dụ: Theo Mục 6.4 kết hợp Mục 6.2, khi mang khối cùng Mustika thì Mustika cũng bị loại khỏi sân..."></textarea>
+          </div>
+          <div id="quizReportStatusMsg" style="font-size:12.5px;display:none"></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button type="button" class="quiz-btn-outline" onclick="closeQuizReportModal()">Hủy</button>
+            <button type="button" class="btn-main" id="quizReportSubmitBtn" style="padding:9px 16px;background:#dc2626" onclick="submitQuizQuestionReport()">🚩 Gửi báo cáo</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+    }
+
+    const preview = document.getElementById('quizReportQuestionPreview');
+    if (preview) {
+      preview.innerHTML = `<span class="rb-sec-pill" style="margin-right:6px">${qEscape(draft.questionCode || 'CÂU HỎI')}</span>${qEscape(draft.questionText || '')}`;
+    }
+    const ta = document.getElementById('quizReportReasonInput');
+    if (ta) ta.value = '';
+    const msg = document.getElementById('quizReportStatusMsg');
+    if (msg) {
+      msg.style.display = 'none';
+      msg.textContent = '';
+    }
+    const tags = overlay.querySelectorAll('.quiz-report-tag-btn');
+    tags.forEach((b, i) => b.classList.toggle('active', i === 0));
+
+    overlay.classList.add('show');
+    if (ta) setTimeout(() => ta.focus(), 50);
+  }
+
+  function closeQuizReportModal() {
+    document.getElementById('quizReportModalOverlay')?.classList.remove('show');
+  }
+
+  function selectQuizReportTag(btn, tag) {
+    if (quizState.reportDraft) quizState.reportDraft.tag = tag;
+    const wrap = document.getElementById('quizReportTagsWrap');
+    if (wrap) {
+      wrap.querySelectorAll('.quiz-report-tag-btn').forEach(el => el.classList.remove('active'));
+    }
+    if (btn) btn.classList.add('active');
+  }
+
+  async function submitQuizQuestionReport() {
+    const draft = quizState.reportDraft;
+    const ta = document.getElementById('quizReportReasonInput');
+    const btn = document.getElementById('quizReportSubmitBtn');
+    const msg = document.getElementById('quizReportStatusMsg');
+    if (!draft || !ta) return;
+
+    const reason = ta.value.trim();
+    if (reason.length < 5) {
+      if (msg) {
+        msg.style.display = 'block';
+        msg.style.color = '#dc2626';
+        msg.textContent = 'Vui lòng nhập lý do chi tiết ít nhất 5 ký tự.';
+      }
+      ta.focus();
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Đang gửi...';
+    }
+    try {
+      const { data, error } = await supabase.rpc('student_report_quiz_question', {
+        p_question_id: draft.questionId || null,
+        p_question_code: draft.questionCode || '',
+        p_reason: reason,
+        p_category_tag: draft.tag || 'Mâu thuẫn luật',
+        p_attempt_id: draft.attemptId || null
+      });
+      if (error) throw error;
+      if (!data?.ok) throw new Error(data?.message || 'Không gửi được báo cáo.');
+
+      quizState.myReportsLoaded = false;
+      if (typeof toast === 'function') {
+        toast('ok', 'Đã gửi báo cáo câu sai', data.message || 'Admin sẽ xem và phản hồi lại cho bạn.');
+      } else if (typeof showResult === 'function') {
+        showResult('success', qEscape(data.message || 'Đã gửi báo cáo câu hỏi tới Admin!'));
+      } else {
+        alert(data.message || 'Đã gửi báo cáo câu hỏi tới Admin!');
+      }
+      closeQuizReportModal();
+    } catch (err) {
+      if (msg) {
+        msg.style.display = 'block';
+        msg.style.color = '#dc2626';
+        msg.textContent = err.message || 'Gửi báo cáo thất bại.';
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '🚩 Gửi báo cáo';
+      }
+    }
+  }
+
   window.initStudentQuizView = initStudentQuizView;
   window.startOrResumeQuiz = startOrResumeQuiz;
   window.jumpToQuizQuestion = jumpToQuizQuestion;
@@ -587,4 +851,11 @@
   window.backToQuizOverview = backToQuizOverview;
   window.openQuizImageLightbox = openQuizImageLightbox;
   window.closeQuizImageLightbox = closeQuizImageLightbox;
+  window.switchStudentQuizSubTab = switchStudentQuizSubTab;
+  window.openActiveQuestionReport = openActiveQuestionReport;
+  window.openReviewQuestionReport = openReviewQuestionReport;
+  window.openQuizReportModal = openQuizReportModal;
+  window.closeQuizReportModal = closeQuizReportModal;
+  window.selectQuizReportTag = selectQuizReportTag;
+  window.submitQuizQuestionReport = submitQuizQuestionReport;
 })();

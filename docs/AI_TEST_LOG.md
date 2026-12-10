@@ -3083,3 +3083,38 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - **KNOWN:** Toàn bộ 3 bộ DB ROLLBACK test, 6 bộ JS TDD/hồi quy, syntax check và dữ liệu thật Ca Tối/Ca Chiều 10/12 trên Supabase Cloud đều PASS 100%. Không chạm bất kỳ file đóng băng nào (`FRZ-001`..`FRZ-005`).
   - **LIKELY:** Đồng hồ đếm ngược trên điện thoại SV & Admin sẽ khớp tuyệt đối với server kể cả khi đồng hồ máy lệch vài chục giây; file `.ics` import chuẩn giờ VN trên Google/Apple Calendar.
   - **UNKNOWN:** Trải nghiệm thực tế sau khi tải lại trang trên trình duyệt thật (Admin + Mobile SV) chưa được người dùng xác nhận trực tiếp → giữ trạng thái `[VERIFYING]`.
+
+---
+
+### [TLOG-091] Kiểm thử chuẩn hóa Quiz V1.1, Ngân hàng Luật & Báo cáo câu sai (TASK-077)
+
+- **Thời gian:** 2026-12-10 19:55:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity (Dev-Team + Full-Stack Implementation)
+- **Môi trường:** Windows 11 / PowerShell / Node.js / Python (PyMuPDF) / Supabase Cloud CLI
+- **Hạng mục kiểm tra:**
+  1. Kiểm tra cú pháp JS (`robocon.rules.js`, `student.quiz.js`, `admin.quiz.js`).
+  2. Kiểm tra tính toàn vẹn 174 điều luật trong `data/robocon_2027_rules_bank.json` (0 trùng ID, 0 broken `related_ids`/`conflicts`).
+  3. Kiểm tra thuật toán tìm kiếm Ngân hàng luật (`earth` -> 38 điều luật & >= 10 luật xung đột/ngoại lệ; tiếng Việt có/không dấu; tra mã mục `1.1` không dính `11.1`/`11.11`/`1.10`; lọc `conflicts`).
+  4. Kiểm tra 60 câu hỏi `data/robocon_2027_quiz_bank.json` (không còn Mục `9.4.3` đã xóa, Q31 sửa mâu thuẫn Mustika+Carry, Q47 thay bằng Appendix 1.3, sửa số trang).
+  5. Kiểm tra áp dụng migration `20261210190000_robocon_quiz_v11_fixes_and_question_reports.sql` trên Supabase Cloud và chạy test `BEGIN ... ROLLBACK` xác minh Q47/Q31, RLS và 4 RPCs.
+- **Lệnh thực tế đã chạy:**
+  ```powershell
+  node tests/test_robocon_rules_and_reports.test.js
+  npx supabase db query --linked -f scratch/test_quiz_reports_rollback.sql
+  ```
+- **Kết quả thực tế (Raw Output):**
+  ```text
+  PASS: JS syntax valid for robocon.rules.js, student.quiz.js, admin.quiz.js
+  PASS: Rules Bank JSON has >= 150 rules, unique IDs, zero broken related_ids/conflicts
+  PASS: Search engine: "earth" finds >= 35 related rules including conflicts/exceptions (5.1.4, 6.3, 6.6.2)
+  PASS: Search engine: Vietnamese accent-insensitive ("khối đất" === "khoi dat")
+  PASS: Search engine: section number "1.1" matches 1.1 & APP-1.1 and NEVER false-matches 11.1 or 11.11
+  PASS: Search engine: filter "conflicts" only returns rules with conflicts/exceptions
+  PASS: Quiz Bank V1.1: 60 questions, zero deleted 9.4.3 questions, Q31 Mustika+Carry fixed, Q47 Appendix 1.3
+  PASS: admin.html & checkin.html wire Rules Bank + Question Reports + cache-busters
+  SUMMARY: 8 checks passed.
+
+  Supabase Cloud DB ROLLBACK:
+  [{"result": "DB_ROLLBACK_TEST_PASS"}]
+  ```
+- **Kết luận:** PASS (Automated JS/JSON/Search/Cloud DB ROLLBACK PASS; chờ kiểm thử UI trực tiếp trên trình duyệt)

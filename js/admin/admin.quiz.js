@@ -7,7 +7,7 @@
 
 (function () {
   const adminQuizState = {
-    tab: 'results', // 'results' | 'history' | 'take' | 'bank'
+    tab: 'results', // 'results' | 'history' | 'take' | 'bank' | 'rules' | 'reports'
     selectedRoundId: null,
     rounds: [],
     results: [],
@@ -19,7 +19,10 @@
     resultFilter: 'all',
     resultSearch: '',
     bankCategory: 'all',
-    bankSearch: ''
+    bankSearch: '',
+    reports: [],
+    reportCounts: { total: 0, open: 0, replied: 0, resolved: 0, dismissed: 0 },
+    reportStatusFilter: 'all'
   };
 
   function aEscape(str) {
@@ -80,10 +83,15 @@
       adminQuizState.questions = data.questions || [];
 
       renderAdminQuizDashboard();
+      loadAdminQuizReports(true);
       if (adminQuizState.tab === 'history') {
         await loadAdminQuizHistory();
       } else if (adminQuizState.tab === 'take') {
         mountAdminSelfQuiz();
+      } else if (adminQuizState.tab === 'rules') {
+        if (typeof mountRoboconRulesBank === 'function') mountRoboconRulesBank('adminRulesBankRoot');
+      } else if (adminQuizState.tab === 'reports') {
+        await loadAdminQuizReports(false);
       }
     } catch (err) {
       aToast('Lỗi tải Quiz Robocon', err.message || 'Không thể tải dữ liệu.', 'error');
@@ -102,20 +110,24 @@
   }
 
   function switchAdminQuizTab(tabName) {
-    const allowed = ['results', 'history', 'take', 'bank'];
+    const allowed = ['results', 'history', 'take', 'bank', 'rules', 'reports'];
     adminQuizState.tab = allowed.includes(tabName) ? tabName : 'results';
 
     const btnMap = {
       results: 'quizTabResultsBtn',
       history: 'quizTabHistoryBtn',
       take: 'quizTabTakeBtn',
-      bank: 'quizTabBankBtn'
+      bank: 'quizTabBankBtn',
+      rules: 'quizTabRulesBtn',
+      reports: 'quizTabReportsBtn'
     };
     const panelMap = {
       results: 'quizResultsPanel',
       history: 'quizHistoryPanel',
       take: 'quizTakePanel',
-      bank: 'quizBankPanel'
+      bank: 'quizBankPanel',
+      rules: 'quizRulesPanel',
+      reports: 'quizReportsPanel'
     };
 
     for (const key of allowed) {
@@ -129,22 +141,30 @@
       loadAdminQuizHistory();
     } else if (adminQuizState.tab === 'take') {
       mountAdminSelfQuiz();
+    } else if (adminQuizState.tab === 'rules') {
+      if (typeof mountRoboconRulesBank === 'function') mountRoboconRulesBank('adminRulesBankRoot');
+    } else if (adminQuizState.tab === 'reports') {
+      loadAdminQuizReports(false);
     }
   }
 
   function renderAdminQuizDashboard() {
-    const allowed = ['results', 'history', 'take', 'bank'];
+    const allowed = ['results', 'history', 'take', 'bank', 'rules', 'reports'];
     const btnMap = {
       results: 'quizTabResultsBtn',
       history: 'quizTabHistoryBtn',
       take: 'quizTabTakeBtn',
-      bank: 'quizTabBankBtn'
+      bank: 'quizTabBankBtn',
+      rules: 'quizTabRulesBtn',
+      reports: 'quizTabReportsBtn'
     };
     const panelMap = {
       results: 'quizResultsPanel',
       history: 'quizHistoryPanel',
       take: 'quizTakePanel',
-      bank: 'quizBankPanel'
+      bank: 'quizBankPanel',
+      rules: 'quizRulesPanel',
+      reports: 'quizReportsPanel'
     };
     for (const key of allowed) {
       const btn = document.getElementById(btnMap[key]);
@@ -848,8 +868,146 @@
     document.getElementById('quizReviewModal')?.classList.remove('show');
   }
 
+  function updateAdminQuizReportsBadge() {
+    const badge = document.getElementById('quizReportsOpenBadge');
+    const openCount = Number(adminQuizState.reportCounts?.open || 0);
+    if (badge) {
+      badge.textContent = openCount;
+      badge.style.display = openCount > 0 ? 'inline-flex' : 'none';
+    }
+  }
+
+  async function loadAdminQuizReports(silent) {
+    const listEl = document.getElementById('adminQuizReportsList');
+    if (!silent && listEl) {
+      listEl.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)">Đang tải danh sách báo cáo câu sai...</div>';
+    }
+    try {
+      const { data, error } = await supabase.rpc('admin_get_quiz_reports', {
+        p_status: adminQuizState.reportStatusFilter || 'all'
+      });
+      if (error) throw error;
+      if (!data?.ok) throw new Error(data?.message || 'Không tải được báo cáo.');
+
+      adminQuizState.reports = data.reports || [];
+      adminQuizState.reportCounts = data.counts || { total: 0, open: 0, replied: 0, resolved: 0, dismissed: 0 };
+      updateAdminQuizReportsBadge();
+      if (!silent || adminQuizState.tab === 'reports') {
+        renderAdminQuizReports();
+      }
+    } catch (err) {
+      if (!silent) {
+        aToast('Lỗi tải báo cáo', err.message || 'Không thể tải báo cáo câu sai.', 'error');
+        if (listEl) listEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--err)">${aEscape(err.message)}</div>`;
+      }
+    }
+  }
+
+  function filterAdminQuizReports(statusVal) {
+    adminQuizState.reportStatusFilter = statusVal || 'all';
+    loadAdminQuizReports(false);
+  }
+
+  function formatAdminReportStatus(status) {
+    if (status === 'resolved') return '<span class="badge" style="background:#dcfce7;color:#15803d;font-weight:800">✅ Đã sửa / Hoàn tất</span>';
+    if (status === 'replied') return '<span class="badge" style="background:#dbeafe;color:#1d4ed8;font-weight:800">💬 Đã phản hồi</span>';
+    if (status === 'dismissed') return '<span class="badge" style="background:#f1f5f9;color:#475569;font-weight:800">ℹ️ Đã giải đáp / Giữ nguyên</span>';
+    return '<span class="badge" style="background:#fee2e2;color:#b91c1c;font-weight:800">⏳ Chờ xử lý</span>';
+  }
+
+  function renderAdminQuizReports() {
+    const listEl = document.getElementById('adminQuizReportsList');
+    const summaryEl = document.getElementById('adminQuizReportsSummary');
+    if (!listEl) return;
+
+    const c = adminQuizState.reportCounts || {};
+    if (summaryEl) {
+      summaryEl.innerHTML = `Tổng: <b>${c.total || 0}</b> · <span style="color:#b91c1c;font-weight:700">Chờ xử lý: ${c.open || 0}</span> · <span style="color:#1d4ed8;font-weight:700">Đã phản hồi: ${c.replied || 0}</span> · <span style="color:#15803d;font-weight:700">Đã sửa: ${c.resolved || 0}</span>`;
+    }
+
+    const list = adminQuizState.reports || [];
+    if (!list.length) {
+      listEl.innerHTML = '<div style="padding:28px;text-align:center;color:var(--muted)">Chưa có báo cáo câu sai nào trong bộ lọc này.</div>';
+      return;
+    }
+
+    const letters = ['A', 'B', 'C', 'D'];
+    listEl.innerHTML = list.map(r => {
+      const q = r.question;
+      const correctAnswerText = q && Array.isArray(q.options) && q.options[q.correct_index] !== undefined
+        ? `${letters[q.correct_index]}: ${q.options[q.correct_index]}`
+        : '';
+
+      return `
+        <div class="quiz-report-card status-${aEscape(r.status || 'open')}">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="rb-sec-pill">${aEscape(r.question_code || 'CÂU HỎI')}</span>
+              <span class="rb-src-pill">${aEscape(r.category_tag || 'Mâu thuẫn luật')}</span>
+              <span style="font-size:12.5px;font-weight:700;color:var(--text)">👤 ${aEscape(r.reporter_name || r.reporter_mssv)} (${aEscape(r.reporter_mssv)})</span>
+              <span style="font-size:11.5px;color:var(--muted)">· ${fmtDateVN(r.created_at)}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              ${formatAdminReportStatus(r.status)}
+              ${q ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openQuizQuestionModal('${aEscape(q.id)}')">✏️ Sửa câu hỏi này</button>` : ''}
+            </div>
+          </div>
+
+          <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.5">
+            <div style="font-weight:800;color:#0f172a">${aEscape(q?.question_text || r.question_snapshot || '(Câu hỏi đã xóa)')}</div>
+            ${correctAnswerText ? `<div style="margin-top:4px;color:#15803d"><b>✓ Đáp án đúng hiện tại:</b> ${aEscape(correctAnswerText)}</div>` : ''}
+            ${q?.rule_reference ? `<div style="margin-top:2px;color:#475569"><b>📖 Trích dẫn:</b> ${aEscape(q.rule_reference)}</div>` : ''}
+          </div>
+
+          <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;font-size:13px;color:#7f1d1d">
+            <b>🚩 Lý do người làm báo cáo:</b> ${aEscape(r.reason)}
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
+            <label style="font-size:12px;font-weight:800;color:var(--muted)">💬 Phản hồi của Admin (người báo cáo sẽ thấy ngay trong mục Báo cáo của tôi):</label>
+            <textarea id="adminReportReply_${aEscape(r.id)}" class="quiz-report-textarea" style="min-height:68px;font-size:13px" placeholder="Nhập phản hồi giải thích luật hoặc xác nhận đã sửa câu hỏi...">${aEscape(r.admin_reply || '')}</textarea>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end">
+              <select id="adminReportStatus_${aEscape(r.id)}" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;font-weight:700;background:var(--surface);color:var(--text)">
+                <option value="replied" ${r.status === 'replied' || r.status === 'open' ? 'selected' : ''}>💬 Đã phản hồi</option>
+                <option value="resolved" ${r.status === 'resolved' ? 'selected' : ''}>✅ Đã sửa câu hỏi / Hoàn tất</option>
+                <option value="dismissed" ${r.status === 'dismissed' ? 'selected' : ''}>ℹ️ Đã giải đáp / Giữ nguyên câu</option>
+                <option value="open" ${r.status === 'open' ? '' : ''}>⏳ Đặt lại Chờ xử lý</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" onclick="submitAdminQuizReportReply('${aEscape(r.id)}')">💾 Lưu phản hồi</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function submitAdminQuizReportReply(reportId) {
+    const replyEl = document.getElementById(`adminReportReply_${reportId}`);
+    const statusEl = document.getElementById(`adminReportStatus_${reportId}`);
+    if (!replyEl || !statusEl) return;
+
+    const reply = replyEl.value.trim();
+    const status = statusEl.value || 'replied';
+    try {
+      const { data, error } = await supabase.rpc('admin_reply_quiz_report', {
+        p_report_id: reportId,
+        p_reply: reply,
+        p_status: status
+      });
+      if (error) throw error;
+      if (!data?.ok) throw new Error(data?.message || 'Không lưu được phản hồi.');
+      aToast('Đã lưu phản hồi', 'Phản hồi đã được gửi tới người báo cáo.', 'success');
+      await loadAdminQuizReports(false);
+    } catch (err) {
+      aToast('Lỗi lưu phản hồi', err.message || 'Thao tác thất bại.', 'error');
+    }
+  }
+
   window.initAdminQuizView = initAdminQuizView;
   window.switchAdminQuizTab = switchAdminQuizTab;
+  window.loadAdminQuizReports = loadAdminQuizReports;
+  window.filterAdminQuizReports = filterAdminQuizReports;
+  window.submitAdminQuizReportReply = submitAdminQuizReportReply;
   window.onAdminQuizRoundChanged = onAdminQuizRoundChanged;
   window.filterAdminQuizResults = filterAdminQuizResults;
   window.exportAdminQuizRoundExcel = exportAdminQuizRoundExcel;

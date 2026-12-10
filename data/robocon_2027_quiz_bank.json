@@ -75,7 +75,7 @@
       "10 khối, kích thước 200 mm × 200 mm × 200 mm (±5%), nặng xấp xỉ 260 g (±20%)"
     ],
     "correct_index": 0,
-    "explanation": "Khu vực Dùng chung Mặt đất (1200 mm × 1200 mm) chứa 12 Khối Trời hình lập phương 200 mm × 200 mm × 200 mm (±5%), nặng xấp xỉ 220 g (±20%), có một mặt màu đỏ và một mặt màu xanh.",
+    "explanation": "Khu vực Dùng chung Mặt đất chính (1200 mm × 1200 mm) chứa 12 Khối Trời hình lập phương 200 mm × 200 mm × 200 mm (±5%), nặng xấp xỉ 220 g (±20%), có một mặt đỏ và một mặt xanh. (Lưu ý thêm: còn có một vùng dùng chung 1000 mm × 1000 mm quanh Trụ Mustika.)",
     "rule_reference": "Mục 2 (Sky Block) & Mục 14 · Rulebook V1.1 Trang 8, 31 & Appendix Trang 3",
     "image_url": "images/robocon2027/fig4_sky_block_layout.png"
   },
@@ -140,7 +140,7 @@
     ],
     "correct_index": 0,
     "explanation": "Mỗi Vị trí Xây dựng (Building Spot) là ô mục tiêu màu xanh lá cây có dung sai tích hợp kích thước 500 mm × 500 mm, đặt tại Tầng 1 (cả khu vực riêng và dùng chung) và Tầng 2 (toàn bộ là dùng chung).",
-    "rule_reference": "Mục 2 (Building Spot) · Rulebook V1.1 Trang 10 & Appendix Trang 6–7",
+    "rule_reference": "Mục 2 (Building Spot) · Rulebook V1.1 Trang 9 & Appendix Trang 6–7",
     "image_url": "images/robocon2027/fig6_appendix_level1.png"
   },
   {
@@ -316,7 +316,7 @@
     ],
     "correct_index": 3,
     "explanation": "Theo Mục 3.5.4, để đặt một Khối Trời lên tháp nằm ở Khu vực Dùng chung Tầng 2 (L2 Shared Area), BR phải hiện diện trực tiếp (vật lý) trên Tầng 2.",
-    "rule_reference": "Mục 3.5.4 · Rulebook V1.1 Trang 13",
+    "rule_reference": "Mục 3.5.4 · Rulebook V1.1 Trang 12",
     "image_url": "images/robocon2027/fig7_appendix_pillars.png"
   },
   {
@@ -348,7 +348,7 @@
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 3.6.8, 4.2.3 và 9.1.2, chỉ quả Mustika đầu tiên được thả ra và nằm ổn định trong hốc Trụ Trung tâm là hợp lệ; từ thời điểm đó mọi quả Mustika khác mất hiệu lực (được đưa ra khỏi sân khi an toàn). Trận đấu không kết thúc sớm mà tiếp tục hết toàn bộ 3 phút.",
-    "rule_reference": "Mục 3.6.8, Mục 4.2.3 & Mục 9.1.2 · Rulebook V1.1 Trang 14, 24",
+    "rule_reference": "Mục 3.6.8, Mục 4.2.3 & Mục 9.1.2 · Rulebook V1.1 Trang 13, 15, 24",
     "image_url": null
   },
   {
@@ -387,7 +387,7 @@
     "code": "RB27-Q25",
     "category": "Retry",
     "difficulty": "hard",
-    "question_text": "Theo quy trình Xử lý Vật thể khi Tái xuất phát (Mục 5.3.2), các Khối Đất, Khối Trời và Mustika đang được robot giữ tại thời điểm Retry được xử lý ra sao?",
+    "question_text": "Trong một lượt Tái xuất phát (Retry) thông thường theo Mục 5.3.2, các Khối Đất, Khối Trời và Mustika đang được robot giữ tại thời điểm Retry được xử lý ra sao?",
     "options": [
       "Khối Đất hoặc Khối Trời đang giữ có thể được robot giữ lại khi xuất phát lại; riêng Mustika đang mang bắt buộc bị loại bỏ khỏi sân",
       "Tất cả Khối Đất, Khối Trời và Mustika đang được robot giữ đều bắt buộc phải trả về vị trí ban đầu trên sân",
@@ -395,7 +395,7 @@
       "Chỉ Khối Đất được giữ lại trên robot khi xuất phát lại; còn Khối Trời và Mustika đang mang đều bị loại bỏ khỏi sân"
     ],
     "correct_index": 0,
-    "explanation": "Theo Mục 5.1.3 và 5.3.2, các khối (Khối Đất hoặc Khối Trời) đang do robot giữ lúc retry có thể được giữ lại khi xuất phát lại; nhưng nếu đang mang Mustika, Mustika bắt buộc phải bị loại bỏ khỏi Sân thi đấu (và Trụ Mustika được nạp quả mới). Các khối đã đặt đúng trên Building Spot hoặc sàn Transfer Area giữ nguyên.",
+    "explanation": "Theo Mục 5.1.3 và 5.3.2, trong lượt Retry thông thường, các khối (Khối Đất hoặc Khối Trời) robot đang giữ có thể được giữ lại khi xuất phát lại; riêng Mustika đang mang bắt buộc bị loại bỏ khỏi sân (và Trụ Mustika được nạp quả mới). Ngoại lệ khi Forced Retry do vi phạm: khối vượt giới hạn mang (Mục 6.4), Khối Trời rơi/vi phạm (Mục 6.3, trừ lúc nhấc lật), hoặc khối đang đặt khi làm đổ tháp (Mục 6.6.2) sẽ bị mất hiệu lực.",
     "rule_reference": "Mục 5.1.3 & Mục 5.3.2 · Rulebook V1.1 Trang 17–18",
     "image_url": null
   },
@@ -427,8 +427,8 @@
       "Được phép chủ động chặn lối ra trước Start/Retry Zone của đối phương nếu robot đang hoạt động hợp lệ trên Mặt đất"
     ],
     "correct_index": 2,
-    "explanation": "Mục 5.3.4 quy định không đội nào được cố ý cản trở quá trình tái xuất phát của đội đối phương và cả hai đội phải nỗ lực hợp lý để việc tái xuất phát không làm ảnh hưởng đến hành động của nhau.",
-    "rule_reference": "Mục 5.3.4 · Rulebook V1.1 Trang 18",
+    "explanation": "Mục 5.3.4 quy định không đội nào được cố ý cản trở quá trình Retry của đối phương và cả hai đội phải nỗ lực hợp lý tránh ảnh hưởng nhau. Lưu ý phân biệt với Mục 11.4: chức năng Freeze/Resume chỉ áp dụng cho BR và CHỈ kích hoạt khi trọng tài yêu cầu/cho phép (ví dụ khi có người vào Khu vực Dùng chung để Retry), không tự ý bấm cho toàn bộ robot.",
+    "rule_reference": "Mục 5.3.4 & Mục 11.4 · Rulebook V1.1 Trang 18, 26",
     "image_url": null
   },
   {
@@ -443,8 +443,8 @@
       "Chỉ khi thực hiện Retry được phép hoặc để nhấn nút dừng khẩn cấp khi có yêu cầu từ trọng tài hoặc vì lý do an toàn"
     ],
     "correct_index": 3,
-    "explanation": "Khi trận đấu đã bắt đầu, thành viên đội bị nghiêm cấm chạm vào robot, sân hoặc vật thể, trừ trường hợp thực hiện Retry được phép (bao gồm bấm công tắc khởi động lại BR khi retry được xác nhận theo Mục 11.19) hoặc nhấn nút dừng khẩn cấp theo yêu cầu trọng tài / vì lý do an toàn.",
-    "rule_reference": "Mục 4.2.4 & Mục 11.19 · Rulebook V1.1 Trang 14, 27",
+    "explanation": "Theo Mục 4.2.4 và 11.19, sau khi trận đấu bắt đầu, thành viên bị nghiêm cấm chạm vào robot, sân hoặc vật thể, ngoại trừ: bấm công tắc khởi động BR khi có hiệu lệnh bắt đầu hoặc khi Retry được xác nhận, thực hiện Retry được phép, hoặc nhấn nút dừng khẩn cấp theo yêu cầu trọng tài / vì lý do an toàn.",
+    "rule_reference": "Mục 4.2.4 & Mục 11.19 · Rulebook V1.1 Trang 15, 27",
     "image_url": null
   },
   {
@@ -459,7 +459,7 @@
       "Chỉ áp dụng hình chiếu thẳng đứng cho phần thân khung chính, không tính phần tay kẹp hoặc cảm biến nhô ra"
     ],
     "correct_index": 0,
-    "explanation": "Mục 4.3.3 quy định rõ vi phạm khu vực được đánh giá dựa trên hình chiếu thẳng đứng của bất kỳ bộ phận nào của robot lấn qua ranh giới vào khu vực bị cấm.",
+    "explanation": "Mục 4.3.3 và 6.1 quy định vi phạm khu vực được đánh giá theo hình chiếu thẳng đứng của bất kỳ bộ phận nào của robot vượt qua ranh giới vào vùng cấm. Lưu ý ngoại lệ: BR được phép chạm Ground Area khi Retry hoặc di chuyển từ Mặt đất lên L1 qua dốc/cầu thang (Mục 4.3.2), và tiếp xúc TR–BR khi chuyển giao hợp lệ nếu phần tiếp xúc nằm trong Transfer Area (Mục 4.4.3).",
     "rule_reference": "Mục 4.3.3 & Mục 6.1 · Rulebook V1.1 Trang 15, 19",
     "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
@@ -487,12 +487,12 @@
     "options": [
       "Đội bị truất quyền thi đấu ngay lập tức và điểm số cả trận đấu bị đưa về 0",
       "Robot bị Forced Retry và toàn bộ các khối đang mang trên robot đều bị hủy hiệu lực",
-      "Robot bị Forced Retry; (các) khối nhấc lên sau cùng vượt quá giới hạn mất hiệu lực, robot xuất phát lại với số khối hợp lệ",
+      "Robot bị Forced Retry; (các) khối nhấc sau cùng vượt giới hạn mất hiệu lực (nếu mang kèm Mustika thì khối đó mất hiệu lực và Mustika cũng bị loại khỏi sân)",
       "Trọng tài chỉ nhắc nhở bằng miệng và yêu cầu robot tự thả bớt khối thừa xuống sàn sân đấu"
     ],
     "correct_index": 2,
-    "explanation": "Mục 6.4 quy định robot mang nhiều hơn mức cho phép (TR: 3, BR: 2) hoặc mang bất kỳ khối nào cùng lúc với Mustika sẽ bị Forced Retry; (các) khối nhấc lên sau cùng vượt quá giới hạn mất hiệu lực và robot được xuất phát lại với số lượng khối hợp lệ.",
-    "rule_reference": "Mục 6.4 · Rulebook V1.1 Trang 19",
+    "explanation": "Theo Mục 6.4, mang quá giới hạn (TR > 3, BR > 2) hoặc mang bất kỳ khối nào cùng Mustika đều bị Forced Retry: (1) nếu quá số khối, (các) khối nhấc sau cùng vượt mức mất hiệu lực và robot xuất phát lại với số khối hợp lệ; (2) nếu mang khối kèm Mustika, khối đó mất hiệu lực (Mục 6.4) ĐỒNG THỜI vì robot bị Forced Retry khi đang mang Mustika nên Mustika cũng bị loại bỏ khỏi sân và Trụ Mustika được nạp quả mới (Mục 5.1.3 & 6.2).",
+    "rule_reference": "Mục 6.4, Mục 5.1.3 & Mục 6.2 · Rulebook V1.1 Trang 17, 19–20",
     "image_url": null
   },
   {
@@ -523,7 +523,7 @@
       "Đội làm đổ tháp bị xử thua trận đấu ngay lập tức theo điều khoản Truất quyền thi đấu của Ban Tổ chức"
     ],
     "correct_index": 0,
-    "explanation": "Theo Mục 6.6.1–6.6.2, làm đổ hoặc dịch chuyển tháp đều bị Forced Retry bất kể cố ý hay vô ý (cả hai cùng tiếp xúc thì cả hai đều retry). Trọng tài phục hồi tháp về trạng thái ngay trước sự cố; các khối rơi khỏi tháp được phục hồi cùng tháp và không tính Failure, chỉ khối đang được đặt vào thời điểm sự cố mất hiệu lực.",
+    "explanation": "Theo Mục 6.6.1–6.6.2, làm đổ hoặc dịch chuyển tháp bị Forced Retry bất kể cố ý hay vô ý (cả 2 cùng chạm thì cả 2 cùng Retry). Tháp được phục hồi như trước sự cố; các khối rơi khỏi tháp không tính Failure/mất hiệu lực, chỉ khối đang đặt tại thời điểm sự cố mất hiệu lực. (Ngoại lệ: lật Khối Trời tại chỗ không bị coi là dịch chuyển trừ khi làm sập tháp theo Mục 6.6.4; đội tự chỉnh Khối Đất của chính mình khi chưa có khối đối phương ở trên theo Mục 3.5.5.)",
     "rule_reference": "Mục 6.6.1–6.6.2 · Rulebook V1.1 Trang 20",
     "image_url": null
   },
@@ -571,8 +571,8 @@
       "Không được phép; robot bắt buộc phải nâng và mang các khối để di chuyển chúng"
     ],
     "correct_index": 3,
-    "explanation": "Mục 3.5.3, 4.4.1 và 8.6.4 quy định robot phải nâng và mang các khối để di chuyển chúng; việc đẩy, kéo lê hoặc trượt khối dọc theo sàn đến Transfer Area hoặc Building Spot là không được phép và không được tính điểm.",
-    "rule_reference": "Mục 3.5.3, Mục 4.4.1 & Mục 8.6.4 · Rulebook V1.1 Trang 12, 16, 23",
+    "explanation": "Mục 3.5.3, 4.4.1 và 8.6.4 nghiêm cấm đẩy, kéo lê hoặc trượt khối dọc sàn đến Transfer Area hoặc Building Spot (không được tính điểm). Lưu ý cập nhật V1.1 (đã bỏ Mục 6.1 No-Pushing cũ): đẩy trượt Khối Đất ra ngoài vùng quy định bị Failure (Mục 5.1.4, KHÔNG Forced Retry), còn đẩy trượt Khối Trời ra khỏi Ground Shared Area hoặc ngoài vùng quy định bị Forced Retry + mất hiệu lực (Mục 6.3).",
+    "rule_reference": "Mục 3.5.3, 4.4.1, 5.1.4, 6.3 & 8.6.4 · Rulebook V1.1 Trang 12, 16, 17, 19, 23",
     "image_url": null
   },
   {
@@ -588,7 +588,7 @@
     ],
     "correct_index": 0,
     "explanation": "Theo Mục 3.5.5, đội đối phương bị cấm di chuyển hoặc can thiệp các Khối Đất đã đặt đúng; còn robot của chính đội đó có thể điều chỉnh lại vị trí các Khối Đất của mình trên Building Spot, với điều kiện không có khối nào của đối phương ở phía trên chúng.",
-    "rule_reference": "Mục 3.5.5 · Rulebook V1.1 Trang 13",
+    "rule_reference": "Mục 3.5.5 · Rulebook V1.1 Trang 12",
     "image_url": null
   },
   {
@@ -619,8 +619,8 @@
       "2 điểm cho Khối Đất và 5 điểm cho Khối Trời, tính lại mỗi lần thả vào Transfer Area"
     ],
     "correct_index": 2,
-    "explanation": "Mỗi khối (Khối Đất hoặc Khối Trời) sau khi TR thả/nhả ra và nằm hoàn toàn bên trong ranh giới thẳng đứng của Khu vực Chuyển giao (1000 mm × 1000 mm) được thưởng ngay 5 điểm vĩnh viễn, chỉ tính duy nhất 1 lần cho mỗi khối kể cả khi sau đó BR lấy đi hoặc khối bị Failure.",
-    "rule_reference": "Mục 8.1 & Mục 5.1.4 · Rulebook V1.1 Trang 17, 22",
+    "explanation": "Mỗi khối (Khối Đất hoặc Khối Trời) sau khi TR thả/nhả ra và nằm hoàn toàn bên trong ranh giới thẳng đứng của Khu vực Chuyển giao (1000 mm × 1000 mm) được thưởng ngay 5 điểm vĩnh viễn, chỉ tính duy nhất 1 lần cho mỗi khối kể cả khi sau đó BR lấy đi, Khối Đất bị Failure (Mục 5.1.4) hoặc Khối Trời bị mất hiệu lực (Mục 6.3).",
+    "rule_reference": "Mục 8.1, Mục 5.1.4 & Mục 6.3 · Rulebook V1.1 Trang 17, 19, 22",
     "image_url": null
   },
   {
@@ -700,7 +700,7 @@
     ],
     "correct_index": 3,
     "explanation": "Theo Mục 3.5.6, nếu một Khối Trời đã đặt đúng sau đó bị xoay khiến không có màu của đội nào hướng lên trên, điểm số vẫn thuộc về đội có màu hướng lên trên gần nhất trước đó.",
-    "rule_reference": "Mục 3.5.6 · Rulebook V1.1 Trang 13",
+    "rule_reference": "Mục 3.5.6 · Rulebook V1.1 Trang 12–13",
     "image_url": null
   },
   {
@@ -732,23 +732,23 @@
     ],
     "correct_index": 1,
     "explanation": "Mục 9.3 quy định thứ tự tie-break giảm dần: (1) Đội đặt thành công Mustika trên Trụ Trung tâm → (2) Số Khối Trời ngửa màu mình nhiều hơn trên toàn sân → (3) Tổng số khối đặt đúng trên L2 nhiều hơn → (4) Tổng số khối đặt đúng trên L1 nhiều hơn → (5) Đánh giá cuối cùng của Ban giám khảo về kỹ thuật & tinh thần thể thao.",
-    "rule_reference": "Mục 9.3.1–9.3.5 · Rulebook V1.1 Trang 24–25",
+    "rule_reference": "Mục 9.3.1–9.3.5 · Rulebook V1.1 Trang 24",
     "image_url": null
   },
   {
     "code": "RB27-Q47",
     "category": "Tính điểm & Thắng thua",
     "difficulty": "medium",
-    "question_text": "Theo Mục 9.4.3, thời hạn cuối cùng để đội trưởng đưa ra khiếu nại về điểm số sau trận đấu là khi nào?",
+    "question_text": "Khi có sự khác biệt giữa Phụ lục (Appendix V1.1) và Sách Luật chính thức (Rulebook V1.1), tài liệu nào có giá trị ưu tiên áp dụng theo Mục 1.3 Phụ lục V1.1?",
     "options": [
-      "Trong vòng 15 phút sau khi kết thúc trận đấu tại bàn của Ban Tổ chức",
-      "Trong vòng 24 giờ sau trận đấu kèm theo video quay chậm tình huống sân",
-      "Phải đưa ra ngay lập tức trước khi đội trưởng ký vào biên bản điểm số chính thức",
-      "Bất kỳ lúc nào miễn là trước khi lượt thi đấu tiếp theo của đội bắt đầu"
+      "Phụ lục (Appendix V1.1) luôn có giá trị ưu tiên cao hơn vì được phát hành riêng và có bản vẽ chi tiết hơn",
+      "Trọng tài chính của từng trận đấu có toàn quyền tự chọn áp dụng tài liệu nào theo tình huống thực tế",
+      "Sách Luật chính thức (Rulebook V1.1) có giá trị ưu tiên áp dụng, trừ khi Ban Tổ chức có thông báo khác",
+      "Hai tài liệu tự động vô hiệu hóa điều khoản mâu thuẫn và quay lại áp dụng quy định của bản Rulebook V1.0"
     ],
     "correct_index": 2,
-    "explanation": "Đội trưởng phải kiểm tra và ký vào biên bản điểm số chính thức sau trận đấu; mọi khiếu nại phải đưa ra ngay lập tức trước khi ký, vì khi biên bản đã ký thì kết quả là tuyệt đối và không thể khiếu nại.",
-    "rule_reference": "Mục 9.4.3 · Rulebook V1.1 Trang 25",
+    "explanation": "Theo Mục 1.3 của Appendix V1.1 (Trang 2), nếu có bất kỳ sự khác biệt nào giữa Phụ lục và Sách Luật (Rulebook V1.1), Sách Luật luôn có giá trị ưu tiên áp dụng trừ khi Ban Tổ chức thông báo khác. (Lưu ý: Mục 9.4.3 cũ về ký biên bản ở bản V1.0 đã được xóa trong bản V1.1.)",
+    "rule_reference": "Appendix V1.1 Mục 1.3 & Rulebook V1.1 Mục 13.6 · Trang 2, 29",
     "image_url": null
   },
   {

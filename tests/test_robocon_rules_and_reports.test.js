@@ -1,0 +1,121 @@
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { execSync } = require('child_process');
+
+const root = path.resolve(__dirname, '..');
+let passed = 0;
+
+function check(name, fn) {
+  try {
+    fn();
+    passed++;
+    console.log(`PASS: ${name}`);
+  } catch (err) {
+    console.error(`FAIL: ${name} -> ${err.message}`);
+    process.exitCode = 1;
+  }
+}
+
+// 1. JS Syntax checks
+check('JS syntax valid for robocon.rules.js, student.quiz.js, admin.quiz.js', () => {
+  for (const rel of ['js/robocon.rules.js', 'js/student.quiz.js', 'js/admin/admin.quiz.js']) {
+    execSync(`node --check "${path.join(root, rel)}"`, { stdio: 'pipe' });
+  }
+});
+
+// 2. Rules Bank JSON integrity
+const rulesBank = JSON.parse(fs.readFileSync(path.join(root, 'data', 'robocon_2027_rules_bank.json'), 'utf8'));
+check('Rules Bank JSON has >= 150 rules, unique IDs, zero broken related_ids/conflicts', () => {
+  assert(Array.isArray(rulesBank.rules) && rulesBank.rules.length >= 150, `Expected >=150 rules, got ${rulesBank.rules?.length}`);
+  const idSet = new Set();
+  for (const r of rulesBank.rules) {
+    assert(r.id && !idSet.has(r.id), `Duplicate/missing rule id: ${r.id}`);
+    idSet.add(r.id);
+    assert(r.title_vi && r.body_vi && r.body_en, `Incomplete rule ${r.id}`);
+  }
+  for (const r of rulesBank.rules) {
+    for (const rel of (r.related_ids || [])) {
+      assert(idSet.has(rel), `Broken related_id ${rel} in ${r.id}`);
+    }
+    for (const c of (r.conflicts || [])) {
+      assert(idSet.has(c.target_id), `Broken conflict target_id ${c.target_id} in ${r.id}`);
+    }
+  }
+});
+
+// 3. Load actual search engine from js/robocon.rules.js in VM
+const sandbox = { window: {}, document: {}, fetch: () => {} };
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(root, 'js', 'robocon.rules.js'), 'utf8'), sandbox);
+const engine = sandbox.window._roboconRulesSearchEngine;
+
+check('Search engine: "earth" finds >= 35 related rules including conflicts/exceptions (5.1.4, 6.3, 6.6.2)', () => {
+  const res = engine.searchRoboconRules(rulesBank.rules, 'earth', 'all');
+  assert(res.totalMatched >= 35, `Expected >= 35 matches for "earth", got ${res.totalMatched}`);
+  assert(res.conflictCount >= 10, `Expected >= 10 conflict rules for "earth", got ${res.conflictCount}`);
+  const ids = res.items.map(x => x.rule.id);
+  assert(ids.includes('2.10'), 'Missing Earth Block definition 2.10');
+  assert(ids.includes('5.1.4'), 'Missing Failure rule 5.1.4');
+  assert(ids.includes('6.3'), 'Missing conflicting Sky Block rule 6.3');
+  assert(ids.includes('6.6.2'), 'Missing exception rule 6.6.2');
+});
+
+check('Search engine: Vietnamese accent-insensitive ("khối đất" === "khoi dat")', () => {
+  const r1 = engine.searchRoboconRules(rulesBank.rules, 'khối đất', 'all');
+  const r2 = engine.searchRoboconRules(rulesBank.rules, 'khoi dat', 'all');
+  assert(r1.totalMatched >= 20, `Expected >= 20 matches for "khối đất", got ${r1.totalMatched}`);
+  assert.strictEqual(r1.totalMatched, r2.totalMatched, 'Accent-insensitive search mismatch');
+});
+
+check('Search engine: section number "1.1" matches 1.1 & APP-1.1 and NEVER false-matches 11.1 or 11.11', () => {
+  const res = engine.searchRoboconRules(rulesBank.rules, '1.1', 'all');
+  assert.strictEqual(res.isSectionMode, true, 'Must enter section mode for "1.1"');
+  const directIds = res.items.filter(x => x.matchType === 'exact_id' || x.matchType === 'sub_id').map(x => x.rule.id);
+  assert(directIds.includes('1.1'), 'Missing 1.1');
+  assert(directIds.includes('APP-1.1'), 'Missing APP-1.1');
+  assert(!directIds.includes('11.1'), 'False-matched 11.1');
+  assert(!directIds.includes('11.11'), 'False-matched 11.11');
+  assert(!directIds.includes('1.10'), 'False-matched 1.10');
+});
+
+check('Search engine: filter "conflicts" only returns rules with conflicts/exceptions', () => {
+  const res = engine.searchRoboconRules(rulesBank.rules, 'earth', 'conflicts');
+  assert(res.items.length >= 10, 'Expected >= 10 conflict items for earth');
+  for (const item of res.items) {
+    assert((item.rule.conflicts || []).length > 0 || item.matchType === 'conflict_ref', `Non-conflict rule leaked: ${item.rule.id}`);
+  }
+});
+
+// 4. Quiz Bank V1.1 audit assertions
+const quizBank = JSON.parse(fs.readFileSync(path.join(root, 'data', 'robocon_2027_quiz_bank.json'), 'utf8'));
+check('Quiz Bank V1.1: 60 questions, zero deleted 9.4.3 questions, Q31 Mustika+Carry fixed, Q47 Appendix 1.3', () => {
+  assert.strictEqual(quizBank.length, 60, `Expected 60 questions, got ${quizBank.length}`);
+  const byCode = Object.fromEntries(quizBank.map(q => [q.code, q]));
+  for (const q of quizBank) {
+    assert(!q.question_text.includes('9.4.3'), `${q.code} still references deleted rule 9.4.3 in question_text`);
+    assert(!q.rule_reference.includes('9.4.3'), `${q.code} still references deleted rule 9.4.3 in rule_reference`);
+  }
+  assert(byCode['RB27-Q31'].options[byCode['RB27-Q31'].correct_index].includes('Mustika'), 'Q31 answer must clarify Mustika removal');
+  assert(byCode['RB27-Q47'].question_text.includes('Appendix V1.1'), 'Q47 must test Appendix 1.3 vs Rulebook V1.1');
+  assert.strictEqual(byCode['RB27-Q09'].rule_reference.includes('Trang 9'), true, 'Q09 page citation must be Trang 9');
+  assert.strictEqual(byCode['RB27-Q20'].rule_reference.includes('Trang 12'), true, 'Q20 page citation must be Trang 12');
+});
+
+// 5. HTML & JS integration checks
+check('admin.html & checkin.html wire Rules Bank + Question Reports + cache-busters', () => {
+  const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const checkinHtml = fs.readFileSync(path.join(root, 'checkin.html'), 'utf8');
+  assert(adminHtml.includes('css/robocon.rules.css?v=1'), 'admin.html missing robocon.rules.css');
+  assert(adminHtml.includes('js/robocon.rules.js?v=1'), 'admin.html missing robocon.rules.js');
+  assert(adminHtml.includes('id="quizTabRulesBtn"'), 'admin.html missing quizTabRulesBtn');
+  assert(adminHtml.includes('id="quizTabReportsBtn"'), 'admin.html missing quizTabReportsBtn');
+  assert(adminHtml.includes('id="adminRulesBankRoot"'), 'admin.html missing adminRulesBankRoot');
+  assert(adminHtml.includes('id="adminQuizReportsList"'), 'admin.html missing adminQuizReportsList');
+  assert(checkinHtml.includes('css/robocon.rules.css?v=1'), 'checkin.html missing robocon.rules.css');
+  assert(checkinHtml.includes('js/robocon.rules.js?v=1'), 'checkin.html missing robocon.rules.js');
+  assert(checkinHtml.includes('js/student.quiz.js?v=6'), 'checkin.html missing student.quiz.js?v=6');
+});
+
+console.log(`\nSUMMARY: ${passed} checks passed.`);

@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/theme.css?v=8">
 <link rel="stylesheet" href="css/admin.css?v=13">
+<link rel="stylesheet" href="css/robocon.rules.css?v=1">
 <script src="js/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js?v=12"></script>
@@ -1791,6 +1792,8 @@
             <button type="button" class="btn btn-secondary btn-sm" id="quizTabHistoryBtn" onclick="switchAdminQuizTab('history')">📜 Lịch sử</button>
             <button type="button" class="btn btn-secondary btn-sm" id="quizTabTakeBtn" onclick="switchAdminQuizTab('take')">📝 Làm bài kiểm tra</button>
             <button type="button" class="btn btn-secondary btn-sm" id="quizTabBankBtn" onclick="switchAdminQuizTab('bank')">📚 Ngân hàng câu hỏi</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="quizTabRulesBtn" onclick="switchAdminQuizTab('rules')">📖 Ngân hàng luật</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="quizTabReportsBtn" onclick="switchAdminQuizTab('reports')">🚩 Báo cáo câu sai <span id="quizReportsOpenBadge" style="display:none;margin-left:4px;background:#dc2626;color:#fff;border-radius:999px;padding:1px 6px;font-size:11px;font-weight:800;">0</span></button>
             <button type="button" class="btn btn-primary" id="btnOpenNewQuizRound" onclick="openOpenQuizRoundModal()" style="background:#16a34a;">+ Mở đợt kiểm tra ngay</button>
           </div>
         </div>
@@ -1992,6 +1995,44 @@
                 </tbody>
               </table>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: NGÂN HÀNG LUẬT ABU ROBOCON 2027 V1.1 -->
+      <div id="quizRulesPanel" style="display:none;">
+        <div class="card" style="padding:18px 22px;">
+          <div style="margin-bottom:14px;">
+            <h3 style="font-size:15px;font-weight:800;margin:0;color:var(--text);">📖 Ngân hàng Luật ABU Robocon 2027 (Rulebook V1.1 + Appendix V1.1 + Redline)</h3>
+            <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+              Tra cứu nhanh theo từ khóa song ngữ (vd: <b>earth</b>, <b>sky</b>, <b>mustika</b>, <b>khối đất</b>) hoặc mã số mục chính xác (vd: <b>1.1</b>, <b>3.5.4</b>, <b>6.3</b>). Hiển thị đầy đủ số điều luật liên quan và các luật xung đột/ngoại lệ.
+            </div>
+          </div>
+          <div id="adminRulesBankRoot"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: BÁO CÁO CÂU HỎI SAI & PHẢN HỒI -->
+      <div id="quizReportsPanel" style="display:none;">
+        <div class="card" style="padding:18px 22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:15px;font-weight:800;margin:0;color:var(--text);">🚩 Báo cáo câu hỏi sai / mâu thuẫn luật từ thành viên</h3>
+              <div id="adminQuizReportsSummary" style="font-size:12px;color:var(--muted);margin-top:3px;">Đang tải...</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="adminQuizReportStatusFilter" onchange="filterAdminQuizReports(this.value)" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;font-weight:700;background:var(--surface);color:var(--text);">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="open">⏳ Chờ xử lý</option>
+                <option value="replied">💬 Đã phản hồi</option>
+                <option value="resolved">✅ Đã sửa / Hoàn tất</option>
+                <option value="dismissed">ℹ️ Đã giải đáp / Giữ nguyên</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="loadAdminQuizReports(false)">🔄 Tải lại</button>
+            </div>
+          </div>
+          <div id="adminQuizReportsList" style="display:flex;flex-direction:column;gap:12px;">
+            <div style="padding:20px;text-align:center;color:var(--muted)">Chọn tab để tải danh sách báo cáo...</div>
           </div>
         </div>
       </div>
@@ -2882,7 +2923,8 @@
 <script src="js/admin/admin.face.js?v=21"></script>
 <script src="js/admin/admin.performance.calc.js?v=1"></script>
 <script src="js/admin/admin.performance.js?v=4"></script>
-<script src="js/student.quiz.js?v=5"></script>
-<script src="js/admin/admin.quiz.js?v=5"></script>
+<script src="js/robocon.rules.js?v=1"></script>
+<script src="js/student.quiz.js?v=6"></script>
+<script src="js/admin/admin.quiz.js?v=6"></script>
 </body>
 </html>
