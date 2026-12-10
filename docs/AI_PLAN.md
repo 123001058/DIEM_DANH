@@ -1561,3 +1561,22 @@ ode -c js/admin/admin.attendance.js exit 0.
   - [x] Mốc `+30m 59s` (`14:00:59`) tính `30p = 30.000đ`; mốc `+31m 00s` (`14:01:00`) tính `31p = 50.000đ`.
   - [x] Đồng hồ đếm ngược trên `checkin.html` và `js/admin/admin.students.js` khớp tuyệt đối với DB.
   - [x] Kiểm thử DB ROLLBACK, Frontend tests, `node --check` và `git diff --check` PASS 100%.
+
+---
+
+### [TASK-074] Tinh gọn giao diện, tối ưu thao tác & sửa lỗi luồng Cổng Sinh viên (`checkin.html`)
+
+- **Ngày tạo:** 2026-12-10
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:** Rút gọn tối đa chữ thừa và thao tác trên Cổng Sinh viên theo phương án Cách A đã chốt (chip chọn nhanh Lĩnh vực nhớ sẵn + 1 chạm Xác nhận khi Check-in, 0-tap khi Checkout), loại bỏ các lỗi UX/luồng bất hợp lý (3 ô xanh lá lặp nhau, ô MSSV thừa, Ghi chú/WakeLock chiếm chỗ, waterfall 4 tab phụ chặn `loadSession()`, tự mark `read_at` tasks, lỗi `?t=` và `qr_born_at`).
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261210150000_student_history_with_checkout_fines.sql` (bổ sung `checked_out_at`, `late_minutes`, `early_leave`, `total_fine_vnd` cho `get_my_attendance_history`)
+  - `checkin.html`
+  - `tests/test_student_auto_checkout.js`
+  - `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Ràng buộc & Bảo vệ đóng băng:** Không chạm `esp32_kiosk/`, `esp32_cam_ai/`, `admin-reset-password`, `js/admin/admin.face.js`; giữ nguyên khóa thiết bị 1 máy = 1 tài khoản, ẩn đăng xuất SV, và URL Kiosk `checkin.html?t=...`.
+- **Tiêu chí nghiệm thu (DoD):**
+  - [x] Màn Điểm danh gọn trong 1 khung màn hình mobile: bỏ ô `MSSV` lặp, bỏ UUID phiên, bỏ WakeLock, thu gọn `#noteField` vào nút `+ Ghi chú`, chip chọn nhanh Lĩnh vực 1 chạm, hết lỗi 3 ô xanh lá lặp nhau, ẩn form khi chưa mở phiên.
+  - [x] `init()` gọi `loadSession()` và xử lý `?t=` ngay sau `loadProfile()` (lazy-load 4 tab phụ khi mở tab, không tự mark `read_at` ở màn Điểm danh), dọn `?t=` sau cả Check-in lẫn Checkout, `onScanSuccess` refresh phiên nếu thiếu `currentSession`, so sánh `qr_born_at` bằng timestamp, bắt lỗi `is_admin()`.
+  - [x] Tab Lịch sử hiện giờ Checkout & tiền phạt; tab Xin nghỉ thu gọn hộp chat từng đơn; Sidebar bỏ trùng Bottom Nav.
+  - [x] `tests/test_student_auto_checkout.js`, kiểm tra cú pháp HTML inline script và `git diff --check` PASS 100%.

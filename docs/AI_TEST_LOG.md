@@ -2995,3 +2995,30 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   node --check & git diff --check: Exit code 0
   ```
 - **Kết luận:** PASS (DB & Frontend Automated Verification); chuyển TASK-073 sang `[VERIFYING]` trong `docs/AI_PROGRESS.md`.
+
+---
+
+### [TLOG-088] Tinh gọn giao diện, tối ưu thao tác & sửa lỗi luồng Cổng Sinh viên (TASK-074)
+
+- **Thời gian:** 2026-12-10 17:48:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity / Thinking Partner (theo phiên `/dev-team` chốt Cách A)
+- **Môi trường:** Windows 11 / PowerShell / Node.js / Supabase CLI 2.120.0 / Supabase Cloud
+- **Hạng mục kiểm tra:**
+  1. Áp dụng migration `supabase/migrations/20261210150000_student_history_with_checkout_fines.sql` (`get_my_attendance_history` trả thêm `checked_out_at`, `late_minutes`, `early_leave`, `total_fine_vnd`) và repair history `20261210150000`.
+  2. Kiểm thử `tests/test_student_auto_checkout.js` (8 test cases: syntax + guard khóa máy/ẩn logout/phạt, Checkout 0-tap, Check-in 1 chạm, URL `?t=` Checkout & Check-in, fast `init()` không gọi `get_my_tasks` ở màn Điểm danh, ẩn `#checkinActionArea` khi chưa mở phiên, phục hồi `onScanSuccess` khi `currentSession` null, dọn `?t=` sau Check-in).
+  3. Kiểm thử hồi quy `tests/test_admin_scheduled_checkout.js` và `git diff --check`.
+- **Kết quả thực tế (Raw Output):**
+  ```text
+  # Migration & repair
+  Exit code: 0; {"versions":["20261210150000"],"status":"applied"}
+
+  # node tests/test_student_auto_checkout.js
+  Summary: 8 passed, 0 failed.
+
+  # node tests/test_admin_scheduled_checkout.js
+  PASS: admin scheduled sessions (create/edit/delete + runtime edit flow)...
+
+  # git diff --check
+  Exit code: 0 (0 file đóng băng FRZ-* bị sửa)
+  ```
+- **Kết luận:** PASS (Automated Verification); chuyển TASK-074 sang `[VERIFYING]` chờ người dùng kiểm tra giao diện thực tế trên điện thoại (và push lên GitHub Pages).

@@ -429,6 +429,70 @@ async function test(name, fn) {
     assert.match(h.getEl('qrStatus').className, /has-token/, 'Token from URL should still populate scan state');
   });
 
+  await test('(e) Fast init(): does NOT call get_my_tasks on checkin tab and hides #checkinActionArea when no session is open', async () => {
+    const h = createHarness({
+      url: 'https://example.com/checkin.html',
+      session: null
+    });
+    await h.flushMicrotasks();
+
+    assert.equal(h.rpcCalls.filter(c => c.name === 'get_my_tasks').length, 0, 'init() must lazy-load tasks instead of blocking loadSession()');
+    assert.equal(h.getEl('checkinActionArea').style.display, 'none', '#checkinActionArea must be hidden when no session is open');
+    assert.equal(h.getEl('noSessionActions').style.display, 'block', '#noSessionActions must be shown when no session is open');
+  });
+
+  await test('(f) Kiosk QR ?t= scan recovers when currentSession was null and auto-triggers Checkout 0-tap', async () => {
+    const now = Date.now();
+    const h = createHarness({
+      url: 'https://example.com/checkin.html',
+      session: null
+    });
+    await h.flushMicrotasks();
+
+    // Session opens in checkout phase while page was idle
+    h.setSession({
+      id: 'sess-co-late',
+      session_name: 'Ca Tối',
+      phase: 'checkout',
+      started_at: new Date(now - 3 * 3600000).toISOString(),
+      shift_start_at: new Date(now - 2.5 * 3600000).toISOString(),
+      checkout_start_at: new Date(now - 5 * 60000).toISOString(),
+      checkout_end_at: new Date(now + 45 * 60000).toISOString()
+    });
+
+    await h.ctx.onScanSuccess('https://example.com/checkin.html?t=tok_kiosk_co_999');
+    await h.flushTimeouts();
+
+    const submits = h.rpcCalls.filter(c => c.name === 'submit_attendance');
+    assert.equal(submits.length, 1, 'onScanSuccess must refresh session and auto-submit Checkout');
+    assert.equal(submits[0].params.p_session_id, 'sess-co-late');
+    assert.equal(submits[0].params.p_token, 'tok_kiosk_co_999');
+  });
+
+  await test('(g) Check-in via URL ?t= cleans ?t= from URL after doCheckin() succeeds', async () => {
+    const now = Date.now();
+    const h = createHarness({
+      url: 'https://example.com/checkin.html?t=tok_ci_clean_111',
+      session: {
+        id: 'sess-ci-3',
+        session_name: 'Ca Chiều',
+        phase: 'checkin',
+        started_at: new Date(now - 5 * 60000).toISOString(),
+        shift_start_at: new Date(now + 10 * 60000).toISOString(),
+        checkout_start_at: new Date(now + 180 * 60000).toISOString(),
+        checkout_end_at: new Date(now + 240 * 60000).toISOString()
+      }
+    });
+    await h.flushMicrotasks();
+
+    h.ctx.selectCategoryChip('Lập trình');
+    await h.ctx.doCheckin();
+    await h.flushMicrotasks();
+
+    assert.equal(h.rpcCalls.filter(c => c.name === 'submit_attendance').length, 1);
+    assert.doesNotMatch(h.locationObj.href, /[?&]t=/, 'URL must clean ?t= after Check-in succeeds so reload does not resubmit old token');
+  });
+
   console.log(`\nSummary: ${passed} passed, ${failed} failed.`);
   if (failed > 0) process.exit(1);
 })();
