@@ -1856,16 +1856,22 @@ function toggleFullscreen(){
   if (document.fullscreenElement) document.exitFullscreen();
   else if (el.requestFullscreen) el.requestFullscreen().catch(() => toast('err', 'Không hỗ trợ', 'Trình duyệt chặn.'));
 }
+function isStudentNotCheckedOut(a) {
+  if (!a) return false;
+  return (a.status === 'có mặt' || a.status === 'đi muộn') && !a.checkedOutAt;
+}
+
 function updateStats(){
   const activeStudents = students.filter(s => s.is_active !== false);
   const total = activeStudents.length;
-  let present = 0, late = 0, excused = 0, absent = 0;
+  let present = 0, late = 0, excused = 0, absent = 0, notCheckedOut = 0;
   activeStudents.forEach(s => {
     const a = attendanceMap[s.mssv];
     if (a && a.status === 'có mặt') present++;
     else if (a && a.status === 'đi muộn') late++;
     else if (a && a.status === 'vắng có phép') excused++;
     else absent++; // Chưa điểm danh hoặc vắng không phép tính hết vào vắng k phép
+    if (isStudentNotCheckedOut(a)) notCheckedOut++;
   });
 
   const fAll = document.querySelector('.filter[data-status="all"] .count');
@@ -1874,6 +1880,8 @@ function updateStats(){
   if (fPres) fPres.textContent = present;
   const fLate = document.querySelector('.filter[data-status="late"] .count');
   if (fLate) fLate.textContent = late;
+  const fNotCo = document.querySelector('.filter[data-status="not_checked_out"] .count');
+  if (fNotCo) fNotCo.textContent = notCheckedOut;
   const fAbs = document.querySelector('.filter[data-status="absent"] .count');
   if (fAbs) fAbs.textContent = absent;
   const fExc = document.querySelector('.filter[data-status="excused"] .count');
@@ -1999,7 +2007,8 @@ function renderTable(){
   const list = activeStudents.filter(s => {
     const a = attendanceMap[s.mssv];
     const status = (a && a.status === 'có mặt') ? 'present' : ((a && a.status === 'đi muộn') ? 'late' : ((a && a.status === 'vắng có phép') ? 'excused' : 'absent'));
-    const ok1 = currentFilter === 'all' || currentFilter === status;
+    const ok1 = currentFilter === 'all'
+      || (currentFilter === 'not_checked_out' ? isStudentNotCheckedOut(a) : currentFilter === status);
     const q = currentSearch.toLowerCase();
     const ok2 = !q || s.name.toLowerCase().includes(q) || s.mssv.includes(q);
     return ok1 && ok2;
@@ -2025,6 +2034,9 @@ function renderTable(){
       const coBadge = a?.checkedOutAt
         ? `<div style="margin-top:3px;font-size:10.5px;font-weight:700;color:#15803d">🚪 Checkout ${fmtClock(new Date(a.checkedOutAt))}</div>`
         : (a?.earlyLeave ? '<div style="margin-top:3px;font-size:10.5px;font-weight:700;color:#b91c1c">⚠️ Về sớm (chưa checkout)</div>' : '');
+      const manualCoBtn = isStudentNotCheckedOut(a)
+        ? `<div style="margin-top:4px"><button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:10.5px;font-weight:800;border-radius:6px;background:#dcfce7;color:#15803d;border:1px solid #86efac;cursor:pointer" onclick="adminManualCheckout('${escapeJsAttr(s.mssv)}', '${escapeJsAttr(s.name)}')" title="Xác nhận Checkout 1 chạm cho sinh viên">✓ CO</button></div>`
+        : '';
       const fineVal = Number(a?.totalFineVnd || (rawStatus === 'vắng không phép' ? 100000 : 0));
       const fineBadge = fineVal > 0
         ? `<span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:10.5px;font-weight:800;margin-left:4px">💰 ${formatVnd(fineVal)}</span>`
@@ -2043,7 +2055,7 @@ function renderTable(){
           '<option value="vắng có phép" ' + (rawStatus==='vắng có phép'?'selected':'') + '>Vắng có phép</option>' +
           '<option value="vắng không phép" ' + (rawStatus==='vắng không phép'?'selected':'') + '>Vắng không phép</option>' +
         '</select></td>' +
-        '<td class="td-mono">' + (a?.time || '—') + coBadge + '</td>' +
+        '<td class="td-mono">' + (a?.time || '—') + coBadge + manualCoBtn + '</td>' +
         '<td>' + schedColHtml + '</td>' +
         '<td><div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' +
           '<div style="flex:1;min-width:0">' + noteHtml + '</div>' +
@@ -2059,6 +2071,46 @@ function renderTable(){
   document.getElementById('pagerPrev').disabled = currentPage <= 1;
   document.getElementById('pagerNext').disabled = currentPage >= totalPages;
 }
+
+const _manualCheckoutPending = new Set();
+async function adminManualCheckout(mssv, name) {
+  const sid = currentSession?.id;
+  if (!sid) {
+    toast('warn', 'Chưa có phiên', 'Không có phiên điểm danh nào để Checkout.');
+    return;
+  }
+  if (!mssv || _manualCheckoutPending.has(mssv)) return;
+  _manualCheckoutPending.add(mssv);
+  try {
+    const { data, error } = await supabase.rpc('admin_manual_checkout', {
+      p_session_id: String(sid),
+      p_mssv: mssv
+    });
+    if (error || !data?.ok) {
+      toast('err', 'Checkout thất bại', data?.message || error?.message || 'Không thể Checkout cho sinh viên.');
+      return;
+    }
+    const checkedOutAt = data.checked_out_at || new Date().toISOString();
+    if (attendanceMap[mssv]) {
+      attendanceMap[mssv].checkedOutAt = checkedOutAt;
+      attendanceMap[mssv].earlyLeave = false;
+      attendanceMap[mssv].earlyLeaveFineVnd = 0;
+      if (data.total_fine_vnd !== undefined && data.total_fine_vnd !== null) {
+        attendanceMap[mssv].totalFineVnd = Number(data.total_fine_vnd);
+      }
+    }
+    const fineVal = Number(data.total_fine_vnd || 0);
+    toast('ok', 'Đã Checkout', `${name || mssv} đã xác nhận ra về${fineVal > 0 ? ' · Phạt: ' + formatVnd(fineVal) : ''}.`);
+    renderAll();
+    await loadAttendance();
+    renderAll();
+  } catch (e) {
+    toast('err', 'Lỗi kết nối', e.message || 'Không thể kết nối máy chủ.');
+  } finally {
+    _manualCheckoutPending.delete(mssv);
+  }
+}
+window.adminManualCheckout = adminManualCheckout;
 let _openingSession = false; // chặn bấm nút "Mở phiên" nhiều lần tạo phiên rác
 async function openSession(){
   if (_openingSession) return;

@@ -293,34 +293,74 @@
          VIEW 2: ĐIỂM DANH (ATTENDANCE)
          ========================================================== -->
     <section class="app-view" id="view-attendance">
-      <!-- Cấu hình tự động mở phiên theo 3 ca (Sáng 08:00, Chiều 13:30, Tối 17:30) -->
-      <section class="card" id="autoSessionConfigCard" style="margin-bottom:14px;padding:14px 18px;border-left:4px solid #3b82f6">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;font-size:13.5px;color:var(--text)">
-              <input type="checkbox" id="autoSessionEnabled" checked onchange="updateAutoSchedulePreview()" style="width:17px;height:17px;accent-color:#2563eb;cursor:pointer">
-              <span>⚡ Tự động mở phiên 3 ca</span>
-            </label>
-            <span id="autoSchedulePreview" style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(37,99,235,0.1);color:#1d4ed8">
-              Sáng 07:45 • Chiều 13:15 • Tối 17:15
-            </span>
+      <!-- Hẹn lịch phiên tự động theo ngày & ca (thay thế auto 3 ca cũ) -->
+      <section class="card" id="scheduledSessionsCard" style="margin-bottom:14px;padding:14px 18px;border-left:4px solid #3b82f6;box-sizing:border-box;max-width:100%;overflow:hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0">
+            <span style="font-weight:800;font-size:14px;color:var(--text)">📅 Hẹn lịch phiên tự động</span>
+            <span id="scheduledSessionsCountBadge" style="font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:rgba(37,99,235,0.1);color:#1d4ed8">0 lịch sắp tới</span>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)">
-              Mở sớm trước ca (phút):
-              <input type="number" id="autoEarlyOpenMin" value="15" min="0" max="60" oninput="updateAutoSchedulePreview()" style="width:68px;padding:5px 8px;font-size:12.5px;font-weight:700;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);color:var(--text)">
-            </label>
-            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)">
-              Đóng Checkout Tối:
-              <input type="time" id="autoEveningCloseTime" value="21:30" oninput="updateAutoSchedulePreview()" style="padding:5px 8px;font-size:12.5px;font-weight:700;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);color:var(--text)">
-            </label>
-            <button type="button" class="btn btn-primary btn-sm" id="btnSaveAutoSession" onclick="saveAutoSessionSettings()" style="padding:6px 12px;font-size:12px">
-              Lưu lịch tự động
-            </button>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="loadScheduledSessions()" title="Làm mới danh sách lịch" style="padding:5px 9px;font-size:12px">↻</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnToggleSchedBody" onclick="toggleScheduledSessionsBody()" style="padding:5px 10px;font-size:12px">▾ Thu gọn</button>
           </div>
         </div>
-        <div style="margin-top:6px;font-size:11.5px;color:var(--muted)">
-          Quy định phạt tự động: Trễ 1–30p = <b>1.000đ/phút</b> · Trễ &gt;30p = <b>50.000đ</b> · Không quét Checkout = <b>50.000đ</b> · Vắng không phép = <b>100.000đ</b> (trần 100.000đ/ca).
+
+        <div id="scheduledSessionsBody" style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
+          <!-- Hàng chọn ngày & 3 preset ca -->
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <label for="schedDate" style="font-size:12px;font-weight:700;color:var(--muted)">Ngày:</label>
+              <input type="date" id="schedDate" onchange="onSchedDateChange()" style="padding:6px 9px;font-size:12.5px;font-weight:700;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);color:var(--text);max-width:100%">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnSchedToday" onclick="setSchedQuickDate(0)" style="padding:5px 10px;font-size:12px">Hôm nay</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnSchedTomorrow" onclick="setSchedQuickDate(1)" style="padding:5px 10px;font-size:12px">Ngày mai</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn btn-secondary btn-sm" data-sched-preset="morning" onclick="applyScheduledPreset('morning')" style="padding:5px 10px;font-size:12px;font-weight:700">🌅 Ca Sáng</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-sched-preset="afternoon" onclick="applyScheduledPreset('afternoon')" style="padding:5px 10px;font-size:12px;font-weight:700">☀️ Ca Chiều</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-sched-preset="evening" onclick="applyScheduledPreset('evening')" style="padding:5px 10px;font-size:12px;font-weight:700">🌙 Ca Tối</button>
+            </div>
+          </div>
+
+          <!-- Form chỉnh sửa tên phiên và 4 mốc giờ -->
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">
+            <div style="flex:2 1 200px;min-width:0">
+              <label for="schedName" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px">Tên phiên</label>
+              <input type="text" id="schedName" placeholder="VD: Ca Sáng (10/12/2026)" oninput="markSchedCustomIfEdited()" style="width:100%;box-sizing:border-box;padding:7px 10px;font-size:12.5px;font-weight:600;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);color:var(--text)">
+            </div>
+            <div style="flex:1 1 120px;min-width:0">
+              <label for="schedOpenTime" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px">Giờ mở</label>
+              <input type="time" id="schedOpenTime" value="07:45" style="width:100%;box-sizing:border-box;padding:6px 8px;font-size:12.5px;font-weight:700;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);color:var(--text)">
+            </div>
+            <div style="flex:1 1 120px;min-width:0">
+              <label for="schedStartTime" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px">Vào ca đúng giờ</label>
+              <input type="time" id="schedStartTime" value="08:00" style="width:100%;box-sizing:border-box;padding:6px 8px;font-size:12.5px;font-weight:700;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);color:var(--text)">
+            </div>
+            <div style="flex:1 1 120px;min-width:0">
+              <label for="schedCheckoutTime" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px">Bắt đầu Checkout</label>
+              <input type="time" id="schedCheckoutTime" value="11:00" style="width:100%;box-sizing:border-box;padding:6px 8px;font-size:12.5px;font-weight:700;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);color:var(--text)">
+            </div>
+            <div style="flex:1 1 120px;min-width:0">
+              <label for="schedCloseTime" style="display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px">Tự đóng &amp; chốt phạt</label>
+              <input type="time" id="schedCloseTime" value="13:15" style="width:100%;box-sizing:border-box;padding:6px 8px;font-size:12.5px;font-weight:700;border:1px solid var(--border-strong);border-radius:7px;background:var(--surface);color:var(--text)">
+            </div>
+          </div>
+
+          <!-- Nút hành động -->
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-primary btn-sm" id="btnCreateScheduledSession" onclick="createScheduledSession()" style="padding:7px 13px;font-size:12.5px;font-weight:700">+ Đặt lịch ca này</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCreateFullDayScheduled" onclick="createFullDayScheduledSessions()" style="padding:7px 13px;font-size:12.5px;font-weight:700;border-color:rgba(37,99,235,0.35);color:#1d4ed8">⚡ Tạo nhanh 3 ca ngày này</button>
+            </div>
+            <div style="font-size:11px;color:var(--muted)">
+              Phạt: Trễ 1–30p = <b>1.000đ/p</b> · Trễ &gt;30p = <b>50.000đ</b> · Không Checkout = <b>50.000đ</b> · Vắng K.phép = <b>100.000đ</b> (trần 100k/ca).
+            </div>
+          </div>
+
+          <!-- Danh sách lịch hẹn sắp mở / đang chạy -->
+          <div id="scheduledSessionsList" style="display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--border)">
+            <div style="font-size:12px;color:var(--muted);padding:4px 0">Đang tải danh sách lịch phiên...</div>
+          </div>
         </div>
       </section>
 
@@ -385,6 +425,7 @@
             </button>
             <button class="btn" id="btnBackToActive" onclick="backFromPastSession()" style="display:none;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-weight:600">← Quay lại</button>
             <button class="btn btn-primary" id="btnReopenSession" onclick="confirmReopenSession()" style="display:none;background:var(--info);border:none;color:#fff;font-weight:700">Mở lại phiên</button>
+            <button type="button" class="btn btn-primary" id="btnToggleCheckoutPhase" onclick="toggleSessionCheckoutPhase('checkout')" style="display:inline-flex;align-items:center;gap:5px;font-weight:700;background:#2563eb;border-color:#2563eb;color:#fff">🚪 Bật mã Checkout</button>
             <button class="btn btn-danger" id="btnCloseSession" onclick="openCloseModal()">Đóng phiên</button>
           </div>
         </div>
@@ -418,6 +459,7 @@
                       <button class="filter active" data-status="all">Tất cả <span class="count">0</span></button>
                       <button class="filter" data-status="present">Có mặt <span class="count">0</span></button>
                       <button class="filter" data-status="late">Đi muộn <span class="count">0</span></button>
+                      <button class="filter" data-status="not_checked_out">🚪 Chưa Checkout <span class="count">0</span></button>
                       <button class="filter" data-status="absent">Vắng K.phép <span class="count">0</span></button>
                       <button class="filter" data-status="excused">Có phép <span class="count">0</span></button>
                     </div>
@@ -2806,8 +2848,8 @@
 <script src="js/admin/admin.core.js?v=8"></script>
 <script src="js/admin/admin.leave.js?v=7"></script>
 <script src="js/admin/admin.schedules.js?v=2"></script>
-<script src="js/admin/admin.tasks.js?v=6"></script>
-<script src="js/admin/admin.students.js?v=5"></script>
+<script src="js/admin/admin.tasks.js?v=7"></script>
+<script src="js/admin/admin.students.js?v=6"></script>
 <script src="js/admin/admin.attendance.js?v=2"></script>
 <script src="js/admin/admin.face.js?v=21"></script>
 <script src="js/admin/admin.performance.calc.js?v=1"></script>

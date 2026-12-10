@@ -2801,3 +2801,83 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - ROLLBACK test `finalize_session_penalties`: `ALL_5_PENALTY_CASES_PASS` (đúng giờ+CO=0đ, trễ 12p+CO=12k, trễ 12p+không CO=62k, trễ 35p+không CO=100k trần, vắng có phép=0đ).
   - Syntax check JS & `checkin.html` inline script: 5/5 PASS; `git diff --check`: Exit code 0; không sửa `esp32_kiosk/` và `esp32_cam_ai/`.
 - **Kết luận:** PASS (DB & Static checks); trạng thái `[VERIFYING]` chờ kiểm thử tương tác trên điện thoại/trình duyệt thật (khóa máy, quét QR check-in/checkout, Admin gỡ khóa máy).
+
+---
+
+### [TLOG-084] Kiểm định độc lập Hẹn lịch phiên tự động, Quick Checkout Admin & Checkout 0-tap Sinh viên (TASK-070)
+
+- **Thời gian:** 2026-12-10 10:26:00 (UTC+7)
+- **Người/Agent thực hiện:** Swarm Verifier (Independent Verification)
+- **Môi trường:** Windows 11 / PowerShell / Node.js / Supabase CLI 2.120.0 / Supabase Cloud
+- **Hạng mục kiểm tra:**
+  1. Bảo toàn tính năng đóng băng `FRZ-001` (`esp32_kiosk/`) và `FRZ-004` (`esp32_cam_ai/`) qua `git diff --name-only` và `git diff --check`.
+  2. Kiểm thử DB TDD trên Supabase Cloud (`tests/test_scheduled_sessions_tdd.sql`, `BEGIN; ... ROLLBACK;`): từ chối non-admin, thứ tự giờ sai, trùng lịch `OVERLAP`, tự mở lịch tại `open_at` giữ nguyên payload `FRZ-001`, xóa phiên đã mở không tái sinh zombie khi gọi `get_open_session()`, chuyển pha `checkout` ↔ `checkin` không tự lật ngược, `admin_manual_checkout` xóa phạt về sớm và giữ phạt đi muộn.
+  3. Kiểm thử Frontend TDD: `tests/test_student_auto_checkout.js` (5 test cases) và `tests/test_admin_scheduled_checkout.js` (bao gồm kiểm tra phân loại 5 trạng thái `scheduled`/`opened`/`closed`/`cancelled` sau khi verifier bắt lỗi tích hợp `loadScheduledSessions()` và `admin-ui` vá bằng `classifyScheduledSessionItem()`).
+  4. Kiểm tra cú pháp JS (`node --check`) và đối chiếu live `public.get_open_session()` + `auto_session_settings.enabled` + chữ ký RPC trong `pg_proc`.
+- **Lệnh thực tế đã chạy:**
+  ```powershell
+  git diff --name-only; git diff --check
+  supabase db query --linked -f tests/test_scheduled_sessions_tdd.sql
+  node tests/test_student_auto_checkout.js
+  node tests/test_admin_scheduled_checkout.js
+  foreach ($f in @("js/config.js","js/auth.js","js/admin/admin.tasks.js","js/admin/admin.students.js")) { node --check $f; Write-Host "CHECK $f => $LASTEXITCODE" }
+  supabase db query --linked "SELECT public.get_open_session() AS open_session, (SELECT enabled FROM public.auto_session_settings LIMIT 1) AS auto_enabled;"
+  ```
+- **Kết quả thực tế (Raw Output):**
+  ```text
+  # git diff --name-only & git diff --check
+  admin.html
+  checkin.html
+  js/admin/admin.students.js
+  js/admin/admin.tasks.js
+  --- GIT DIFF CHECK ---
+  DIFF_CHECK_EXIT=0
+
+  # node tests/test_student_auto_checkout.js
+  PASS: Inline <script> in checkin.html has valid syntax and preserves penalty/device-lock/logout guards
+  PASS: (a) Checkout phase: hides Check-in-only fields and onScanSuccess auto-triggers submit_attendance without clicking #btnCheckin
+  PASS: (b) Check-in phase: fields stay visible and onScanSuccess does NOT auto-submit (waits for confirm button)
+  PASS: (c) Opening page with ?t=<token> during Checkout phase auto-triggers submit_attendance once and cleans ?t= via history.replaceState
+  PASS: (d) Opening page with ?t=<token> during Check-in phase does NOT auto-submit
+
+  Summary: 5 passed, 0 failed.
+  STUDENT_EXIT=0
+
+  # node tests/test_admin_scheduled_checkout.js
+  PASS: admin scheduled sessions, time validation, not_checked_out filter/stats, ✓ CO button, DOM IDs, and JS syntax verified.
+  ADMIN_EXIT=0
+
+  # node --check
+  CHECK js/config.js => 0
+  CHECK js/auth.js => 0
+  CHECK js/admin/admin.tasks.js => 0
+  CHECK js/admin/admin.students.js => 0
+
+  # supabase db query --linked -f tests/test_scheduled_sessions_tdd.sql
+  {
+    "rows": [
+      {
+        "result": "PASS: All scheduled_sessions & quick_checkout TDD checks passed!"
+      }
+    ]
+  }
+
+  # live get_open_session() & auto_session_settings
+  {
+    "rows": [
+      {
+        "auto_enabled": false,
+        "open_session": null
+      }
+    ]
+  }
+  ```
+- **Đánh giá so với DoD:**
+  - `esp32_kiosk/` & `esp32_cam_ai/` không thay đổi (`FRZ-001`, `FRZ-004`): ĐẠT.
+  - DB TDD ROLLBACK (`tests/test_scheduled_sessions_tdd.sql`) & chữ ký 10 RPC trên Cloud: ĐẠT.
+  - Student 0-tap Checkout TDD (`tests/test_student_auto_checkout.js`, 5/5): ĐẠT.
+  - Admin Scheduled Sessions & Quick Checkout TDD (`tests/test_admin_scheduled_checkout.js`): ĐẠT.
+  - `node --check` (4/4) & `git diff --check` (exit 0) & live `get_open_session()` (`null`, `auto_enabled: false`): ĐẠT.
+  - E2E trên điện thoại/trình duyệt thật: CHƯA KIỂM CHỨNG (cần người dùng test thực tế).
+- **Kết luận:** PASS (Automated DB, Frontend & Static Verification); giữ trạng thái `[VERIFYING]` trong `docs/AI_PROGRESS.md` chờ E2E trình duyệt/mobile thật.
+- **Ghi chú thêm:** Quá trình đối chiếu chéo DB ↔ UI đã phát hiện sớm lỗi `loadScheduledSessions()` đánh dấu nhầm lịch `closed`/`cancelled` có `opened_session_id` là `🟢 Đang chạy`; đã chuyển `@admin-ui` vá bằng `classifyScheduledSessionItem()` + thêm unit test chặn hồi quy và chạy lại toàn bộ suite PASS 100%.

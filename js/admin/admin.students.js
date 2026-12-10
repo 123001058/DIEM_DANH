@@ -1135,67 +1135,296 @@ function startCountdown(){
   countdownTimer = setInterval(tickCountdown, 1000);
 }
 let _autoPhaseSyncing = false;
-function _fmtShiftMin(totalMin) {
-  const m = ((totalMin % 1440) + 1440) % 1440;
-  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-}
-function updateAutoSchedulePreview() {
-  const en = document.getElementById('autoSessionEnabled')?.checked !== false;
-  const earlyEl = document.getElementById('autoEarlyOpenMin');
-  const closeEl = document.getElementById('autoEveningCloseTime');
-  const prevEl = document.getElementById('autoSchedulePreview');
-  if (!prevEl) return;
-  if (!en) {
-    prevEl.textContent = 'Đang tắt — chỉ mở phiên thủ công';
-    prevEl.style.background = 'rgba(100,116,139,0.12)';
-    prevEl.style.color = '#475569';
-    return;
+const SCHEDULED_SHIFT_PRESETS = {
+  morning: {
+    shift_code: 'morning',
+    label: 'Ca Sáng',
+    openTime: '07:45',
+    startTime: '08:00',
+    checkoutTime: '11:00',
+    closeTime: '13:15'
+  },
+  afternoon: {
+    shift_code: 'afternoon',
+    label: 'Ca Chiều',
+    openTime: '13:15',
+    startTime: '13:30',
+    checkoutTime: '16:30',
+    closeTime: '17:15'
+  },
+  evening: {
+    shift_code: 'evening',
+    label: 'Ca Tối',
+    openTime: '17:15',
+    startTime: '17:30',
+    checkoutTime: '20:30',
+    closeTime: '21:30'
   }
-  const early = Math.max(0, Math.min(60, parseInt(earlyEl?.value, 10) || 0));
-  const evClose = closeEl?.value || '21:30';
-  prevEl.textContent = `Sáng ${_fmtShiftMin(480 - early)} • Chiều ${_fmtShiftMin(810 - early)} • Tối ${_fmtShiftMin(1050 - early)} (Checkout Tối đến ${evClose})`;
-  prevEl.style.background = 'rgba(37,99,235,0.1)';
-  prevEl.style.color = '#1d4ed8';
-}
-window.updateAutoSchedulePreview = updateAutoSchedulePreview;
+};
 
-async function loadAutoSessionSettings() {
-  try {
-    const { data, error } = await supabase.rpc('get_auto_session_settings');
-    if (error || !data?.ok) return;
-    const enEl = document.getElementById('autoSessionEnabled');
-    const earlyEl = document.getElementById('autoEarlyOpenMin');
-    const closeEl = document.getElementById('autoEveningCloseTime');
-    if (enEl) enEl.checked = data.enabled !== false;
-    if (earlyEl) earlyEl.value = String(data.early_open_min ?? 15);
-    if (closeEl && data.evening_checkout_close_time) closeEl.value = data.evening_checkout_close_time;
-    updateAutoSchedulePreview();
-  } catch (e) {
-    console.warn('[loadAutoSessionSettings]', e);
+function buildVnIsoTimestamp(dateKey, hhmm) {
+  const d = String(dateKey || '').trim();
+  const t = String(hhmm || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  if (!/^\d{2}:\d{2}(:\d{2})?$/.test(t)) return '';
+  const timePart = t.length === 5 ? `${t}:00` : t;
+  return `${d}T${timePart}+07:00`;
+}
+
+function buildScheduledPresetPayload(dateKey, shiftCode) {
+  const preset = SCHEDULED_SHIFT_PRESETS[shiftCode];
+  if (!preset) throw new Error(`Preset ca không hợp lệ: ${shiftCode}`);
+  const d = String(dateKey || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw new Error('Ngày không hợp lệ (YYYY-MM-DD).');
+  const [yyyy, mm, dd] = d.split('-');
+  return {
+    p_name: `${preset.label} (${dd}/${mm}/${yyyy})`,
+    p_shift_code: preset.shift_code,
+    p_open_at: buildVnIsoTimestamp(d, preset.openTime),
+    p_shift_start_at: buildVnIsoTimestamp(d, preset.startTime),
+    p_checkout_start_at: buildVnIsoTimestamp(d, preset.checkoutTime),
+    p_close_at: buildVnIsoTimestamp(d, preset.closeTime)
+  };
+}
+
+function validateScheduledSessionTimes({ openAt, shiftStartAt, checkoutStartAt, closeAt }) {
+  const oTs = openAt ? new Date(openAt).getTime() : NaN;
+  const sTs = shiftStartAt ? new Date(shiftStartAt).getTime() : NaN;
+  const cTs = checkoutStartAt ? new Date(checkoutStartAt).getTime() : NaN;
+  const eTs = closeAt ? new Date(closeAt).getTime() : NaN;
+  if ([oTs, sTs, cTs, eTs].some(v => Number.isNaN(v))) {
+    return { ok: false, message: 'Vui lòng nhập đầy đủ và hợp lệ cả 4 mốc thời gian.' };
+  }
+  if (oTs > sTs) {
+    return { ok: false, message: 'Giờ mở phải trước hoặc bằng giờ vào ca đúng giờ.' };
+  }
+  if (sTs >= cTs) {
+    return { ok: false, message: 'Giờ vào ca phải trước giờ bắt đầu Checkout.' };
+  }
+  if (cTs >= eTs) {
+    return { ok: false, message: 'Giờ bắt đầu Checkout phải trước giờ tự đóng & chốt phạt.' };
+  }
+  return { ok: true };
+}
+
+function classifyScheduledSessionItem(item) {
+  const st = String(item?.status || '').toLowerCase();
+  if (st === 'cancelled') {
+    return { visible: false, active: false, state: 'cancelled', label: '', canDelete: false };
+  }
+  if (st === 'closed' || (st === 'opened' && item?.session_is_open === false)) {
+    return { visible: true, active: false, state: 'closed', label: '✅ Đã đóng', canDelete: false };
+  }
+  if (st === 'opened' || st === 'running' || st === 'active') {
+    return { visible: true, active: true, state: 'running', label: '🟢 Đang chạy', canDelete: true };
+  }
+  return { visible: true, active: true, state: 'scheduled', label: '⏳ Chờ mở', canDelete: true };
+}
+
+let _currentSchedShiftCode = 'morning';
+let _schedFormInitialized = false;
+let _schedNameUserEdited = false;
+
+function _formatSchedTimeVn(iso) {
+  if (!iso) return '--:--';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '--:--';
+  return d.toLocaleTimeString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+}
+
+function _formatSchedDateVn(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
+  return d.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function toggleScheduledSessionsBody() {
+  const body = document.getElementById('scheduledSessionsBody');
+  const btn = document.getElementById('btnToggleSchedBody');
+  if (!body) return;
+  const isHidden = body.style.display === 'none';
+  body.style.display = isHidden ? 'flex' : 'none';
+  if (btn) btn.textContent = isHidden ? '▾ Thu gọn' : '▸ Mở rộng';
+}
+window.toggleScheduledSessionsBody = toggleScheduledSessionsBody;
+
+function markSchedCustomIfEdited() {
+  _schedNameUserEdited = true;
+}
+window.markSchedCustomIfEdited = markSchedCustomIfEdited;
+
+function _syncSchedQuickDateActive(dateKey) {
+  const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : new Date().toISOString().slice(0, 10);
+  const tomorrow = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(1) : today;
+  const bToday = document.getElementById('btnSchedToday');
+  const bTomorrow = document.getElementById('btnSchedTomorrow');
+  if (bToday) bToday.style.borderColor = dateKey === today ? '#2563eb' : '';
+  if (bTomorrow) bTomorrow.style.borderColor = dateKey === tomorrow ? '#2563eb' : '';
+}
+
+function initScheduledSessionsForm() {
+  if (_schedFormInitialized) return;
+  const dateEl = document.getElementById('schedDate');
+  if (!dateEl) return;
+  _schedFormInitialized = true;
+  const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : new Date().toISOString().slice(0, 10);
+  if (!dateEl.value) dateEl.value = today;
+  _syncSchedQuickDateActive(dateEl.value);
+  applyScheduledPreset('morning');
+}
+window.initScheduledSessionsForm = initScheduledSessionsForm;
+
+function setSchedQuickDate(offsetDays) {
+  const dateKey = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(offsetDays) : new Date().toISOString().slice(0, 10);
+  const dateEl = document.getElementById('schedDate');
+  if (dateEl) dateEl.value = dateKey;
+  onSchedDateChange();
+}
+window.setSchedQuickDate = setSchedQuickDate;
+
+function onSchedDateChange() {
+  const dateEl = document.getElementById('schedDate');
+  const dateKey = dateEl?.value || (typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : '');
+  _syncSchedQuickDateActive(dateKey);
+  if (!_schedNameUserEdited && SCHEDULED_SHIFT_PRESETS[_currentSchedShiftCode] && dateKey) {
+    const [yyyy, mm, dd] = dateKey.split('-');
+    const nameEl = document.getElementById('schedName');
+    if (nameEl) nameEl.value = `${SCHEDULED_SHIFT_PRESETS[_currentSchedShiftCode].label} (${dd}/${mm}/${yyyy})`;
   }
 }
-window.loadAutoSessionSettings = loadAutoSessionSettings;
+window.onSchedDateChange = onSchedDateChange;
 
-async function saveAutoSessionSettings() {
-  const btn = document.getElementById('btnSaveAutoSession');
-  const enabled = document.getElementById('autoSessionEnabled')?.checked !== false;
-  const earlyMin = Math.max(0, Math.min(60, parseInt(document.getElementById('autoEarlyOpenMin')?.value, 10) || 0));
-  const evClose = document.getElementById('autoEveningCloseTime')?.value || '21:30';
-  if (btn) btn.disabled = true;
+function applyScheduledPreset(shiftCode) {
+  const preset = SCHEDULED_SHIFT_PRESETS[shiftCode];
+  if (!preset) return;
+  _currentSchedShiftCode = preset.shift_code;
+  _schedNameUserEdited = false;
+  const dateEl = document.getElementById('schedDate');
+  const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : new Date().toISOString().slice(0, 10);
+  const dateKey = (dateEl && dateEl.value) ? dateEl.value : today;
+  if (dateEl && !dateEl.value) dateEl.value = dateKey;
+
+  const [yyyy, mm, dd] = dateKey.split('-');
+  const nameEl = document.getElementById('schedName');
+  const openEl = document.getElementById('schedOpenTime');
+  const startEl = document.getElementById('schedStartTime');
+  const coEl = document.getElementById('schedCheckoutTime');
+  const closeEl = document.getElementById('schedCloseTime');
+  if (nameEl) nameEl.value = `${preset.label} (${dd}/${mm}/${yyyy})`;
+  if (openEl) openEl.value = preset.openTime;
+  if (startEl) startEl.value = preset.startTime;
+  if (coEl) coEl.value = preset.checkoutTime;
+  if (closeEl) closeEl.value = preset.closeTime;
+
+  document.querySelectorAll('#scheduledSessionsCard [data-sched-preset]').forEach(btn => {
+    const active = btn.getAttribute('data-sched-preset') === shiftCode;
+    btn.style.background = active ? 'rgba(37,99,235,0.12)' : '';
+    btn.style.borderColor = active ? '#2563eb' : '';
+    btn.style.color = active ? '#1d4ed8' : '';
+  });
+}
+window.applyScheduledPreset = applyScheduledPreset;
+
+async function loadScheduledSessions() {
+  const listEl = document.getElementById('scheduledSessionsList');
+  const badgeEl = document.getElementById('scheduledSessionsCountBadge');
+  if (!listEl) return;
   try {
-    const { data, error } = await supabase.rpc('admin_update_auto_session_settings', {
-      p_enabled: enabled,
-      p_early_open_min: earlyMin,
-      p_evening_checkout_close_time: evClose
-    });
+    const { data, error } = await supabase.rpc('admin_list_scheduled_sessions', { p_include_past: false });
     if (error || !data?.ok) {
-      toast('err', 'Lưu thất bại', data?.message || error?.message || 'Không lưu được cấu hình.');
+      listEl.innerHTML = `<div style="font-size:12px;color:var(--err);padding:4px 0">Không tải được lịch phiên: ${escapeHtml(data?.message || error?.message || 'Lỗi không xác định')}</div>`;
       return;
     }
-    updateAutoSchedulePreview();
-    toast('ok', 'Đã lưu lịch tự động', enabled
-      ? `Tự động mở sớm ${earlyMin} phút trước mỗi ca (Checkout Tối đóng lúc ${evClose}).`
-      : 'Đã tạm tắt tự động mở phiên.');
+    const items = Array.isArray(data.items) ? data.items : [];
+    const visibleItems = items
+      .map(item => ({ item, meta: classifyScheduledSessionItem(item) }))
+      .filter(entry => entry.meta.visible);
+    const activeCount = visibleItems.filter(entry => entry.meta.active).length;
+
+    if (badgeEl) {
+      badgeEl.textContent = activeCount ? `${activeCount} lịch sắp tới` : 'Chưa có lịch hẹn';
+    }
+    if (!visibleItems.length) {
+      listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:4px 0">Chưa có lịch phiên nào được hẹn. Chọn ca hoặc bấm <b>⚡ Tạo nhanh 3 ca ngày này</b>.</div>';
+      return;
+    }
+    listEl.innerHTML = visibleItems.map(({ item, meta }) => {
+      let pillStyle = 'background:#fef3c7;color:#b45309;border:1px solid #fde68a';
+      if (meta.state === 'running') {
+        pillStyle = 'background:#dcfce7;color:#15803d;border:1px solid #bbf7d0';
+      } else if (meta.state === 'closed') {
+        pillStyle = 'background:#f1f5f9;color:#475569;border:1px solid #cbd5e1';
+      }
+      const pillHtml = `<span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;${pillStyle};white-space:nowrap">${meta.label}</span>`;
+      const deleteBtnHtml = meta.canDelete
+        ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteScheduledSession('${escapeJsAttr(item.id)}')" style="padding:4px 9px;font-size:11.5px;white-space:nowrap">🗑 Xóa</button>`
+        : '';
+      const dateStr = _formatSchedDateVn(item.open_at);
+      const timeSummary = `Mở ${_formatSchedTimeVn(item.open_at)} · Vào ca ${_formatSchedTimeVn(item.shift_start_at)} · Checkout ${_formatSchedTimeVn(item.checkout_start_at)} · Đóng ${_formatSchedTimeVn(item.close_at)}`;
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border)">
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              ${pillHtml}
+              <strong style="font-size:12.5px;color:var(--text)">${escapeHtml(item.session_name || 'Phiên tự động')}</strong>
+              <span style="font-size:11px;color:var(--muted)">📅 ${escapeHtml(dateStr)}</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:3px">${escapeHtml(timeSummary)}</div>
+          </div>
+          ${deleteBtnHtml}
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    console.warn('[loadScheduledSessions]', e);
+    listEl.innerHTML = `<div style="font-size:12px;color:var(--err);padding:4px 0">Lỗi kết nối: ${escapeHtml(e.message)}</div>`;
+  }
+}
+window.loadScheduledSessions = loadScheduledSessions;
+
+async function createScheduledSession() {
+  const btn = document.getElementById('btnCreateScheduledSession');
+  const dateKey = document.getElementById('schedDate')?.value?.trim() || '';
+  const name = document.getElementById('schedName')?.value?.trim() || '';
+  const openTime = document.getElementById('schedOpenTime')?.value?.trim() || '';
+  const startTime = document.getElementById('schedStartTime')?.value?.trim() || '';
+  const checkoutTime = document.getElementById('schedCheckoutTime')?.value?.trim() || '';
+  const closeTime = document.getElementById('schedCloseTime')?.value?.trim() || '';
+
+  if (!dateKey) return toast('warn', 'Thiếu ngày', 'Vui lòng chọn ngày hẹn lịch.');
+  if (!name) return toast('warn', 'Thiếu tên phiên', 'Vui lòng nhập tên phiên điểm danh.');
+
+  const openAt = buildVnIsoTimestamp(dateKey, openTime);
+  const shiftStartAt = buildVnIsoTimestamp(dateKey, startTime);
+  const checkoutStartAt = buildVnIsoTimestamp(dateKey, checkoutTime);
+  const closeAt = buildVnIsoTimestamp(dateKey, closeTime);
+
+  const check = validateScheduledSessionTimes({ openAt, shiftStartAt, checkoutStartAt, closeAt });
+  if (!check.ok) {
+    return toast('warn', 'Thời gian không hợp lệ', check.message);
+  }
+
+  if (btn) btn.disabled = true;
+  try {
+    const { data, error } = await supabase.rpc('admin_create_scheduled_session', {
+      p_name: name,
+      p_shift_code: _currentSchedShiftCode || 'custom',
+      p_open_at: openAt,
+      p_shift_start_at: shiftStartAt,
+      p_checkout_start_at: checkoutStartAt,
+      p_close_at: closeAt
+    });
+    if (error || !data?.ok) {
+      if (data?.code === 'OVERLAP') {
+        toast('warn', 'Trùng khung giờ lịch', data.message || 'Khung giờ này bị trùng với một lịch phiên khác.');
+      } else {
+        toast('err', 'Đặt lịch thất bại', data?.message || error?.message || 'Không thể tạo lịch phiên.');
+      }
+      return;
+    }
+    toast('ok', 'Đã đặt lịch phiên', `"${name}" (${openTime} → ${closeTime}).`);
+    await loadScheduledSessions();
     await refreshAll();
   } catch (e) {
     toast('err', 'Lỗi kết nối', e.message);
@@ -1203,7 +1432,140 @@ async function saveAutoSessionSettings() {
     if (btn) btn.disabled = false;
   }
 }
-window.saveAutoSessionSettings = saveAutoSessionSettings;
+window.createScheduledSession = createScheduledSession;
+
+async function createFullDayScheduledSessions() {
+  const btn = document.getElementById('btnCreateFullDayScheduled');
+  const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : new Date().toISOString().slice(0, 10);
+  const dateKey = document.getElementById('schedDate')?.value?.trim() || today;
+  const [yyyy, mm, dd] = dateKey.split('-');
+  if (!confirm(`Tạo nhanh cả 3 ca (Sáng, Chiều, Tối) cho ngày ${dd}/${mm}/${yyyy}?`)) return;
+
+  if (btn) btn.disabled = true;
+  let created = 0;
+  let overlapped = 0;
+  let failedMsg = '';
+  try {
+    for (const code of ['morning', 'afternoon', 'evening']) {
+      const payload = buildScheduledPresetPayload(dateKey, code);
+      const { data, error } = await supabase.rpc('admin_create_scheduled_session', payload);
+      if (!error && data?.ok) {
+        created++;
+      } else if (data?.code === 'OVERLAP') {
+        overlapped++;
+      } else {
+        failedMsg = data?.message || error?.message || 'Lỗi không xác định';
+      }
+    }
+    if (created > 0) {
+      const extra = overlapped > 0 ? ` (${overlapped} ca trùng lịch đã bỏ qua)` : '';
+      toast('ok', `Đã tạo ${created}/3 ca`, `Lịch ngày ${dd}/${mm}/${yyyy} đã được lưu${extra}.`);
+    } else if (overlapped > 0) {
+      toast('warn', 'Lịch ngày này đã tồn tại', `Cả ${overlapped} ca đều trùng khung giờ với lịch hiện có.`);
+    } else {
+      toast('err', 'Tạo lịch thất bại', failedMsg || 'Không thể tạo lịch 3 ca.');
+    }
+    await loadScheduledSessions();
+    await refreshAll();
+  } catch (e) {
+    toast('err', 'Lỗi kết nối', e.message);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+window.createFullDayScheduledSessions = createFullDayScheduledSessions;
+
+async function deleteScheduledSession(id) {
+  if (!id) return;
+  if (!confirm('Xóa lịch hẹn phiên này?')) return;
+  try {
+    const { data, error } = await supabase.rpc('admin_delete_scheduled_session', { p_id: id });
+    if (error || !data?.ok) {
+      toast('err', 'Xóa lịch thất bại', data?.message || error?.message || 'Không thể xóa lịch.');
+      return;
+    }
+    toast('ok', 'Đã xóa lịch phiên', 'Lịch hẹn đã được gỡ bỏ.');
+    await loadScheduledSessions();
+  } catch (e) {
+    toast('err', 'Lỗi kết nối', e.message);
+  }
+}
+window.deleteScheduledSession = deleteScheduledSession;
+
+function updateCheckoutPhaseButton() {
+  const btn = document.getElementById('btnToggleCheckoutPhase');
+  if (!btn) return;
+  if (!currentSession || currentSession.is_open === false) {
+    btn.style.display = 'none';
+    return;
+  }
+  btn.style.display = 'inline-flex';
+  const isCheckout = currentSession.phase === 'checkout';
+  if (isCheckout) {
+    btn.textContent = '↩ Quay lại Check-in';
+    btn.setAttribute('onclick', "toggleSessionCheckoutPhase('checkin')");
+    btn.dataset.targetPhase = 'checkin';
+    btn.style.background = '#d97706';
+    btn.style.borderColor = '#d97706';
+    btn.style.color = '#fff';
+  } else {
+    btn.textContent = '🚪 Bật mã Checkout';
+    btn.setAttribute('onclick', "toggleSessionCheckoutPhase('checkout')");
+    btn.dataset.targetPhase = 'checkout';
+    btn.style.background = '#2563eb';
+    btn.style.borderColor = '#2563eb';
+    btn.style.color = '#fff';
+  }
+}
+window.updateCheckoutPhaseButton = updateCheckoutPhaseButton;
+
+async function toggleSessionCheckoutPhase(targetPhase) {
+  if (!currentSession?.id) {
+    toast('warn', 'Chưa có phiên', 'Không có phiên đang mở để đổi pha.');
+    return;
+  }
+  const nextPhase = targetPhase || (currentSession.phase === 'checkout' ? 'checkin' : 'checkout');
+  const confirmMsg = nextPhase === 'checkout'
+    ? 'Bật mã Checkout cho phiên hiện tại?\nMã QR sẽ chuyển sang pha Checkout để sinh viên quét ra về.'
+    : 'Chuyển phiên quay lại pha Check-in?\nMã QR sẽ chuyển lại pha điểm danh đầu ca.';
+  if (!confirm(confirmMsg)) return;
+
+  const btn = document.getElementById('btnToggleCheckoutPhase');
+  if (btn) btn.disabled = true;
+  try {
+    const { data, error } = await supabase.rpc('admin_set_session_phase', {
+      p_session_id: String(currentSession.id),
+      p_phase: nextPhase
+    });
+    if (error || !data?.ok) {
+      toast('err', 'Đổi pha thất bại', data?.message || error?.message || 'Không thể chuyển pha phiên.');
+      return;
+    }
+    currentSession.phase = data.phase || nextPhase;
+    if (data.qr_token) currentSession.qr_token = data.qr_token;
+    if (data.qr_born_at) currentSession.qr_born_at = data.qr_born_at;
+    if (Object.prototype.hasOwnProperty.call(data, 'checkout_start_at')) {
+      currentSession.checkout_start_at = data.checkout_start_at;
+    }
+    window.currentSession = currentSession;
+
+    renderQR();
+    updateCheckoutPhaseButton();
+    tickCountdown();
+    renderAll();
+    toast('ok',
+      currentSession.phase === 'checkout' ? 'Đã bật mã Checkout' : 'Đã quay lại Check-in',
+      currentSession.phase === 'checkout'
+        ? 'Mã QR đã chuyển sang pha Checkout.'
+        : 'Mã QR đã chuyển lại pha điểm danh Check-in.'
+    );
+  } catch (e) {
+    toast('err', 'Lỗi kết nối', e.message);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+window.toggleSessionCheckoutPhase = toggleSessionCheckoutPhase;
 
 function tickCountdown(){
   if (!currentSession) return;
@@ -1230,10 +1592,13 @@ function tickCountdown(){
   if (qrTitle) {
     qrTitle.textContent = isCheckout ? '🚪 Mã QR Checkout ra về' : 'Mã QR điểm danh';
   }
-  if (sPill && isCheckout) {
+  if (sPill) {
     sPill.className = 'session-pill pill-on';
-    sPill.innerHTML = '<span class="net-dot"></span>🔵 Pha Checkout';
+    sPill.innerHTML = isCheckout
+      ? '<span class="net-dot"></span>🔵 Pha Checkout'
+      : '<span class="net-dot"></span>Đang mở';
   }
+  updateCheckoutPhaseButton();
 
   // Cập nhật hiển thị tiến độ đi muộn / checkout trên thanh Session Meta
   if (lateDisp) {
@@ -1292,7 +1657,8 @@ function setupRealtime(){
 }
 function renderAll(){ updateStats(); renderTable(); renderGroupsTableIfVisible(); }
 async function refreshAll(){
-  await loadAutoSessionSettings();
+  initScheduledSessionsForm();
+  await loadScheduledSessions();
   await loadSession();
   if (!currentSession){ showEmpty(); return; }
   const mainGrid = document.querySelector('.main-grid');
@@ -1333,7 +1699,7 @@ async function refreshAll(){
   _lastMssvSet = new Set();
   await loadAttendance();
   Object.keys(attendanceMap).forEach(m => _lastMssvSet.add(m));
-  renderQR(); renderAll(); startCountdown();
+  renderQR(); updateCheckoutPhaseButton(); renderAll(); startCountdown();
   _closingSession = false;
 }
 
@@ -1374,6 +1740,7 @@ window.viewPastSession = async function(sid, forceRefresh = false) {
   if (dz) dz.style.display = 'none';
   const btnClose = document.getElementById('btnCloseSession');
   if (btnClose) btnClose.style.display = 'none';
+  updateCheckoutPhaseButton();
   const btnReopen = document.getElementById('btnReopenSession');
   if (btnReopen) btnReopen.style.display = sess.is_open ? 'none' : 'inline-flex';
   const btnBack = document.getElementById('btnBackToActive');

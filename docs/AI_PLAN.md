@@ -1476,3 +1476,27 @@ ode -c js/admin/admin.attendance.js exit 0.
   - [x] `calculate_late_fine_vnd` và `finalize_session_penalties` đạt 100% kiểm thử thực tế trên DB (ROLLBACK).
   - [x] Toàn bộ JS & inline script `checkin.html` qua kiểm tra cú pháp (`node --check` / `vm.Script`), `git diff --check` sạch, không chạm `esp32_kiosk/` và `esp32_cam_ai/`.
   - [ ] Kiểm thử E2E trên trình duyệt thật (đăng nhập khóa máy, quét QR check-in/checkout, Admin gỡ khóa máy).
+
+---
+
+### [TASK-070] Hẹn lịch phiên tự động theo yêu cầu Admin, Quick Checkout 1 chạm & Checkout không chạm (0-tap) cho Sinh viên
+
+- **Ngày tạo:** 2026-12-10
+- **Mức độ ưu tiên:** Critical
+- **Mục tiêu:**
+  1. Thay thế hoàn toàn cơ chế tự mở mù 3 ca (`auto_session_settings.enabled = false`) bằng bảng `public.scheduled_sessions` do Admin chủ động hẹn lịch theo ngày/ca (có 3 preset Sáng/Chiều/Tối & nút tạo nhanh 3 ca), đảm bảo xóa phiên đã mở không bao giờ tạo lại zombie session khi `get_open_session()` được gọi.
+  2. Bổ sung công cụ Quick Checkout cho Admin: nút chuyển pha chủ động `🚪 Bật mã Checkout` ↔ `↩ Quay lại Check-in` (`admin_set_session_phase`, xoay QR 64 hex, không tự lật ngược khi quay về `checkin`), bộ lọc `🚪 Chưa Checkout` (`not_checked_out`) kèm nút 1 chạm `✓ CO` (`admin_manual_checkout`).
+  3. Làm luồng Checkout phía Sinh viên (`checkin.html`) không chạm (0-tap): ẩn các trường chỉ dùng cho Check-in (`#categoryField`, `#noteField`), tự gọi `doCheckin()` ngay sau `onScanSuccess()` hoặc khi mở từ URL `?t=<token>` (1 lần duy nhất và dọn `?t=`/`?s=` qua `history.replaceState`), bảo toàn phạt tức thì, khóa thiết bị và ẩn đăng xuất.
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261210110000_scheduled_sessions_and_quick_checkout.sql`
+  - `checkin.html`, `admin.html`, `js/admin/admin.students.js` (`?v=6`), `js/admin/admin.tasks.js` (`?v=7`)
+  - Test suites: `tests/test_scheduled_sessions_tdd.sql`, `tests/test_student_auto_checkout.js`, `tests/test_admin_scheduled_checkout.js`
+  - Tài liệu quản trị: `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Ràng buộc & Bảo vệ đóng băng:** Không sửa đổi bất kỳ file nào thuộc `FRZ-001` (`esp32_kiosk/*`), `FRZ-003` (`admin-reset-password`), `FRZ-004` (`esp32_cam_ai/*`), `FRZ-005` (`js/admin/admin.face.js`); bảo toàn 100% shape payload của `public.get_open_session()`.
+- **Tiêu chí nghiệm thu (DoD):**
+  - [x] Migration `20261210110000_scheduled_sessions_and_quick_checkout.sql` áp dụng thành công lên Supabase Cloud; `tests/test_scheduled_sessions_tdd.sql` (ROLLBACK) PASS 100%, xác nhận không tái sinh zombie session sau khi xóa phiên.
+  - [x] `tests/test_student_auto_checkout.js` (5/5) và `tests/test_admin_scheduled_checkout.js` PASS 100%, bao gồm kiểm tra phân loại trạng thái `scheduled`/`opened`/`closed`/`cancelled` trong `#scheduledSessionsList`.
+  - [x] `node --check` trên `js/config.js`, `js/auth.js`, `js/admin/admin.tasks.js`, `js/admin/admin.students.js` và `git diff --check` PASS; `esp32_kiosk/` và `esp32_cam_ai/` hoàn toàn không đổi.
+  - [x] `public.get_open_session()` live trả `null` khi không có phiên/lịch đang mở và `auto_session_settings.enabled = false`.
+  - [ ] Kiểm thử E2E trên trình duyệt/điện thoại thật (hẹn lịch, bật mã Checkout, quét QR 0-tap trên mobile, bấm `✓ CO`).
+- **Phương án kiểm thử:** `supabase db query --linked -f tests/test_scheduled_sessions_tdd.sql`, `node tests/test_student_auto_checkout.js`, `node tests/test_admin_scheduled_checkout.js`, `node --check`, `git diff --check`, live query `public.get_open_session()`.

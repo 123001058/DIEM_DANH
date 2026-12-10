@@ -1123,12 +1123,12 @@ body.student-menu-open { overflow: hidden; }
         <span class="hint">Tài khoản sinh viên hiện tại</span>
       </div>
 
-      <div class="field">
+      <div class="field" id="categoryField">
         <label class="label">Lĩnh vực <span class="req">*</span></label>
         <select id="category" aria-label="Lĩnh vực"><option value="">-- Chọn lĩnh vực --</option></select>
       </div>
 
-      <div class="field">
+      <div class="field" id="noteField">
         <label class="label">Ghi chú</label>
         <input type="text" id="note" placeholder="Không bắt buộc" maxlength="200" aria-label="Ghi chú điểm danh">
       </div>
@@ -1255,6 +1255,7 @@ body.student-menu-open { overflow: hidden; }
 let currentUser = null, currentProfile = null, currentUserIsAdmin = false;
 let currentSession = null, sessionToken = null;
 let deviceId = '', scanner = null, isScanning = false, isProcessingScan = false, refreshTimer = null;
+let isSubmittingCheckin = false, hasAutoSubmittedUrlCheckout = false;
 let chimeAudioCtx = null;
 let myLeaveCache = [];
 
@@ -1274,6 +1275,17 @@ function isCurrentSessionCheckout(){
   if (currentSession.phase === 'checkout') return true;
   if (currentSession.checkout_start_at && Date.now() >= new Date(currentSession.checkout_start_at).getTime()) return true;
   return false;
+}
+function syncCheckoutPhaseUI(){
+  const isCheckout = isCurrentSessionCheckout();
+  const catWrap = document.getElementById('categoryField') || document.getElementById('category')?.closest?.('.field');
+  const noteWrap = document.getElementById('noteField') || document.getElementById('note')?.closest?.('.field');
+  if (catWrap) catWrap.style.display = isCheckout ? 'none' : '';
+  if (noteWrap) noteWrap.style.display = isCheckout ? 'none' : '';
+  const checkinBtn = document.getElementById('btnCheckin');
+  if (checkinBtn && !checkinBtn.disabled) {
+    checkinBtn.innerHTML = isCheckout ? '🚪 Xác nhận Checkout ra về' : '✓ Xác nhận điểm danh';
+  }
 }
 function fmtTime(sec){ return String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0'); }
 function showResult(type, html){ const b = document.getElementById('resultBox'); b.className = 'result ' + type + ' show'; b.innerHTML = html; }
@@ -1335,16 +1347,17 @@ async function stopCameraScanner(){
 function updateScanBtn(){
   const btn = document.getElementById('scanBtn');
   const st = document.getElementById('qrStatus');
+  const isCheckout = isCurrentSessionCheckout();
   if (sessionToken){
     btn.classList.add('scanned');
     btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Đã có mã QR (Bấm để quét lại)`;
     st.className = 'qr-status has-token';
-    st.innerHTML = 'Đã nhận mã QR — Sẵn sàng điểm danh';
+    st.innerHTML = isCheckout ? 'Đã nhận mã QR — Đang sẵn sàng Checkout' : 'Đã nhận mã QR — Sẵn sàng điểm danh';
   } else {
     btn.classList.remove('scanned');
     btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg> Bật camera quét mã QR`;
     st.className = 'qr-status no-token';
-    st.innerHTML = 'Chưa có mã QR — Hãy quét mã từ màn hình';
+    st.innerHTML = isCheckout ? 'Đang mở Checkout — Quét mã QR sẽ tự động Checkout ngay' : 'Chưa có mã QR — Hãy quét mã từ màn hình';
   }
 }
 
@@ -1374,7 +1387,11 @@ async function onScanSuccess(decodedText){
   playChime();
   setTimeout(async () => {
     await stopCameraScanner();
-    showResult('success', '✓ Đã nhận mã QR — Bấm "Xác nhận điểm danh" để hoàn tất.');
+    if (isCurrentSessionCheckout()) {
+      await doCheckin();
+    } else {
+      showResult('success', '✓ Đã nhận mã QR — Bấm "Xác nhận điểm danh" để hoàn tất.');
+    }
   }, 320);
 }
 function playChime(){
@@ -1469,7 +1486,8 @@ async function loadSession(){
     document.getElementById('sessionMeta').innerHTML = '';
     document.getElementById('sessionCountdown').textContent = '';
     currentSession = null;
-    if (sessionToken) { sessionToken = null; updateScanBtn(); }
+    if (sessionToken) { sessionToken = null; }
+    syncCheckoutPhaseUI();
     updateScanBtn();
     return;
   }
@@ -1489,10 +1507,7 @@ async function loadSession(){
       ? '<span>⏰ Vào ca: ' + new Date(shift_start_at).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' }) + '</span>'
       : (duration_min ? '<span>⏱ ' + duration_min + ' phút</span>' : '<span>⏱ Không giới hạn</span>')) +
     coLabel;
-  const checkinBtn = document.getElementById('btnCheckin');
-  if (checkinBtn) {
-    checkinBtn.innerHTML = isCheckout ? '🚪 Xác nhận Checkout ra về' : '✓ Xác nhận điểm danh';
-  }
+  syncCheckoutPhaseUI();
   if (sessionToken && previousSession &&
       (previousSession.id !== data.id ||
        previousSession.phase !== data.phase ||
@@ -1501,6 +1516,8 @@ async function loadSession(){
     showResult('warning', isCheckout
       ? '🔵 Đã chuyển sang mã QR Checkout ra về. Vui lòng quét mã Checkout mới.'
       : '⚠️ Mã QR đã được đổi. Vui lòng quét lại mã mới.');
+  } else {
+    updateScanBtn();
   }
   clearInterval(refreshTimer); tickCountdown();
   refreshTimer = setInterval(tickCountdown, 1000);
@@ -1521,7 +1538,7 @@ function tickCountdown(){
     box.className = 'session state-closed';
     if (statusTxt) statusTxt.textContent = 'Đã đóng';
     el.textContent = '⏱ Phiên đã kết thúc';
-    clearInterval(refreshTimer); currentSession = null; sessionToken = null; updateScanBtn();
+    clearInterval(refreshTimer); currentSession = null; sessionToken = null; syncCheckoutPhaseUI(); updateScanBtn();
     return;
   }
 
@@ -1531,12 +1548,12 @@ function tickCountdown(){
     box.className = 'session state-warn';
     if (statusTxt) statusTxt.textContent = '🔵 Đang mở CHECKOUT';
     el.textContent = '🚪 Còn ' + fmtTime(leftCo) + ' để quét Checkout (không quét = về sớm, phạt 50.000đ)';
-    const checkinBtn = document.getElementById('btnCheckin');
-    if (checkinBtn && !checkinBtn.disabled) checkinBtn.innerHTML = '🚪 Xác nhận Checkout ra về';
+    syncCheckoutPhaseUI();
     return;
   }
 
   // Pha Check-in
+  syncCheckoutPhaseUI();
   const lateDeadline = shift_start_at
     ? new Date(shift_start_at).getTime()
     : new Date(started_at).getTime() + Math.max(1, warn_before_min || 30) * 60000;
@@ -1559,14 +1576,16 @@ function tickCountdown(){
   }
 }
 async function doCheckin(){
+  if (isSubmittingCheckin) return;
   hideResult();
   if (!currentProfile?.mssv) return showResult('error', 'Tài khoản chưa có MSSV.');
   if (!currentSession) return showResult('error', 'Chưa có phiên điểm danh nào mở.');
   if (!sessionToken) return showResult('warning', 'Vui lòng quét mã QR trước khi xác nhận.');
   const isCheckout = isCurrentSessionCheckout();
   const category = document.getElementById('category').value || (isCheckout ? 'Checkout' : '');
-  const note = document.getElementById('note').value.trim();
+  const note = isCheckout ? '' : document.getElementById('note').value.trim();
   if (!isCheckout && !category) return showResult('warning', 'Vui lòng chọn Lĩnh vực.');
+  isSubmittingCheckin = true;
   const btn = document.getElementById('btnCheckin');
   btn.disabled = true;
   const oldHTML = btn.innerHTML;
@@ -1637,7 +1656,7 @@ async function doCheckin(){
       updateScanBtn();
     }
   } catch(e){ showResult('error', 'Lỗi kết nối: ' + e.message); }
-  finally { isProcessingScan = false; btn.disabled = false; btn.innerHTML = oldHTML; }
+  finally { isSubmittingCheckin = false; isProcessingScan = false; btn.disabled = false; btn.innerHTML = oldHTML; syncCheckoutPhaseUI(); }
 }
 function setStudentSidebarOpen(open,restoreFocus=true){
   const drawer=document.getElementById('studentSidebar');
@@ -1958,7 +1977,25 @@ async function init(){
   await loadSession();
   const url = new URL(location.href);
   const t = url.searchParams.get('t');
-  if (t){ sessionToken = t; updateScanBtn(); }
+  if (t){
+    sessionToken = t;
+    updateScanBtn();
+    if (currentSession && isCurrentSessionCheckout() && !hasAutoSubmittedUrlCheckout) {
+      hasAutoSubmittedUrlCheckout = true;
+      try {
+        await doCheckin();
+      } finally {
+        url.searchParams.delete('t');
+        url.searchParams.delete('s');
+        try {
+          if (typeof history !== 'undefined' && typeof history.replaceState === 'function') {
+            const cleanUrl = url.pathname + (url.search ? url.search : '') + (url.hash || '');
+            history.replaceState(null, '', cleanUrl);
+          }
+        } catch (_) {}
+      }
+    }
+  }
   setInterval(loadSession, 15000);
   setInterval(() => { if(document.visibilityState==='visible'){loadMyTasks();loadStudentRules();loadMyLeaveRequests();loadStudentLeaveNotifications();} }, 60*1000);
   document.getElementById('note').addEventListener('keydown', e => { if (e.key === 'Enter') doCheckin(); });
