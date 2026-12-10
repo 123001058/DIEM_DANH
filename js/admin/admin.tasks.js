@@ -524,11 +524,11 @@ async function loadAdminFeedback(){
          <button class="btn btn-sm" style="background:#15803d;color:#fff;border:none;font-weight:700;padding:4px 10px;font-size:11.5px" onclick="updateFeedbackStatus('${x.id}','resolved')" title="Đánh dấu đã giải quyết xong">✓ Xong</button>`;
 
     return `
-      <article class="fb-item" data-id="${x.id}" data-type="${x.type}" data-status="${x.status}" data-code="${(x.code||'').toLowerCase()}" data-content="${(x.content||'').toLowerCase()}" style="${borderAccent};background:var(--surface)">
+      <article class="fb-item" data-id="${escapeHtml(x.id)}" data-type="${escapeHtml(x.type)}" data-status="${escapeHtml(x.status)}" data-code="${escapeHtml((x.code||'').toLowerCase())}" data-content="${escapeHtml((x.content||'').toLowerCase())}" style="${borderAccent};background:var(--surface)">
         <div class="fb-item-top">
           <div style="display:flex;align-items:center;gap:8px">
             <span class="fb-anon-tag">🔒 Mã: ${escapeHtml(x.code)}</span>
-            <span class="fb-type-badge type-${x.type}">${labels[x.type] || x.type}</span>
+            <span class="fb-type-badge type-${escapeHtml(x.type)}">${escapeHtml(labels[x.type] || x.type)}</span>
           </div>
           <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:${st.bg};color:${st.color};border:1px solid ${st.border};display:inline-flex;align-items:center;gap:4px">
             ${st.icon} ${st.label}
@@ -722,7 +722,7 @@ async function loadZaloScheduleMatrix(dateKey){
             subject_name: x.subject_name || 'Môn học',
             room_name: x.room_name || '',
             tinh_trang: tt,
-            is_cancelled: tt === 1,
+            is_cancelled: tt === 1 || tt === 2,
             is_exam: tt === 6,
             time_range: `${new Date(x.start_time).toLocaleTimeString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'})}–${new Date(x.end_time).toLocaleTimeString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'})}`
           };
@@ -2994,7 +2994,7 @@ function showBulkModal(title, text, cb){
 function closeBulkModal(){ document.getElementById('bulkModal').classList.remove('show'); _bulkCb = null; }
 document.getElementById('bulkConfirmBtn').addEventListener('click', () => { if (_bulkCb) _bulkCb(); closeBulkModal(); });
 function confirmMarkAllAbsent(){
-  const list = students.filter(s => !attendanceMap[s.mssv]);
+  const list = students.filter(s => s.is_active !== false && !attendanceMap[s.mssv]);
   if (!list.length) return toast('info', 'Không có SV nào chưa quét');
   showBulkModal('Đánh dấu vắng?', 'Sẽ đánh dấu <b>' + list.length + ' sinh viên</b> thành "Vắng không phép".', async () => {
     const { data, error } = await supabase.rpc('admin_batch_set_status', {
@@ -3006,9 +3006,11 @@ function confirmMarkAllAbsent(){
   });
 }
 function confirmMarkAllPresent(){
-  showBulkModal('Đánh dấu có mặt tất cả?', 'Sẽ đánh dấu <b>TẤT CẢ ' + students.length + ' sinh viên</b> thành "Có mặt".', async () => {
+  const list = students.filter(s => s.is_active !== false && attendanceMap[s.mssv]?.status !== 'vắng có phép');
+  if (!list.length) return toast('info', 'Không có SV nào cần cập nhật');
+  showBulkModal('Đánh dấu có mặt tất cả?', 'Sẽ đánh dấu <b>' + list.length + ' sinh viên</b> thành "Có mặt" (giữ nguyên SV vắng có phép).', async () => {
     const { data, error } = await supabase.rpc('admin_batch_set_status', {
-      p_session_id: String(currentSession.id), p_mssv_list: students.map(s => s.mssv), p_status: 'có mặt', p_reason: 'Admin đánh dấu có mặt cả lớp'
+      p_session_id: String(currentSession.id), p_mssv_list: list.map(s => s.mssv), p_status: 'có mặt', p_reason: 'Admin đánh dấu có mặt cả lớp'
     });
     if (error || !data?.ok) return toast('err', 'Lỗi', data?.message || error?.message);
     toast('ok', 'Đã cập nhật', data.count + ' sinh viên → Có mặt');

@@ -666,7 +666,6 @@
   async function loop(){
     try {
       if (!isModelLoaded || !videoStarted || video.readyState < 2 || video.videoWidth === 0) {
-        setTimeout(() => requestAnimationFrame(loop), 100);
         return;
       }
       const w = video.videoWidth, h = video.videoHeight;

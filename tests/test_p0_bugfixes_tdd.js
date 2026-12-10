@@ -92,7 +92,9 @@ test('Zalo matrix in admin.tasks.js treats tinh_trang === 1 or 2 as cancelled (B
 test('student.quiz.js preserves autosave timer across question jumps and restores submit button on error', () => {
   const startTimerMatch = quizJs.match(/function startCountdownTimer\(\)\s*\{[\s\S]*?\n  \}/);
   assert.ok(startTimerMatch, 'startCountdownTimer must exist');
-  assert.doesNotMatch(startTimerMatch[0], /stopQuizTimers\(\)/, 'startCountdownTimer must only clear quizState.timerId, not saveTimerId');
+  const firstLines = startTimerMatch[0].split('\n').slice(0, 6).join('\n');
+  assert.doesNotMatch(firstLines, /stopQuizTimers\(\)/, 'startCountdownTimer startup must only clear quizState.timerId, not saveTimerId');
+  assert.match(firstLines, /clearInterval\(quizState\.timerId\)/, 'startCountdownTimer startup must clear only quizState.timerId');
 
   const submitMatch = quizJs.match(/async function submitActiveQuiz\([\s\S]*?\n  \}/);
   assert.ok(submitMatch, 'submitActiveQuiz must exist');

@@ -226,7 +226,7 @@
 
           const { data: sessData, error: sessErr } = await supabase
             .from('sessions')
-            .select('id, session_name, started_at, is_open, warn_before_min')
+            .select('id, session_name, started_at, shift_start_at, is_open, warn_before_min')
             .gte('started_at', fromIso)
             .lte('started_at', toIso);
 
@@ -246,13 +246,13 @@
 
       if (typeof supabase !== 'undefined' && sessionIds.length > 0) {
         try {
-          // Chia nhỏ theo chunk 50 phiên để tránh lỗi URL quá dài
-          const chunkSize = 50;
+          // Chia nhỏ theo chunk 20 phiên (~600 dòng <= 1000 dòng PostgREST) để không bị cắt cụt ngầm
+          const chunkSize = 20;
           for (let i = 0; i < sessionIds.length; i += chunkSize) {
             const chunk = sessionIds.slice(i, i + chunkSize);
             const { data: attData, error: attErr } = await supabase
               .from('attendance')
-              .select('id, session_id, mssv, full_name, status, category, note, created_at')
+              .select('id, session_id, mssv, full_name, status, category, note, created_at, late_minutes')
               .in('session_id', chunk);
 
             if (attErr) {
@@ -263,8 +263,8 @@
                 const sess = sessionsMap.get(sId);
                 const enriched = {
                   ...rec,
-                  session_started_at: sess ? sess.started_at : null,
-                  session_warn_min: sess ? (sess.warn_before_min || 30) : 30
+                  session_started_at: sess ? (sess.shift_start_at || sess.started_at) : null,
+                  session_warn_min: sess ? (sess.shift_start_at ? 0 : (sess.warn_before_min || 30)) : 30
                 };
                 const mssvKey = String(rec.mssv).trim();
                 if (!attendanceRecordsByMssv.has(mssvKey)) {

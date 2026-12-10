@@ -313,7 +313,10 @@
   }
 
   function startCountdownTimer() {
-    stopQuizTimers();
+    if (quizState.timerId) {
+      clearInterval(quizState.timerId);
+      quizState.timerId = null;
+    }
     const tick = () => {
       const att = quizState.activeAttempt;
       if (!att) {
@@ -470,7 +473,13 @@
       }
     } catch (err) {
       notifyQuizError(err.message || 'Lỗi khi nộp bài.');
-      startCountdownTimer();
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Nộp bài';
+      }
+      if (!isAutoExpire) {
+        startCountdownTimer();
+      }
     } finally {
       quizState.submitting = false;
     }

@@ -130,6 +130,8 @@ begin
   -- =========================================================================
   -- 6. finalize_session_penalties must NOT cross-excuse Morning shift with an Afternoon leave
   -- =========================================================================
+  delete from public.student_schedules where mssv = v_student_mssv;
+  delete from public.student_external_schedules where mssv = v_student_mssv;
   delete from public.leave_requests where mssv = v_student_mssv and leave_date = v_today_vn + 2;
   insert into public.leave_requests(mssv, requested_by, leave_date, leave_period, leave_type, reason, status)
   values (v_student_mssv, v_admin_uid, v_today_vn + 2, 'afternoon', 'full_session', 'TDD afternoon only leave', 'approved');

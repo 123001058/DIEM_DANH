@@ -1760,7 +1760,7 @@ async function toggleSessionCheckoutPhase(targetPhase) {
 window.toggleSessionCheckoutPhase = toggleSessionCheckoutPhase;
 
 function tickCountdown(){
-  if (!currentSession) return;
+  if (!currentSession || currentSession.is_open === false) return;
   const chip = document.getElementById('countdownChip');
   const txt = document.getElementById('countdownText');
   const warnEl = document.getElementById('qrWarning');
@@ -1909,13 +1909,15 @@ window.backFromPastSession = async function() {
 window.viewPastSession = async function(sid, forceRefresh = false) {
   if (!sid) return;
 
-  // 1. Tìm thông tin phiên điểm danh
-  let sess = window._todaySessionsMap ? window._todaySessionsMap[sid] : null;
-  if (!sess) {
-    const { data } = await supabase.from('sessions').select('*').eq('id', sid).maybeSingle();
-    sess = data;
+  // Dừng ngay countdownTimer của phiên trước để không bao giờ tự đóng nhầm phiên đang mở khi xem lịch sử
+  if (typeof countdownTimer !== 'undefined' && countdownTimer) {
+    clearInterval(countdownTimer);
+    countdownTimer = null;
   }
-  if (!sess) {
+
+  // 1. Luôn tải đầy đủ cột phiên từ Supabase (tránh cache _todaySessionsMap thiếu qr_token/phase/duration_min)
+  const { data: sess, error: sessErr } = await supabase.from('sessions').select('*').eq('id', sid).maybeSingle();
+  if (sessErr || !sess) {
     toast('warn', 'Không tìm thấy phiên', 'Không thể tải thông tin phiên điểm danh này.');
     return;
   }

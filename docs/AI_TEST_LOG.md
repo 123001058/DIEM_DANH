@@ -3022,3 +3022,35 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   Exit code: 0 (0 file đóng băng FRZ-* bị sửa)
   ```
 - **Kết luận:** PASS (Automated Verification); chuyển TASK-074 sang `[VERIFYING]` chờ người dùng kiểm tra giao diện thực tế trên điện thoại (và push lên GitHub Pages).
+
+---
+
+### [TLOG-089] TDD RED → GREEN: Vá P0 bảo mật Supabase, tiền phạt, Admin & Sinh viên (TASK-075)
+
+- **Thời gian:** 2026-12-10 18:13:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity / Thinking Partner (`/tdd-workflow`)
+- **Môi trường:** Windows 11 / PowerShell / Node.js / Supabase CLI 2.120.0 / Supabase Cloud
+- **RED Gate Evidence (Commit `91c7565`):**
+  - `supabase db query --linked -f tests/test_security_and_fines_tdd.sql` → FAIL `[C1]: finalize_session_penalties(uuid) is still executable by anon/authenticated!` (exit 1).
+  - `node tests/test_p0_bugfixes_tdd.js` → `Summary: 0 passed, 7 failed.` (exit 1 — tái hiện đủ 7 lỗi: `face-sinhvien.html` 2^N loop, XSS `data-content`, duplicate `executeStatusChange`, `viewPastSession` timer/cache, `admin.performance.js` `chunkSize=50`, Zalo `tt===1`, `student.quiz.js` autosave/submit button).
+- **GREEN Gate Evidence (Sau migration `20261210160000_security_hardening_and_fines_fix.sql` & bản vá Frontend):**
+  ```text
+  # Migration & repair
+  Exit code: 0; {"versions":["20261210160000"],"status":"applied"}
+
+  # supabase db query --linked -f tests/test_security_and_fines_tdd.sql
+  {"rows":[{"result":"PASS: All TASK-075 DB security & fines TDD checks passed!"}]}
+
+  # supabase db query --linked -f tests/test_scheduled_sessions_tdd.sql
+  {"rows":[{"result":"PASS: All scheduled_sessions & quick_checkout TDD checks passed!"}]}
+
+  # Frontend & Regression suites
+  node tests/test_p0_bugfixes_tdd.js       => Summary: 7 passed, 0 failed.
+  node tests/test_student_auto_checkout.js => Summary: 8 passed, 0 failed.
+  node tests/test_admin_scheduled_checkout.js => PASS
+  node tests/test_checkout_fines_and_excel.js => PASS
+  node tests/e2e_performance_evaluations.test.js => 72/72 (100.0%)
+  git diff --check => Exit code 0
+  ```
+- **Bảo vệ đóng băng:** Không sửa `esp32_kiosk/*`, `esp32_cam_ai/*`, `supabase/functions/admin-reset-password/*`, `js/admin/admin.face.js`; luồng reset mật khẩu trong `admin.tasks.js` (FRZ-003) giữ nguyên 100%.
+- **Kết luận:** PASS (RED → GREEN verified); chuyển TASK-075 sang `[VERIFYING]` chờ người dùng kiểm tra thực tế trên trình duyệt/điện thoại sau khi GitHub Pages cập nhật.

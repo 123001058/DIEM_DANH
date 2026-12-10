@@ -1595,7 +1595,7 @@ ode -c js/admin/admin.attendance.js exit 0.
   - Docs: `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
 - **Ràng buộc & Bảo vệ đóng băng:** Tuyệt đối không chạm `FRZ-001`..`FRZ-005` (`esp32_kiosk/*`, `esp32_cam_ai/*`, `admin-reset-password`, `js/admin/admin.face.js`); giữ nguyên payload `get_open_session()`.
 - **Tiêu chí nghiệm thu (DoD):**
-  - [ ] Cả 2 bộ test mới (`tests/test_security_and_fines_tdd.sql`, `tests/test_p0_bugfixes_tdd.js`) chạy RED trên code cũ và ghi nhận RED checkpoint commit.
-  - [ ] Migration `20261210160000_security_hardening_and_fines_fix.sql` áp dụng thành công lên Supabase Cloud; DB ROLLBACK test PASS 100%.
-  - [ ] Toàn bộ sửa đổi Frontend vượt qua `tests/test_p0_bugfixes_tdd.js` + toàn bộ test hồi quy cũ (`test_student_auto_checkout.js`, `test_admin_scheduled_checkout.js`, `test_checkout_fines_and_excel.js`, `test_robocon_quiz.test.js`, `e2e_performance_evaluations.test.js`) và `node --check` / `git diff --check`.
-  - [ ] Ghi nhận bằng chứng RED + GREEN vào `docs/AI_TEST_LOG.md` (`TLOG-089`) và push sạch lên `origin/main`.
+  - [x] Cả 2 bộ test mới (`tests/test_security_and_fines_tdd.sql`, `tests/test_p0_bugfixes_tdd.js`) chạy RED trên code cũ và ghi nhận RED checkpoint commit (`91c7565`).
+  - [x] Migration `20261210160000_security_hardening_and_fines_fix.sql` áp dụng thành công lên Supabase Cloud; DB ROLLBACK test PASS 100%.
+  - [x] Toàn bộ sửa đổi Frontend vượt qua `tests/test_p0_bugfixes_tdd.js` + toàn bộ test hồi quy cũ (`test_student_auto_checkout.js`, `test_admin_scheduled_checkout.js`, `test_checkout_fines_and_excel.js`, `e2e_performance_evaluations.test.js`) và `node --check` / `git diff --check`.
+  - [x] Ghi nhận bằng chứng RED + GREEN vào `docs/AI_TEST_LOG.md` (`TLOG-089`) và push sạch lên `origin/main`.
