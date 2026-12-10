@@ -88,8 +88,16 @@ async function submitLogin() {
 
     const { data: isAdm } = await supabase.rpc('is_admin');
 
-    // Khóa cứng 1 máy = 1 tài khoản đối với sinh viên
+    // Kiểm tra trình duyệt (chỉ Chrome/Safari thường, chặn ẩn danh) & khóa 1 máy = 1 tài khoản đối với sinh viên
     if (!isAdm) {
+      if (typeof checkStudentBrowserCompliance === 'function') {
+        const bCheck = await checkStudentBrowserCompliance();
+        if (!bCheck.ok) {
+          await supabase.auth.signOut();
+          if (err) err.innerText = bCheck.message;
+          return;
+        }
+      }
       const devId = typeof getOrCreateDeviceId === 'function' ? getOrCreateDeviceId() : (localStorage.getItem('device_id') || '');
       const { data: devRes, error: devErr } = await supabase.rpc('bind_or_verify_device', { p_device_id: devId });
       if (devErr || !devRes?.ok) {
@@ -124,6 +132,13 @@ async function autoLogin() {
     if (data?.session) {
       const { data: isAdm } = await supabase.rpc('is_admin');
       if (!isAdm) {
+        if (typeof checkStudentBrowserCompliance === 'function') {
+          const bCheck = await checkStudentBrowserCompliance();
+          if (!bCheck.ok) {
+            await supabase.auth.signOut();
+            return;
+          }
+        }
         const devId = typeof getOrCreateDeviceId === 'function' ? getOrCreateDeviceId() : (localStorage.getItem('device_id') || '');
         const { data: devRes } = await supabase.rpc('bind_or_verify_device', { p_device_id: devId });
         if (devRes?.ok) {

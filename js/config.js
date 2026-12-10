@@ -50,6 +50,75 @@ function formatVnd(amount) {
   return n.toLocaleString('vi-VN') + 'đ';
 }
 
+// Chỉ cho phép sinh viên dùng trình duyệt Chrome hoặc Safari (chặn Zalo/FB in-app & trình duyệt phụ)
+function checkAllowedStudentBrowser(uaOverride) {
+  const ua = String(uaOverride || (typeof navigator !== 'undefined' ? navigator.userAgent : '') || '');
+  const isInApp = /Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|BytedanceWebview|;\s*wv\)/i.test(ua);
+  if (isInApp) {
+    return {
+      ok: false,
+      code: 'IN_APP_BROWSER',
+      message: 'Không dùng trình duyệt trong Zalo/Messenger/Facebook. Vui lòng bấm mở bằng trình duyệt Chrome hoặc Safari.'
+    };
+  }
+  const isBlockedOther = /Edg\/|EdgA\/|EdgiOS\/|OPR\/|Opera|Firefox|FxiOS|CocCoc|coc_coc|SamsungBrowser|UCBrowser|MiuiBrowser|YaBrowser|DuckDuckGo|Vivaldi/i.test(ua);
+  if (isBlockedOther) {
+    return {
+      ok: false,
+      code: 'UNSUPPORTED_BROWSER',
+      message: 'Hệ thống chỉ hỗ trợ trình duyệt Chrome hoặc Safari cho sinh viên. Vui lòng chuyển sang Chrome/Safari.'
+    };
+  }
+  const isChrome = /Chrome\/|CriOS\//i.test(ua);
+  const isSafari = /Safari\//i.test(ua) && /AppleWebKit/i.test(ua) && !isChrome;
+  if (!isChrome && !isSafari) {
+    return {
+      ok: false,
+      code: 'UNSUPPORTED_BROWSER',
+      message: 'Hệ thống chỉ hỗ trợ trình duyệt Chrome hoặc Safari cho sinh viên. Vui lòng mở bằng Chrome hoặc Safari.'
+    };
+  }
+  return { ok: true, browser: isChrome ? 'Chrome' : 'Safari' };
+}
+
+// Phát hiện chế độ Ẩn danh (Incognito / Private Mode) trên Chrome & Safari
+async function detectPrivateBrowsingMode() {
+  try {
+    const testKey = '__lh_priv_test__';
+    localStorage.setItem(testKey, '1');
+    localStorage.removeItem(testKey);
+  } catch (e) {
+    return true;
+  }
+
+  try {
+    if (navigator.storage && typeof navigator.storage.estimate === 'function') {
+      const est = await navigator.storage.estimate();
+      const quota = Number(est?.quota || 0);
+      // Chrome/Safari chế độ ẩn danh giới hạn storage quota thấp bất thường (< 400 MB)
+      if (quota > 0 && quota < 400 * 1024 * 1024) {
+        return true;
+      }
+    }
+  } catch (e) {}
+
+  return false;
+}
+
+async function checkStudentBrowserCompliance() {
+  const b = checkAllowedStudentBrowser();
+  if (!b.ok) return b;
+  const isPrivate = await detectPrivateBrowsingMode();
+  if (isPrivate) {
+    return {
+      ok: false,
+      code: 'PRIVATE_MODE',
+      message: 'Không cho phép đăng nhập ở chế độ Ẩn danh (Incognito / Private). Vui lòng mở tab Chrome hoặc Safari thường.'
+    };
+  }
+  return { ok: true, browser: b.browser };
+}
+
 // Escape dữ liệu từ DB trước khi chèn vào innerHTML (chống XSS)
 function escapeHtml(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

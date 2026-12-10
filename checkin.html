@@ -1016,7 +1016,7 @@ body.student-menu-open { overflow: hidden; }
 </style>
 <script src="js/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/config.js?v=10"></script>
+<script src="js/config.js?v=11"></script>
 </head>
 <body>
 <div class="bg-grid"></div>
@@ -1415,6 +1415,15 @@ async function loadProfile(){
   if (hdrLogout) hdrLogout.style.display = currentUserIsAdmin ? '' : 'none';
 
   if (!currentUserIsAdmin) {
+    if (typeof checkStudentBrowserCompliance === 'function') {
+      const bCheck = await checkStudentBrowserCompliance();
+      if (!bCheck.ok) {
+        await supabase.auth.signOut();
+        showResult('error', '🚫 ' + escapeHtml(bCheck.message));
+        setTimeout(() => { location.replace('index.html'); }, 2500);
+        return false;
+      }
+    }
     const { data: devRes, error: devErr } = await supabase.rpc('bind_or_verify_device', { p_device_id: deviceId });
     if (devErr || !devRes?.ok) {
       await supabase.auth.signOut();
