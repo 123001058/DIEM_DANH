@@ -129,34 +129,55 @@ async function submitLogin() {
 async function autoLogin() {
   try {
     const { data } = await supabase.auth.getSession();
-    if (data?.session) {
-      const { data: isAdm } = await supabase.rpc('is_admin');
-      if (!isAdm) {
-        if (typeof checkStudentBrowserCompliance === 'function') {
-          const bCheck = await checkStudentBrowserCompliance();
-          if (!bCheck.ok) {
-            await supabase.auth.signOut();
-            return;
-          }
-        }
-        const devId = typeof getOrCreateDeviceId === 'function' ? getOrCreateDeviceId() : (localStorage.getItem('device_id') || '');
-        const { data: devRes } = await supabase.rpc('bind_or_verify_device', { p_device_id: devId });
-        if (devRes?.ok) {
-          // Sinh viên đã đăng nhập: tự vào thẳng trang điểm danh, không cần đăng nhập lại
-          const qs = window.location.search || '';
-          location.replace('checkin.html' + qs);
-          return;
-        } else {
-          await supabase.auth.signOut();
-          return;
-        }
-      }
-      const btn = document.getElementById('btnOpenLogin');
-      if (btn) {
-        btn.innerHTML = '🛠️ Vào trang quản trị →';
-        btn.onclick = () => { location.href = 'admin.html'; };
+    if (!data?.session) return;
+
+    const { data: isAdm, error: admErr } = await supabase.rpc('is_admin');
+    if (admErr) {
+      // Lỗi mạng tạm thời: KHÔNG signOut, giữ nguyên phiên để lần sau không mất đăng nhập
+      console.warn('[autoLogin] is_admin transient error:', admErr);
+      return;
+    }
+
+    if (isAdm) {
+      // Admin đã đăng nhập sẵn -> tự vào thẳng trang quản trị, không cần đăng nhập lại
+      location.replace('admin.html');
+      return;
+    }
+
+    if (typeof checkStudentBrowserCompliance === 'function') {
+      const bCheck = await checkStudentBrowserCompliance();
+      if (!bCheck.ok) {
+        await supabase.auth.signOut();
+        openLogin();
+        const err = document.getElementById('errBox');
+        if (err) err.innerText = bCheck.message;
+        return;
       }
     }
+
+    const devId = typeof getOrCreateDeviceId === 'function' ? getOrCreateDeviceId() : (localStorage.getItem('device_id') || '');
+    const { data: devRes, error: devErr } = await supabase.rpc('bind_or_verify_device', { p_device_id: devId });
+    if (devErr) {
+      // Lỗi mạng tạm thời -> vẫn vào checkin.html, tuyệt đối không xóa session
+      const qs = window.location.search || '';
+      location.replace('checkin.html' + qs);
+      return;
+    }
+    if (devRes?.ok) {
+      const qs = window.location.search || '';
+      location.replace('checkin.html' + qs);
+      return;
+    }
+    if (devRes?.code === 'ACCOUNT_BOUND_OTHER_DEVICE' || devRes?.code === 'DEVICE_BOUND_OTHER') {
+      await supabase.auth.signOut();
+      openLogin();
+      const err = document.getElementById('errBox');
+      if (err) err.innerText = devRes.message || 'Thiết bị không khớp với tài khoản đã khóa.';
+      return;
+    }
+    // Các trường hợp khác không rõ: vẫn giữ session và vào checkin.html
+    const qs = window.location.search || '';
+    location.replace('checkin.html' + qs);
   } catch (e) {
     console.warn('[autoLogin]', e);
   }

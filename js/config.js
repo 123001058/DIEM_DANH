@@ -95,8 +95,8 @@ async function detectPrivateBrowsingMode() {
     if (navigator.storage && typeof navigator.storage.estimate === 'function') {
       const est = await navigator.storage.estimate();
       const quota = Number(est?.quota || 0);
-      // Chrome/Safari chế độ ẩn danh giới hạn storage quota thấp bất thường (< 400 MB)
-      if (quota > 0 && quota < 400 * 1024 * 1024) {
+      // Chrome/Safari chế độ ẩn danh giới hạn storage quota thấp bất thường (< 150 MB)
+      if (quota > 0 && quota < 150 * 1024 * 1024) {
         return true;
       }
     }
