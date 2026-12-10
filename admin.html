@@ -454,7 +454,10 @@
               <div class="thead-block">
                 <div class="thead-top">
                   <div>
-                    <div class="thead-title">Danh sách sinh viên</div>
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+                      <div class="thead-title" style="margin:0">Danh sách sinh viên</div>
+                      <span id="sessionTotalFineBadge" style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800;background:#dcfce7;color:#166534;border:1px solid #bbf7d0">💰 Tổng phạt: 0đ</span>
+                    </div>
                     <div class="filters" id="filters">
                       <button class="filter active" data-status="all">Tất cả <span class="count">0</span></button>
                       <button class="filter" data-status="present">Có mặt <span class="count">0</span></button>
@@ -470,6 +473,7 @@
                       <input type="text" id="searchInput" placeholder="Tìm tên hoặc MSSV..." aria-label="Tìm sinh viên theo tên hoặc MSSV">
                     </div>
                     <button class="btn btn-secondary" onclick="syncApprovedLeavesToSession(true)" title="Đồng bộ danh sách đơn xin nghỉ phép đã duyệt hôm nay vào phiên điểm danh">🔄 Đồng bộ đơn nghỉ</button>
+                    <button class="btn" style="background:#16a34a;color:#fff;border:none" onclick="exportPastSessionExcel(currentSession?.id, this)" title="Xuất bảng điểm danh & tiền phạt ra file Excel (.xlsx)">📊 Xuất Excel</button>
                     <button class="btn" style="background:#0ea5e9;color:#fff;border:none" onclick="copyAttendanceList()">📋 Copy</button>
                     <button class="btn btn-danger" onclick="confirmMarkAllAbsent()">✗ Vắng tất cả</button>
                     <button class="btn btn-success" onclick="confirmMarkAllPresent()">✓ Có mặt tất cả</button>
@@ -480,7 +484,7 @@
               <div class="tbl-wrap">
                 <div class="tbl-scroll">
                   <table>
-                    <thead><tr><th style="width:23%">Sinh viên</th><th style="width:12%">MSSV</th><th style="width:16%">Trạng thái</th><th style="width:12%">Thời gian</th><th style="width:21%">Lịch học (TKB ME)</th><th style="width:16%">Ghi chú</th></tr></thead>
+                    <thead><tr><th style="width:22%">Sinh viên</th><th style="width:15%">Trạng thái</th><th style="width:9%">Giờ vào</th><th style="width:13%">Checkout</th><th style="width:11%">Tiền phạt</th><th style="width:16%">Lịch học (TKB ME)</th><th style="width:14%">Ghi chú</th></tr></thead>
                     <tbody id="studentTbody"></tbody>
                   </table>
                 </div>
@@ -2852,9 +2856,9 @@
 <script src="js/admin/admin.core.js?v=8"></script>
 <script src="js/admin/admin.leave.js?v=7"></script>
 <script src="js/admin/admin.schedules.js?v=2"></script>
-<script src="js/admin/admin.tasks.js?v=7"></script>
-<script src="js/admin/admin.students.js?v=6"></script>
-<script src="js/admin/admin.attendance.js?v=2"></script>
+<script src="js/admin/admin.tasks.js?v=8"></script>
+<script src="js/admin/admin.students.js?v=7"></script>
+<script src="js/admin/admin.attendance.js?v=3"></script>
 <script src="js/admin/admin.face.js?v=21"></script>
 <script src="js/admin/admin.performance.calc.js?v=1"></script>
 <script src="js/admin/admin.performance.js?v=2"></script>

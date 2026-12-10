@@ -1832,6 +1832,157 @@ function applyAttendanceExportRowFill(worksheet, rowIndex, status, category, col
   }
 }
 
+function styleAttendanceWorksheet(worksheet, opts) {
+  const {
+    colCount,
+    titleRowIdx = 0,
+    metaRowIndices = [],
+    headerRowIdx = 4,
+    dataStartIdx = 5,
+    dataEndIdx = 4,
+    totalRowIdx = null,
+    centerCols = [],
+    moneyCols = [],
+    wrapCols = [],
+    totalFineColIdx = null,
+    rowStates = []
+  } = opts;
+
+  const thinBorder = {
+    top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+    bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+    left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+    right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+  };
+
+  // Merge & style Title Banner
+  worksheet['!merges'] = worksheet['!merges'] || [];
+  if (colCount > 1) {
+    worksheet['!merges'].push({ s: { r: titleRowIdx, c: 0 }, e: { r: titleRowIdx, c: colCount - 1 } });
+  }
+  for (let c = 0; c < colCount; c++) {
+    const addr = XLSX.utils.encode_cell({ r: titleRowIdx, c });
+    if (!worksheet[addr]) worksheet[addr] = { t: 's', v: '' };
+    worksheet[addr].s = {
+      font: { name: 'Arial', sz: 13, bold: true, color: { rgb: 'FFFFFF' } },
+      fill: { patternType: 'solid', fgColor: { rgb: '1E3A5F' } },
+      alignment: { horizontal: 'center', vertical: 'center' }
+    };
+  }
+
+  // Meta / Summary rows
+  metaRowIndices.forEach(rIdx => {
+    for (let c = 0; c < colCount; c++) {
+      const addr = XLSX.utils.encode_cell({ r: rIdx, c });
+      if (!worksheet[addr]) continue;
+      const isLabel = typeof worksheet[addr].v === 'string' && worksheet[addr].v.endsWith(':');
+      worksheet[addr].s = {
+        font: { name: 'Arial', sz: 10, bold: isLabel || c === 0, color: { rgb: '1E293B' } },
+        fill: { patternType: 'solid', fgColor: { rgb: 'F1F5F9' } },
+        alignment: { horizontal: isLabel ? 'right' : 'left', vertical: 'center' }
+      };
+    }
+  });
+
+  // Table Header row
+  for (let c = 0; c < colCount; c++) {
+    const addr = XLSX.utils.encode_cell({ r: headerRowIdx, c });
+    if (!worksheet[addr]) worksheet[addr] = { t: 's', v: '' };
+    worksheet[addr].s = {
+      font: { name: 'Arial', sz: 10.5, bold: true, color: { rgb: 'FFFFFF' } },
+      fill: { patternType: 'solid', fgColor: { rgb: '2563EB' } },
+      alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+      border: thinBorder
+    };
+  }
+
+  // Data rows
+  for (let r = dataStartIdx; r <= dataEndIdx; r++) {
+    const meta = rowStates[r - dataStartIdx] || {};
+    const isEven = (r - dataStartIdx) % 2 === 1;
+    let fillRgb = isEven ? 'F8FAFC' : 'FFFFFF';
+    if (meta.status === 'vắng không phép') fillRgb = 'F4CCCC';
+    else if (meta.status === 'đi muộn') fillRgb = 'FFF2CC';
+    else if (meta.category === 'Học trường' || meta.category === 'Lịch ngoài') fillRgb = 'D9EAD3';
+
+    for (let c = 0; c < colCount; c++) {
+      const addr = XLSX.utils.encode_cell({ r, c });
+      if (!worksheet[addr]) worksheet[addr] = { t: 's', v: '' };
+      const isMoney = moneyCols.includes(c);
+      const isCenter = centerCols.includes(c);
+      const isWrap = wrapCols.includes(c);
+      const isFinePositive = isMoney && Number(worksheet[addr].v || 0) > 0;
+      if (isMoney && typeof worksheet[addr].v === 'number') {
+        worksheet[addr].z = '#,##0';
+      }
+      worksheet[addr].s = {
+        font: {
+          name: 'Arial',
+          sz: 10,
+          bold: (c === totalFineColIdx && isFinePositive),
+          color: { rgb: isFinePositive ? 'B91C1C' : '0F172A' }
+        },
+        fill: { patternType: 'solid', fgColor: { rgb: fillRgb } },
+        alignment: {
+          horizontal: isMoney ? 'right' : (isCenter ? 'center' : 'left'),
+          vertical: 'center',
+          wrapText: isWrap
+        },
+        border: thinBorder
+      };
+    }
+  }
+
+  // Totals row
+  if (totalRowIdx !== null) {
+    for (let c = 0; c < colCount; c++) {
+      const addr = XLSX.utils.encode_cell({ r: totalRowIdx, c });
+      if (!worksheet[addr]) worksheet[addr] = { t: 's', v: '' };
+      const isMoney = moneyCols.includes(c);
+      if (isMoney && typeof worksheet[addr].v === 'number') {
+        worksheet[addr].z = '#,##0';
+      }
+      worksheet[addr].s = {
+        font: {
+          name: 'Arial',
+          sz: 10.5,
+          bold: true,
+          color: { rgb: (c === totalFineColIdx && Number(worksheet[addr].v || 0) > 0) ? 'B91C1C' : '1E3A8A' }
+        },
+        fill: { patternType: 'solid', fgColor: { rgb: 'DBEAFE' } },
+        alignment: { horizontal: isMoney ? 'right' : (c <= 2 ? 'center' : 'left'), vertical: 'center' },
+        border: {
+          top: { style: 'medium', color: { rgb: '2563EB' } },
+          bottom: { style: 'medium', color: { rgb: '2563EB' } },
+          left: thinBorder.left,
+          right: thinBorder.right
+        }
+      };
+    }
+  }
+
+  // Row heights
+  const rowsMeta = [];
+  rowsMeta[titleRowIdx] = { hpt: 28 };
+  metaRowIndices.forEach(idx => { rowsMeta[idx] = { hpt: 20 }; });
+  rowsMeta[headerRowIdx] = { hpt: 26 };
+  for (let r = dataStartIdx; r <= dataEndIdx; r++) rowsMeta[r] = { hpt: 22 };
+  if (totalRowIdx !== null) rowsMeta[totalRowIdx] = { hpt: 25 };
+  worksheet['!rows'] = rowsMeta;
+}
+window.styleAttendanceWorksheet = styleAttendanceWorksheet;
+
+function formatShortClockVn(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '—';
+  return new Intl.DateTimeFormat('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  }).format(d);
+}
+window.formatShortClockVn = formatShortClockVn;
+
 window.exportPastSessionExcel = async function(sid, button) {
   const oldText = button?.innerHTML || '';
   if (button) { button.disabled = true; button.textContent = 'Đang xuất...'; }
@@ -1840,11 +1991,11 @@ window.exportPastSessionExcel = async function(sid, button) {
 
     const [{ data: attData, error: attError }, { data: sessionData }] = await Promise.all([
       supabase.from('attendance')
-        .select('mssv,full_name,status,category,note,created_at')
+        .select('mssv,full_name,status,category,note,created_at,late_minutes,late_fine_vnd,checked_out_at,early_leave,early_leave_fine_vnd,absent_fine_vnd,total_fine_vnd')
         .eq('session_id', sid)
         .order('mssv'),
       supabase.from('sessions')
-        .select('session_name,started_at,is_open')
+        .select('session_name,started_at,is_open,checkout_start_at')
         .eq('id', sid)
         .maybeSingle()
     ]);
@@ -1853,7 +2004,7 @@ window.exportPastSessionExcel = async function(sid, button) {
 
     const session = sessionData || window._todaySessionsMap?.[sid] || {};
     const sessionName = session.session_name || 'Phiên điểm danh';
-    const startedTime = session.started_at ? new Date(session.started_at).toLocaleString('vi-VN') : '—';
+    const startedTime = session.started_at ? formatPastSessionDateTime(session.started_at) : '—';
 
     const rowsByMssv = new Map((attData || []).map(row => [String(row.mssv), row]));
     const studentByMssv = new Map((students || []).map(student => [String(student.mssv), student]));
@@ -1864,7 +2015,10 @@ window.exportPastSessionExcel = async function(sid, button) {
       String(a.name || a.mssv).localeCompare(String(b.name || b.mssv), 'vi')
     );
 
-    let countPresent = 0, countLate = 0, countExcused = 0, countUnexcused = 0;
+    let countPresent = 0, countLate = 0, countExcused = 0, countUnexcused = 0, countCheckedOut = 0;
+    let sumLateFine = 0, sumEarlyFine = 0, sumAbsentFine = 0, sumTotalFine = 0;
+
+    const rowStates = [];
     const tableRows = studentList.map((student, idx) => {
       const row = rowsByMssv.get(String(student.mssv));
       const st = row?.status || 'Chưa điểm danh';
@@ -1872,15 +2026,38 @@ window.exportPastSessionExcel = async function(sid, button) {
       else if (st === 'đi muộn') countLate++;
       else if (st === 'vắng có phép') countExcused++;
       else if (st === 'vắng không phép') countUnexcused++;
+      if (row?.checked_out_at) countCheckedOut++;
 
+      const fine = typeof computeAttendanceFineSnapshot === 'function'
+        ? computeAttendanceFineSnapshot(row)
+        : { lateMinutes: 0, lateFineVnd: 0, earlyLeave: false, earlyLeaveFineVnd: 0, absentFineVnd: st === 'vắng không phép' ? 100000 : 0, totalFineVnd: st === 'vắng không phép' ? 100000 : 0 };
+
+      sumLateFine += fine.lateFineVnd;
+      sumEarlyFine += fine.earlyLeaveFineVnd;
+      sumAbsentFine += fine.absentFineVnd;
+      sumTotalFine += fine.totalFineVnd;
+
+      const cleanNote = typeof getStudentCleanNote === 'function' ? getStudentCleanNote(row?.note) : (row?.note || '');
+      const checkinClock = (st === 'có mặt' || st === 'đi muộn') && row?.created_at ? formatShortClockVn(row.created_at) : '—';
+      const checkoutClock = row?.checked_out_at
+        ? formatShortClockVn(row.checked_out_at)
+        : (fine.earlyLeave ? 'Về sớm' : ((st === 'có mặt' || st === 'đi muộn') ? 'Chưa CO' : '—'));
+
+      rowStates.push({ status: row?.status, category: row?.category });
       return [
         idx + 1,
         String(student.mssv || ''),
         String(student.name || row?.full_name || student.mssv || ''),
         getAttendanceExportStatus(st, row?.category),
-        (st === 'có mặt' || st === 'đi muộn' || st === 'vắng có phép') && row?.created_at ? formatPastSessionDateTime(row.created_at) : '—',
         getAttendanceExportCategory(row?.category, st),
-        row?.note || '—'
+        checkinClock,
+        checkoutClock,
+        fine.lateMinutes > 0 ? fine.lateMinutes : 0,
+        fine.lateFineVnd,
+        fine.earlyLeaveFineVnd,
+        fine.absentFineVnd,
+        fine.totalFineVnd,
+        cleanNote || '—'
       ];
     });
 
@@ -1888,29 +2065,70 @@ window.exportPastSessionExcel = async function(sid, button) {
     const attended = countPresent + countLate;
     const pRate = totalSv ? Math.round(attended * 100 / totalSv) : 0;
 
+    const totalRow = [
+      '', 'TỔNG CỘNG', `${totalSv} sinh viên`, `Có mặt: ${attended}`, `Đã CO: ${countCheckedOut}`, '', '', '',
+      sumLateFine, sumEarlyFine, sumAbsentFine, sumTotalFine, ''
+    ];
+
     const sheetData = [
-      ['BÁO CÁO ĐIỂM DANH PHIÊN - ĐỘI ROBOCON & XƯỞNG'],
-      ['Tên phiên:', sessionName, 'Thời gian mở:', startedTime, 'Trạng thái:', session.is_open ? 'Đang mở' : 'Đã đóng'],
-      ['Tổng SV:', totalSv, 'Có mặt:', countPresent, 'Đi muộn:', countLate, 'Có phép:', countExcused, 'Không phép:', countUnexcused, 'Tỉ lệ chuyên cần:', pRate + '%'],
+      ['BÁO CÁO ĐIỂM DANH & TIỀN PHẠT PHIÊN — LH-NAVIX ROBOCON'],
+      ['Tên phiên:', sessionName, null, 'Mở phiên:', startedTime, null, 'Trạng thái:', session.is_open ? 'Đang mở' : 'Đã đóng', null, 'Tổng phạt:', sumTotalFine.toLocaleString('vi-VN') + 'đ', null, null],
+      ['Tổng SV:', totalSv, 'Có mặt:', countPresent, 'Đi muộn:', countLate, 'Có phép:', countExcused, 'Vắng K.phép:', countUnexcused, 'Chuyên cần:', pRate + '%', null],
       [],
-      ['STT', 'MSSV', 'Họ và tên', 'Trạng thái', 'Thời gian điểm danh', 'Phân loại', 'Ghi chú'],
-      ...tableRows
+      ['STT', 'MSSV', 'Họ và tên', 'Trạng thái', 'Phân loại', 'Giờ vào', 'Giờ Checkout', 'Trễ (phút)', 'Phạt trễ (đ)', 'Phạt về sớm (đ)', 'Phạt vắng (đ)', 'Tổng phạt (đ)', 'Ghi chú'],
+      ...tableRows,
+      totalRow
     ];
 
     const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
-    worksheet['!cols'] = [{ wch: 6 }, { wch: 15 }, { wch: 28 }, { wch: 18 }, { wch: 22 }, { wch: 14 }, { wch: 30 }];
-    worksheet['!autofilter'] = { ref: 'A5:G' + Math.max(5, sheetData.length) };
-    studentList.forEach((student, idx) => {
-      const row = rowsByMssv.get(String(student.mssv));
-      applyAttendanceExportRowFill(worksheet, 5 + idx, row?.status, row?.category, 7);
+    worksheet['!cols'] = [
+      { wch: 6 },  // STT
+      { wch: 14 }, // MSSV
+      { wch: 26 }, // Họ và tên
+      { wch: 17 }, // Trạng thái
+      { wch: 13 }, // Phân loại
+      { wch: 12 }, // Giờ vào
+      { wch: 13 }, // Giờ Checkout
+      { wch: 11 }, // Trễ (phút)
+      { wch: 14 }, // Phạt trễ
+      { wch: 16 }, // Phạt về sớm
+      { wch: 14 }, // Phạt vắng
+      { wch: 16 }, // Tổng phạt
+      { wch: 30 }  // Ghi chú
+    ];
+    worksheet['!merges'] = [
+      { s: { r: 1, c: 1 }, e: { r: 1, c: 2 } },
+      { s: { r: 1, c: 4 }, e: { r: 1, c: 5 } },
+      { s: { r: 1, c: 7 }, e: { r: 1, c: 8 } },
+      { s: { r: 1, c: 10 }, e: { r: 1, c: 12 } }
+    ];
+    const dataStartIdx = 5;
+    const dataEndIdx = 5 + tableRows.length - 1;
+    const totalRowIdx = 5 + tableRows.length;
+    worksheet['!autofilter'] = { ref: 'A5:M' + Math.max(5, dataEndIdx + 1) };
+
+    styleAttendanceWorksheet(worksheet, {
+      colCount: 13,
+      titleRowIdx: 0,
+      metaRowIndices: [1, 2],
+      headerRowIdx: 4,
+      dataStartIdx,
+      dataEndIdx,
+      totalRowIdx,
+      centerCols: [0, 1, 3, 4, 5, 6, 7],
+      moneyCols: [8, 9, 10, 11],
+      wrapCols: [12],
+      totalFineColIdx: 11,
+      rowStates
     });
+
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Điểm danh');
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Điểm danh & Phạt');
 
     const safeName = sessionName.replace(/[<>:\"\/\\|?*]/g, '_').slice(0, 60);
     const dateStamp = session.started_at ? new Date(session.started_at).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
     XLSX.writeFile(workbook, `DiemDanh_${safeName}_${dateStamp}.xlsx`);
-    toast('ok', 'Đã xuất file Excel', `Đã tải về file "DiemDanh_${safeName}_${dateStamp}.xlsx".`);
+    toast('ok', 'Đã xuất file Excel', `Đã tải về "DiemDanh_${safeName}_${dateStamp}.xlsx" (Tổng phạt: ${sumTotalFine.toLocaleString('vi-VN')}đ).`);
   } catch (error) {
     toast('err', 'Xuất Excel thất bại', error.message || 'Không tạo được file .xlsx.');
   } finally {

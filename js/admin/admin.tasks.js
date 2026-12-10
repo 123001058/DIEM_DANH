@@ -1593,11 +1593,11 @@ async function loadAttendance(){
       cleanNote = '';
     }
     const cat = r.category || '';
-    // Hiển thị thời gian điểm danh thực tế (ưu tiên thời điểm đổi trạng thái gần nhất trong audit log)
-    const effectiveTime = latestAuditMap[r.mssv] || r.created_at;
+    // Giữ nguyên r.created_at làm Giờ vào thực tế (không dùng audit log đổi trạng thái đè lên giờ vào)
     attendanceMap[r.mssv] = {
       status: r.status,
-      time: effectiveTime ? fmtClock(new Date(effectiveTime)) : '—',
+      time: r.created_at ? fmtClock(new Date(r.created_at)) : '—',
+      createdAt: r.created_at || null,
       editedAt: latestAuditMap[r.mssv] || null,
       category: cat,
       note: cleanNote,
@@ -1861,10 +1861,35 @@ function isStudentNotCheckedOut(a) {
   return (a.status === 'có mặt' || a.status === 'đi muộn') && !a.checkedOutAt;
 }
 
+function computeAttendanceFineSnapshot(a) {
+  const st = a?.status || 'unmarked';
+  if (st === 'vắng có phép') {
+    return { lateMinutes: 0, lateFineVnd: 0, earlyLeave: false, earlyLeaveFineVnd: 0, absentFineVnd: 0, totalFineVnd: 0, reasons: [] };
+  }
+  if (st === 'vắng không phép') {
+    return { lateMinutes: 0, lateFineVnd: 0, earlyLeave: false, earlyLeaveFineVnd: 0, absentFineVnd: 100000, totalFineVnd: 100000, reasons: ['Vắng K.phép'] };
+  }
+  const lateMinutes = Math.max(0, Number(a?.lateMinutes ?? a?.late_minutes ?? 0));
+  let lateFineVnd = Math.max(0, Number(a?.lateFineVnd ?? a?.late_fine_vnd ?? 0));
+  if (st === 'đi muộn' && lateFineVnd === 0 && lateMinutes > 0) {
+    lateFineVnd = lateMinutes <= 30 ? lateMinutes * 1000 : 50000;
+  }
+  const earlyLeave = !!(a?.earlyLeave ?? a?.early_leave);
+  const earlyLeaveFineVnd = earlyLeave ? Math.max(50000, Number(a?.earlyLeaveFineVnd ?? a?.early_leave_fine_vnd ?? 50000)) : 0;
+  const computedTotal = Math.min(100000, lateFineVnd + earlyLeaveFineVnd);
+  const storedTotal = Math.max(0, Number(a?.totalFineVnd ?? a?.total_fine_vnd ?? 0));
+  const totalFineVnd = Math.min(100000, Math.max(computedTotal, storedTotal));
+  const reasons = [];
+  if (lateFineVnd > 0) reasons.push(lateMinutes > 0 ? `Trễ +${lateMinutes}p` : 'Đi muộn');
+  if (earlyLeaveFineVnd > 0) reasons.push('Về sớm');
+  return { lateMinutes, lateFineVnd, earlyLeave, earlyLeaveFineVnd, absentFineVnd: 0, totalFineVnd, reasons };
+}
+window.computeAttendanceFineSnapshot = computeAttendanceFineSnapshot;
+
 function updateStats(){
   const activeStudents = students.filter(s => s.is_active !== false);
   const total = activeStudents.length;
-  let present = 0, late = 0, excused = 0, absent = 0, notCheckedOut = 0;
+  let present = 0, late = 0, excused = 0, absent = 0, notCheckedOut = 0, totalFineSum = 0;
   activeStudents.forEach(s => {
     const a = attendanceMap[s.mssv];
     if (a && a.status === 'có mặt') present++;
@@ -1872,6 +1897,7 @@ function updateStats(){
     else if (a && a.status === 'vắng có phép') excused++;
     else absent++; // Chưa điểm danh hoặc vắng không phép tính hết vào vắng k phép
     if (isStudentNotCheckedOut(a)) notCheckedOut++;
+    totalFineSum += computeAttendanceFineSnapshot(a).totalFineVnd;
   });
 
   const fAll = document.querySelector('.filter[data-status="all"] .count');
@@ -1888,11 +1914,35 @@ function updateStats(){
   if (fExc) fExc.textContent = excused;
   const fUnm = document.querySelector('.filter[data-status="unmarked"]');
   if (fUnm) fUnm.style.display = 'none';
+
+  const fineBadge = document.getElementById('sessionTotalFineBadge');
+  if (fineBadge) {
+    const fmtFine = typeof formatVnd === 'function' ? formatVnd(totalFineSum) : (totalFineSum.toLocaleString('vi-VN') + 'đ');
+    if (totalFineSum > 0) {
+      fineBadge.textContent = '💰 Tổng phạt phiên: ' + fmtFine;
+      fineBadge.style.background = '#fef2f2';
+      fineBadge.style.color = '#b91c1c';
+      fineBadge.style.borderColor = '#fecaca';
+    } else {
+      fineBadge.textContent = '✅ Tổng phạt phiên: 0đ';
+      fineBadge.style.background = '#dcfce7';
+      fineBadge.style.color = '#166534';
+      fineBadge.style.borderColor = '#bbf7d0';
+    }
+  }
 }
 
 function getStudentCleanNote(note) {
   if (!note) return '';
   let clean = String(note).trim();
+  clean = clean
+    .replace(/\s*·?\s*Admin checkout\s*\d{1,2}:\d{2}/gi, '')
+    .replace(/\s*·?\s*Checkout(\s+AI)?(\s+lúc)?\s*\d{1,2}:\d{2}/gi, '')
+    .replace(/\s*·?\s*Về sớm\s*\/\s*không checkout\s*\(\+50\.000đ\)/gi, '')
+    .replace(/^\s*Chưa điểm danh\s*\(tự động đóng phiên\)\s*·?\s*/i, '')
+    .replace(/^\s*Vắng không phép\s*\(phạt 100\.000đ\)\s*·?\s*/i, '')
+    .replace(/^\s*·\s*|\s*·\s*$/g, '')
+    .trim();
   if (clean === 'Không có dữ liệu tham gia' || 
       clean === 'Camera ESP32 điểm danh AI' || 
       clean.startsWith('Camera ESP32') || 
@@ -1904,6 +1954,7 @@ function getStudentCleanNote(note) {
   }
   return clean;
 }
+window.getStudentCleanNote = getStudentCleanNote;
 
 function getStudentScheduleCellHtml(mssv) {
   const info = window._todayStudentScheduleMap ? window._todayStudentScheduleMap[mssv] : null;
@@ -2020,7 +2071,7 @@ function renderTable(){
   const page = list.slice(start, start + pageSize);
   const tbody = document.getElementById('studentTbody');
   if (!page.length){
-    tbody.innerHTML = '<tr><td colspan="6"><div class="tbl-empty"><div class="tbl-empty-icon">🔍</div><b>Không có sinh viên nào</b><span>Thử đổi bộ lọc hoặc từ khoá.</span></div></td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7"><div class="tbl-empty"><div class="tbl-empty-icon">🔍</div><b>Không có sinh viên nào</b><span>Thử đổi bộ lọc hoặc từ khoá.</span></div></td></tr>';
   } else {
     tbody.innerHTML = page.map(s => {
       const a = attendanceMap[s.mssv];
@@ -2031,23 +2082,46 @@ function renderTable(){
       const methodRow = renderAttendanceMethodBadge(a);
       const schedColHtml = getStudentScheduleCellHtml(s.mssv);
       const cleanNote = getStudentCleanNote(a?.note);
-      const coBadge = a?.checkedOutAt
-        ? `<div style="margin-top:3px;font-size:10.5px;font-weight:700;color:#15803d">🚪 Checkout ${fmtClock(new Date(a.checkedOutAt))}</div>`
-        : (a?.earlyLeave ? '<div style="margin-top:3px;font-size:10.5px;font-weight:700;color:#b91c1c">⚠️ Về sớm (chưa checkout)</div>' : '');
-      const manualCoBtn = isStudentNotCheckedOut(a)
-        ? `<div style="margin-top:4px"><button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:10.5px;font-weight:800;border-radius:6px;background:#dcfce7;color:#15803d;border:1px solid #86efac;cursor:pointer" onclick="adminManualCheckout('${escapeJsAttr(s.mssv)}', '${escapeJsAttr(s.name)}')" title="Xác nhận Checkout 1 chạm cho sinh viên">✓ CO</button></div>`
-        : '';
-      const fineVal = Number(a?.totalFineVnd || (rawStatus === 'vắng không phép' ? 100000 : 0));
-      const fineBadge = fineVal > 0
-        ? `<span style="display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:10.5px;font-weight:800;margin-left:4px">💰 ${formatVnd(fineVal)}</span>`
-        : '';
+      const fine = computeAttendanceFineSnapshot(a);
+      const fmtFine = typeof formatVnd === 'function' ? formatVnd(fine.totalFineVnd) : (fine.totalFineVnd.toLocaleString('vi-VN') + 'đ');
+
+      // Cột Giờ vào: chỉ hiện cho sinh viên có mặt / đi muộn (hoặc có phép)
+      const checkinTimeHtml = (rawStatus === 'có mặt' || rawStatus === 'đi muộn')
+        ? `<div class="td-mono" style="font-weight:700;color:var(--text)">${escapeHtml(a?.time || '—')}</div>` +
+          (fine.lateMinutes > 0 ? `<div style="margin-top:2px;font-size:10.5px;font-weight:700;color:#b45309">Trễ +${fine.lateMinutes}p</div>` : '')
+        : '<span style="color:var(--muted)">—</span>';
+
+      // Cột Checkout riêng biệt: rõ giờ ra + nút ✕ hoàn tác hoặc nút ✓ CO 1 chạm
+      let checkoutCellHtml = '<span style="color:var(--muted)">—</span>';
+      if (rawStatus === 'có mặt' || rawStatus === 'đi muộn') {
+        if (a?.checkedOutAt) {
+          checkoutCellHtml =
+            `<div style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap">` +
+              `<span class="td-mono" style="display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:6px;background:#dcfce7;color:#15803d;border:1px solid #bbf7d0;font-size:11px;font-weight:800">✓ ${fmtClock(new Date(a.checkedOutAt))}</span>` +
+              `<button type="button" onclick="adminUndoCheckout('${escapeJsAttr(s.mssv)}', '${escapeJsAttr(s.name)}')" title="Hoàn tác Checkout (nếu bấm nhầm)" style="padding:2px 5px;font-size:10px;line-height:1;border-radius:5px;border:1px solid var(--border-strong);background:var(--surface);color:var(--muted);cursor:pointer">✕</button>` +
+            `</div>`;
+        } else {
+          const earlyTag = fine.earlyLeave
+            ? '<div style="margin-bottom:3px;font-size:10.5px;font-weight:800;color:#b91c1c">⚠️ Về sớm</div>'
+            : '';
+          checkoutCellHtml = earlyTag +
+            `<button type="button" class="btn btn-sm" style="padding:3px 9px;font-size:11px;font-weight:800;border-radius:6px;background:#dcfce7;color:#15803d;border:1px solid #86efac;cursor:pointer" onclick="adminManualCheckout('${escapeJsAttr(s.mssv)}', '${escapeJsAttr(s.name)}')" title="Xác nhận Checkout 1 chạm cho sinh viên">✓ CO</button>`;
+        }
+      }
+
+      // Cột Tiền phạt riêng biệt
+      const fineCellHtml = fine.totalFineVnd > 0
+        ? `<div><span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:11.5px;font-weight:800">${fmtFine}</span>` +
+          (fine.reasons.length ? `<div style="margin-top:2px;font-size:10px;font-weight:600;color:#991b1b">${escapeHtml(fine.reasons.join(' + '))}</div>` : '') +
+          `</div>`
+        : `<span style="font-size:11.5px;font-weight:700;color:var(--muted)">0đ</span>`;
+
       const noteHtml = cleanNote
-        ? `<span style="font-size:11.5px;color:var(--text);font-weight:600;word-break:break-word" title="${escapeHtml(cleanNote)}">📝 ${escapeHtml(cleanNote)}</span>${fineBadge}`
-        : (fineBadge || `<span style="font-size:11px;color:var(--muted);font-style:italic">—</span>`);
+        ? `<span style="font-size:11.5px;color:var(--text);font-weight:600;word-break:break-word" title="${escapeHtml(cleanNote)}">📝 ${escapeHtml(cleanNote)}</span>`
+        : `<span style="font-size:11px;color:var(--muted);font-style:italic">—</span>`;
 
       return '<tr>' +
-        '<td><div class="student-cell"><div class="avt">' + s.name.trim().slice(-1) + '</div><div><div class="td-name">' + escapeHtml(s.name) + '</div>' + methodRow + resetRequestLabel + '</div></div></td>' +
-        '<td class="td-mono">' + escapeHtml(s.mssv) + resetRequestLabel + '</td>' +
+        '<td><div class="student-cell"><div class="avt">' + s.name.trim().slice(-1) + '</div><div><div class="td-name">' + escapeHtml(s.name) + '</div><div class="td-mono" style="font-size:11px;color:var(--muted);margin-top:1px">' + escapeHtml(s.mssv) + '</div>' + methodRow + resetRequestLabel + '</div></div></td>' +
         '<td><select class="status-select ' + selClass + '" onchange="promptChangeStatus(\'' + s.mssv + '\', this.value, this)">' +
           (rawStatus==='unmarked' ? '<option value="" selected disabled>— Chọn —</option>' : '') +
           '<option value="có mặt" ' + (rawStatus==='có mặt'?'selected':'') + '>Có mặt</option>' +
@@ -2055,7 +2129,9 @@ function renderTable(){
           '<option value="vắng có phép" ' + (rawStatus==='vắng có phép'?'selected':'') + '>Vắng có phép</option>' +
           '<option value="vắng không phép" ' + (rawStatus==='vắng không phép'?'selected':'') + '>Vắng không phép</option>' +
         '</select></td>' +
-        '<td class="td-mono">' + (a?.time || '—') + coBadge + manualCoBtn + '</td>' +
+        '<td>' + checkinTimeHtml + '</td>' +
+        '<td>' + checkoutCellHtml + '</td>' +
+        '<td>' + fineCellHtml + '</td>' +
         '<td>' + schedColHtml + '</td>' +
         '<td><div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' +
           '<div style="flex:1;min-width:0">' + noteHtml + '</div>' +
@@ -2111,6 +2187,40 @@ async function adminManualCheckout(mssv, name) {
   }
 }
 window.adminManualCheckout = adminManualCheckout;
+
+async function adminUndoCheckout(mssv, name) {
+  const sid = currentSession?.id;
+  if (!sid) return;
+  if (!mssv || _manualCheckoutPending.has(mssv)) return;
+  if (!confirm(`Hoàn tác trạng thái Checkout của ${name || mssv}?`)) return;
+  _manualCheckoutPending.add(mssv);
+  try {
+    const { data, error } = await supabase.rpc('admin_undo_checkout', {
+      p_session_id: String(sid),
+      p_mssv: mssv
+    });
+    if (error || !data?.ok) {
+      toast('err', 'Hoàn tác thất bại', data?.message || error?.message || 'Không thể hủy Checkout.');
+      return;
+    }
+    if (attendanceMap[mssv]) {
+      attendanceMap[mssv].checkedOutAt = null;
+      attendanceMap[mssv].earlyLeave = !!data.early_leave;
+      attendanceMap[mssv].earlyLeaveFineVnd = Number(data.early_leave_fine_vnd || 0);
+      attendanceMap[mssv].totalFineVnd = Number(data.total_fine_vnd || 0);
+      if (typeof data.note === 'string') attendanceMap[mssv].note = data.note;
+    }
+    toast('info', 'Đã hủy Checkout', `Đã hoàn tác Checkout cho ${name || mssv}.`);
+    renderAll();
+    await loadAttendance();
+    renderAll();
+  } catch (e) {
+    toast('err', 'Lỗi kết nối', e.message || 'Không thể kết nối máy chủ.');
+  } finally {
+    _manualCheckoutPending.delete(mssv);
+  }
+}
+window.adminUndoCheckout = adminUndoCheckout;
 let _openingSession = false; // chặn bấm nút "Mở phiên" nhiều lần tạo phiên rác
 async function openSession(){
   if (_openingSession) return;
@@ -2423,14 +2533,19 @@ async function executeStatusChange(){
     saveErrorMsg = eRpc.message;
   }
 
-  // 2. Luôn cập nhật created_at theo thời gian thực (hoặc giờ tùy chỉnh) cho cả phiên hiện tại lẫn phiên cũ
+  // 2. Bảo toàn giờ vào gốc: chỉ ghi đè created_at khi Admin chủ động nhập giờ tùy chỉnh (!useRealTime)
+  //    hoặc khi sinh viên trước đó chưa từng có giờ vào (chuyển từ vắng/unmarked -> có mặt/đi muộn).
   try {
+    const prevRec = attendanceMap[mssv];
+    const hadCheckinTime = prevRec && prevRec.createdAt && (oldStatus === 'có mặt' || oldStatus === 'đi muộn');
     const updatePayload = {
       status: newStatus,
       category: 'Admin',
-      note: reason || '',
-      created_at: targetTime.toISOString()
+      note: reason || ''
     };
+    if (!useRealTime || !hadCheckinTime) {
+      updatePayload.created_at = targetTime.toISOString();
+    }
     const { error: upErr } = await supabase.from('attendance')
       .update(updatePayload)
       .eq('session_id', sid)
@@ -2438,6 +2553,16 @@ async function executeStatusChange(){
     if (!upErr) savedOk = true;
   } catch(errUp) {
     console.warn('Lỗi update attendance timestamp:', errUp);
+  }
+
+  // 2b. Đồng bộ tính lại tiền phạt & làm sạch ghi chú trên DB
+  try {
+    await supabase.rpc('admin_recalc_attendance_fine', {
+      p_session_id: String(sid),
+      p_mssv: mssv
+    });
+  } catch(errFine) {
+    console.warn('Lỗi recalc fine:', errFine);
   }
 
   if (!savedOk) {

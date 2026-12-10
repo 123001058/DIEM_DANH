@@ -58,8 +58,8 @@ assert.ok(toggleIdx > 0 && closeIdx > toggleIdx && (closeIdx - toggleIdx) < 400,
   '#btnToggleCheckoutPhase must be placed right next to #btnCloseSession');
 
 // Verify cache-busters bumped
-assert.match(adminHtml, /js\/admin\/admin\.tasks\.js\?v=7/, 'admin.html must bump admin.tasks.js?v=7');
-assert.match(adminHtml, /js\/admin\/admin\.students\.js\?v=6/, 'admin.html must bump admin.students.js?v=6');
+assert.match(adminHtml, /js\/admin\/admin\.tasks\.js\?v=([7-9]|\d{2,})/, 'admin.html must bump admin.tasks.js>=v7');
+assert.match(adminHtml, /js\/admin\/admin\.students\.js\?v=([6-9]|\d{2,})/, 'admin.html must bump admin.students.js>=v6');
 
 // Verify backend RPC contract names are wired
 for (const rpcName of [
