@@ -17,43 +17,44 @@ let leaveFilterStudentMssv = '';
 
 function getLeaveWeekMonday(dateStr) {
   if (!dateStr) return '';
-  const d = new Date(`${dateStr}T00:00:00`);
+  const d = new Date(`${dateStr}T00:00:00+07:00`);
   if (isNaN(d)) return '';
-  const day = d.getDay();
+  const vnParts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short' }).formatToParts(d);
+  const wMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  const day = wMap[vnParts.find(p => p.type === 'weekday')?.value] ?? 1;
   const diff = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diff);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${dd}`;
+  const monMs = d.getTime() + diff * 86400000;
+  return typeof getVnDateKey === 'function' ? getVnDateKey(monMs) : new Date(monMs).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
 }
 
 function formatLeaveWeekShort(mondayKey) {
   if (!mondayKey) return '';
-  const start = new Date(`${mondayKey}T00:00:00`);
+  const start = new Date(`${mondayKey}T00:00:00+07:00`);
   if (isNaN(start)) return mondayKey;
-  const end = new Date(start);
-  end.setDate(start.getDate() + 6);
-  const fmt = dt => `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
+  const end = new Date(start.getTime() + 6 * 86400000);
+  const fmt = dt => dt.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit' });
   return `${fmt(start)}–${fmt(end)}`;
 }
 
 function formatLeaveWeekLabel(mondayKey) {
   if (!mondayKey) return '';
-  const start = new Date(`${mondayKey}T00:00:00`);
+  const start = new Date(`${mondayKey}T00:00:00+07:00`);
   if (isNaN(start)) return mondayKey;
-  const end = new Date(start);
-  end.setDate(start.getDate() + 6);
-  const todayMonday = getLeaveWeekMonday(new Date().toLocaleDateString('sv-SE'));
+  const end = new Date(start.getTime() + 6 * 86400000);
+  const todayKey = typeof getVnDateKey === 'function' ? getVnDateKey() : new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const todayMonday = getLeaveWeekMonday(todayKey);
   const tag = (mondayKey === todayMonday) ? ' (Tuần này)' : '';
-  return `Tuần ${formatLeaveWeekShort(mondayKey)}/${end.getFullYear()}${tag}`;
+  const endYear = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric' }).format(end);
+  return `Tuần ${formatLeaveWeekShort(mondayKey)}/${endYear}${tag}`;
 }
 
 function shortDayDateLabel(dateStr) {
-  const d = new Date(`${dateStr}T00:00:00`);
+  const d = new Date(`${dateStr}T00:00:00+07:00`);
   if (isNaN(d)) return dateStr;
-  const names = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
-  return `${names[d.getDay()]} ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const wMap = { Sun: 'CN', Mon: 'T2', Tue: 'T3', Wed: 'T4', Thu: 'T5', Fri: 'T6', Sat: 'T7' };
+  const wk = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'short' }).format(d);
+  const dm = d.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit' });
+  return `${wMap[wk] || wk} ${dm}`;
 }
 
 function setLeaveTrackerMode(mode) {
@@ -128,7 +129,8 @@ function renderLeaveWeeklyTracker() {
   const btnFilterW = document.getElementById('btnFilterListByWeek');
   if (!body) return;
 
-  const todayMonday = getLeaveWeekMonday(new Date().toLocaleDateString('sv-SE'));
+  const todayKey = typeof getVnDateKey === 'function' ? getVnDateKey() : new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const todayMonday = getLeaveWeekMonday(todayKey);
   const weekSet = new Set([todayMonday]);
   (adminLeaveCache || []).forEach(r => {
     const wk = getLeaveWeekMonday(leaveRowDate(r));
@@ -393,8 +395,18 @@ async function quickUpdateLeaveStatus(id, newStatus) {
   }
 }
 
-function adminLeaveBounds(date,period){if(!date)return null;const hours={full_day:[0,24],morning:[0,12],afternoon:[12,17],evening:[17,24]}[period];if(!hours)return null;const start=new Date(`${date}T00:00:00`);start.setHours(hours[0],0,0,0);const end=new Date(`${date}T00:00:00`);end.setHours(hours[1],0,0,0);return {start,end};}
-function leaveRowDate(r){return r.leave_date||r.sessions?.started_at?.slice(0,10)||new Date(r.created_at).toLocaleDateString('sv-SE');}
+function adminLeaveBounds(date,period){
+  if(!date)return null;
+  const hours={full_day:[0,24],morning:[0,12],afternoon:[12,17],evening:[17,24]}[period];
+  if(!hours)return null;
+  const baseMs = new Date(`${date}T00:00:00+07:00`).getTime();
+  return { start: new Date(baseMs + hours[0] * 3600000), end: new Date(baseMs + hours[1] * 3600000) };
+}
+function leaveRowDate(r){
+  if (r.leave_date) return r.leave_date;
+  const src = r.sessions?.started_at || r.created_at;
+  return typeof getVnDateKey === 'function' ? getVnDateKey(src) : new Date(src).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+}
 function leaveRowPeriod(r){if(r.leave_period)return r.leave_period;const hour=new Date(r.starts_at||r.sessions?.started_at||r.created_at).getHours();return hour<12?'morning':hour<17?'afternoon':'evening';}
 
 async function checkAdminLeaveConflict(){
@@ -636,7 +648,7 @@ function renderLeaveRequests(){
     const isExpanded=expandedLeaveDays.has(day);
     const dayWeekKey=getLeaveWeekMonday(day);
 
-    const dayDateObj=new Date(`${day}T00:00:00`);
+    const dayDateObj=new Date(`${day}T00:00:00+07:00`);
     const dayFormatted=isNaN(dayDateObj)?day:dayDateObj.toLocaleDateString('vi-VN',{
       weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'
     });
@@ -1032,14 +1044,21 @@ async function loadAttendanceReport(){
     return;
   }
 
-  const { data: attendance, error: attError } = await supabase
-    .from('attendance')
-    .select('session_id, mssv, status')
-    .in('session_id', sessions.map(s => s.id));
-
-  if (attError) {
-    listEl.innerHTML = '<div class="empty-state">Không tải được dữ liệu điểm danh.</div>';
-    return;
+  // Chia lô 20 phiên/lượt để tránh PostgREST cắt cụt ở ngưỡng 1.000 dòng
+  const sessionIds = sessions.map(s => s.id);
+  const chunkSize = 20;
+  let attendance = [];
+  for (let i = 0; i < sessionIds.length; i += chunkSize) {
+    const chunk = sessionIds.slice(i, i + chunkSize);
+    const { data: attChunk, error: attError } = await supabase
+      .from('attendance')
+      .select('session_id, mssv, status')
+      .in('session_id', chunk);
+    if (attError) {
+      listEl.innerHTML = '<div class="empty-state">Không tải được dữ liệu điểm danh.</div>';
+      return;
+    }
+    if (attChunk?.length) attendance = attendance.concat(attChunk);
   }
 
   // Gom nhóm theo từng session

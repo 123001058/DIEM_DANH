@@ -1672,7 +1672,9 @@ async function syncApprovedLeavesToSession(isManual = false) {
     return;
   }
   try {
-    const sessionDate = currentSession.started_at ? new Date(currentSession.started_at).toLocaleDateString('sv-SE') : new Date().toLocaleDateString('sv-SE');
+    const sessionDate = currentSession.started_at
+      ? (typeof getVnDateKey === 'function' ? getVnDateKey(currentSession.started_at) : new Date(currentSession.started_at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }))
+      : (typeof getVnDateKey === 'function' ? getVnDateKey() : new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }));
     const { data: approvedLeaves, error } = await supabase.from('leave_requests')
       .select('mssv, leave_date, leave_period, reason')
       .eq('status', 'approved')
@@ -1968,7 +1970,9 @@ function getStudentScheduleCellHtml(mssv) {
   let inactiveLeaveBadge = '';
 
   if (leaves.length > 0) {
-    const sDate = currentSession?.started_at ? new Date(currentSession.started_at).toLocaleDateString('sv-SE') : new Date().toLocaleDateString('sv-SE');
+    const sDate = currentSession?.started_at
+      ? (typeof getVnDateKey === 'function' ? getVnDateKey(currentSession.started_at) : new Date(currentSession.started_at).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }))
+      : (typeof getVnDateKey === 'function' ? getVnDateKey() : new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }));
     const sStart = currentSession?.started_at || new Date().toISOString();
     const sDur = currentSession?.duration_min || 240;
     const sName = currentSession?.session_name || '';
@@ -2538,13 +2542,17 @@ async function executeStatusChange(){
   try {
     const prevRec = attendanceMap[mssv];
     const hadCheckinTime = prevRec && prevRec.createdAt && (oldStatus === 'có mặt' || oldStatus === 'đi muộn');
+    const preservedNote = reason ? reason : (prevRec?.note || '');
     const updatePayload = {
       status: newStatus,
       category: 'Admin',
-      note: reason || ''
+      note: preservedNote
     };
     if (!useRealTime || !hadCheckinTime) {
       updatePayload.created_at = targetTime.toISOString();
+    } else if (hadCheckinTime && useRealTime) {
+      // admin_set_status vừa ghi đè created_at = now(), cần khôi phục lại giờ vào gốc
+      updatePayload.created_at = prevRec.createdAt;
     }
     const { error: upErr } = await supabase.from('attendance')
       .update(updatePayload)
@@ -2953,7 +2961,7 @@ async function loadTeamAvailability(){
     .eq('status','approved').in('mssv',memberIds);
   const leaveByMember=new Map(memberIds.map(id=>[id,[]]));
   (approvedLeaves||[]).forEach(r=>{
-    const today=new Date(bounds.start).toLocaleDateString('sv-SE');
+    const today = typeof getVnDateKey === 'function' ? getVnDateKey(bounds.start) : new Date(bounds.start).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
     if(r.leave_date===today)leaveByMember.get(r.mssv)?.push({period:adminLeavePeriodNames[r.leave_period]||'Cả ngày',reason:r.reason});
   });
   const byMember = new Map(memberIds.map(id => [id, []]));
@@ -3250,7 +3258,7 @@ async function loadTodaySchoolSchedule(){
       .eq('status','approved');
     const todayLeaveByStudent = {};
     (approvedLeaveRows || []).forEach(r => {
-      const dayKey = new Date(startStr).toLocaleDateString('sv-SE');
+      const dayKey = typeof getVnDateKey === 'function' ? getVnDateKey(startStr) : new Date(startStr).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
       if (r.leave_date === dayKey) {
         (todayLeaveByStudent[r.mssv] ||= []).push({
           period: r.leave_period,

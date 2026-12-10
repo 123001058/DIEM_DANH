@@ -871,7 +871,7 @@
         ? perfFilteredData
         : perfMembersData;
 
-      const dateStr = new Date().toISOString().slice(0, 10);
+      const dateStr = typeof getVnDateKey === 'function' ? getVnDateKey() : new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
       const periodLabel = (perfFromDate && perfToDate)
         ? `Từ ${perfFromDate} đến ${perfToDate}`
         : 'Toàn bộ thời gian';

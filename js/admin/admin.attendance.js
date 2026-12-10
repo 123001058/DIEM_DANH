@@ -110,6 +110,7 @@ async function exportAttendanceByGroups(){
       });
     }
     XLSX.utils.book_append_sheet(wb, wsSummary, 'Tổng hợp');
+    const usedSheetNames = new Set(['tổng hợp', 'tất cả sv']);
     
     // Sheet cho từng nhóm
     teamGroups.forEach(team => {
@@ -169,13 +170,21 @@ async function exportAttendanceByGroups(){
       } else {
         attendanceRows.forEach((row, idx) => applyAttendanceExportRowFill(ws, 5 + idx, row.status, row.category, 10));
       }
-      XLSX.utils.book_append_sheet(wb, ws, team.name.substring(0, 31));
+      const safeSheetBase = String(team.name || 'Nhom').replace(/[:\\/?*\[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 28) || 'Nhom';
+      let sheetName = safeSheetBase;
+      let suffix = 2;
+      while (usedSheetNames.has(sheetName.toLowerCase())) {
+        const tag = ` (${suffix++})`;
+        sheetName = safeSheetBase.slice(0, Math.max(1, 31 - tag.length)) + tag;
+      }
+      usedSheetNames.add(sheetName.toLowerCase());
+      XLSX.utils.book_append_sheet(wb, ws, sheetName);
     });
     
-    // Sheet chi tiết tất cả sinh viên (flat)
+    // Sheet chi tiết tất cả sinh viên (flat, khử trùng lặp MSSV + gồm cả SV chưa thuộc nhóm)
     const allData = [
       ['DANH SÁCH ĐẦY ĐỦ TẤT CẢ SINH VIÊN — LH-NAVIX'],
-      ['Phiên:', sessionName, '', 'Ngày:', new Date(currentSession.started_at).toLocaleDateString('vi-VN'), '', '', '', '', '', ''],
+      ['Phiên:', sessionName, '', 'Ngày:', new Date(currentSession.started_at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }), '', '', '', '', '', ''],
       [],
       [],
       ['STT', 'Nhóm', 'MSSV', 'Họ và tên', 'Trạng thái', 'Phân loại', 'Giờ vào', 'Giờ Checkout', 'Trễ (phút)', 'Tổng phạt (đ)', 'Ghi chú']
@@ -184,29 +193,35 @@ async function exportAttendanceByGroups(){
     let stt = 1;
     let allFineSum = 0;
     const allAttendanceRows = [];
+    const seenMssv = new Set();
+    const pushAllStudentRow = (teamLabel, mssv) => {
+      if (seenMssv.has(mssv)) return;
+      seenMssv.add(mssv);
+      const a = attendanceMap[mssv];
+      const rawStatus = a?.status || 'Chưa điểm danh';
+      const rawCategory = a?.category || '';
+      const category = (typeof getAttendanceExportCategory === 'function')
+        ? getAttendanceExportCategory(rawCategory, rawStatus)
+        : (rawCategory === 'Xưởng' ? 'Chưa quét' : rawCategory);
+      const status = getAttendanceExportStatus(rawStatus, rawCategory);
+      const fine = typeof computeAttendanceFineSnapshot === 'function'
+        ? computeAttendanceFineSnapshot(a)
+        : { lateMinutes: 0, earlyLeave: false, totalFineVnd: 0 };
+      allFineSum += fine.totalFineVnd;
+      const note = typeof getStudentCleanNote === 'function' ? getStudentCleanNote(a?.note) : (a?.note || '');
+      const checkinTime = (rawStatus === 'có mặt' || rawStatus === 'đi muộn') ? (a?.time || '—') : '—';
+      const checkoutTime = a?.checkedOutAt
+        ? (typeof formatShortClockVn === 'function' ? formatShortClockVn(a.checkedOutAt) : fmtClock(new Date(a.checkedOutAt)))
+        : (fine.earlyLeave ? 'Về sớm' : ((rawStatus === 'có mặt' || rawStatus === 'đi muộn') ? 'Chưa CO' : '—'));
+      allData.push([stt++, teamLabel, mssv, names[mssv] || mssv, status, category, checkinTime, checkoutTime, fine.lateMinutes || 0, fine.totalFineVnd, note || '—']);
+      allAttendanceRows.push({ status: rawStatus, category: rawCategory });
+    };
     teamGroups.forEach(team => {
       const memberMssvs = teamMembersCache.get(team.id) || [];
-      memberMssvs.forEach(mssv => {
-        const a = attendanceMap[mssv];
-        const rawStatus = a?.status || 'Chưa điểm danh';
-        const rawCategory = a?.category || '';
-        const category = (typeof getAttendanceExportCategory === 'function')
-          ? getAttendanceExportCategory(rawCategory, rawStatus)
-          : (rawCategory === 'Xưởng' ? 'Chưa quét' : rawCategory);
-        const status = getAttendanceExportStatus(rawStatus, rawCategory);
-        const fine = typeof computeAttendanceFineSnapshot === 'function'
-          ? computeAttendanceFineSnapshot(a)
-          : { lateMinutes: 0, earlyLeave: false, totalFineVnd: 0 };
-        allFineSum += fine.totalFineVnd;
-        const note = typeof getStudentCleanNote === 'function' ? getStudentCleanNote(a?.note) : (a?.note || '');
-        const checkinTime = (rawStatus === 'có mặt' || rawStatus === 'đi muộn') ? (a?.time || '—') : '—';
-        const checkoutTime = a?.checkedOutAt
-          ? (typeof formatShortClockVn === 'function' ? formatShortClockVn(a.checkedOutAt) : fmtClock(new Date(a.checkedOutAt)))
-          : (fine.earlyLeave ? 'Về sớm' : ((rawStatus === 'có mặt' || rawStatus === 'đi muộn') ? 'Chưa CO' : '—'));
-        
-        allData.push([stt++, team.name, mssv, names[mssv] || mssv, status, category, checkinTime, checkoutTime, fine.lateMinutes || 0, fine.totalFineVnd, note || '—']);
-        allAttendanceRows.push({ status: rawStatus, category: rawCategory });
-      });
+      memberMssvs.forEach(mssv => pushAllStudentRow(team.name, mssv));
+    });
+    (students || []).forEach(s => {
+      if (s?.mssv && !seenMssv.has(s.mssv)) pushAllStudentRow('Chưa phân nhóm', s.mssv);
     });
     allData.push(['', 'TỔNG CỘNG', '', `${allAttendanceRows.length} sinh viên`, '', '', '', '', '', allFineSum, '']);
     
@@ -232,7 +247,8 @@ async function exportAttendanceByGroups(){
     }
     XLSX.utils.book_append_sheet(wb, wsAll, 'Tất cả SV');
     
-    XLSX.writeFile(wb, 'DiemDanh_' + safeName + '_' + new Date().toISOString().slice(0,10) + '.xlsx');
+    const vnDate = typeof getVnDateKey === 'function' ? getVnDateKey(currentSession?.started_at || new Date()) : new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+    XLSX.writeFile(wb, 'DiemDanh_' + safeName + '_' + vnDate + '.xlsx');
     toast('ok', 'Đã xuất Excel', 'File bao gồm: Tổng hợp, Chi tiết từng nhóm, Danh sách đầy đủ');
   } catch (e) {
     console.error('Export error:', e);

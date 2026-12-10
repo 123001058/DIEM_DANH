@@ -1382,7 +1382,7 @@ function markSchedCustomIfEdited() {
 window.markSchedCustomIfEdited = markSchedCustomIfEdited;
 
 function _syncSchedQuickDateActive(dateKey) {
-  const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : new Date().toISOString().slice(0, 10);
+  const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : getVnDateKey();
   const tomorrow = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(1) : today;
   const bToday = document.getElementById('btnSchedToday');
   const bTomorrow = document.getElementById('btnSchedTomorrow');
@@ -1395,7 +1395,7 @@ function initScheduledSessionsForm() {
   const dateEl = document.getElementById('schedDate');
   if (!dateEl) return;
   _schedFormInitialized = true;
-  const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : new Date().toISOString().slice(0, 10);
+  const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : getVnDateKey();
   if (!dateEl.value) dateEl.value = today;
   _syncSchedQuickDateActive(dateEl.value);
   applyScheduledPreset('morning');
@@ -1403,7 +1403,7 @@ function initScheduledSessionsForm() {
 window.initScheduledSessionsForm = initScheduledSessionsForm;
 
 function setSchedQuickDate(offsetDays) {
-  const dateKey = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(offsetDays) : new Date().toISOString().slice(0, 10);
+  const dateKey = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(offsetDays) : getVnDateKey(Date.now() + offsetDays * 86400000);
   const dateEl = document.getElementById('schedDate');
   if (dateEl) dateEl.value = dateKey;
   onSchedDateChange();
@@ -1428,7 +1428,7 @@ function applyScheduledPreset(shiftCode) {
   _currentSchedShiftCode = preset.shift_code;
   _schedNameUserEdited = false;
   const dateEl = document.getElementById('schedDate');
-  const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : new Date().toISOString().slice(0, 10);
+  const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : getVnDateKey();
   const dateKey = (dateEl && dateEl.value) ? dateEl.value : today;
   if (dateEl && !dateEl.value) dateEl.value = dateKey;
 
@@ -1584,7 +1584,7 @@ window.createScheduledSession = createScheduledSession;
 
 async function createFullDayScheduledSessions() {
   const btn = document.getElementById('btnCreateFullDayScheduled');
-  const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : new Date().toISOString().slice(0, 10);
+  const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : getVnDateKey();
   const dateKey = document.getElementById('schedDate')?.value?.trim() || today;
   const [yyyy, mm, dd] = dateKey.split('-');
   if (!confirm(`Tạo nhanh cả 3 ca (Sáng, Chiều, Tối) cho ngày ${dd}/${mm}/${yyyy}?`)) return;
@@ -1769,7 +1769,7 @@ function tickCountdown(){
   const sPill = document.getElementById('sessionBarPill');
 
   const start = new Date(currentSession.started_at).getTime();
-  const now = Date.now();
+  const now = typeof getServerNowMs === 'function' ? getServerNowMs() : Date.now();
   const coStartTs = currentSession.checkout_start_at ? new Date(currentSession.checkout_start_at).getTime() : null;
   const coEndTs = currentSession.checkout_end_at ? new Date(currentSession.checkout_end_at).getTime() : null;
   const isCheckout = currentSession.phase === 'checkout' || (coStartTs && now >= coStartTs);
@@ -2331,7 +2331,9 @@ window.exportPastSessionExcel = async function(sid, button) {
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Điểm danh & Phạt');
 
     const safeName = sessionName.replace(/[<>:\"\/\\|?*]/g, '_').slice(0, 60);
-    const dateStamp = session.started_at ? new Date(session.started_at).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const dateStamp = typeof getVnDateKey === 'function'
+      ? getVnDateKey(session.started_at || new Date())
+      : new Date(session.started_at || Date.now()).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
     XLSX.writeFile(workbook, `DiemDanh_${safeName}_${dateStamp}.xlsx`);
     toast('ok', 'Đã xuất file Excel', `Đã tải về "DiemDanh_${safeName}_${dateStamp}.xlsx" (Tổng phạt: ${sumTotalFine.toLocaleString('vi-VN')}đ).`);
   } catch (error) {

@@ -1267,10 +1267,17 @@
       return;
     }
 
-    const formatICalDate = (isoStr) => {
-      // Input: "2026-09-28T07:30:00" -> Output: "20260928T073000"
-      return isoStr.replace(/[-:]/g, '').split('.')[0];
-    };
+    function formatICalDate(isoStr) {
+      if (!isoStr) return '';
+      const raw = String(isoStr).trim();
+      const hasTz = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+      const d = new Date(hasTz ? raw : `${raw}+07:00`);
+      if (isNaN(d.getTime())) {
+        return raw.replace(/[-:]/g, '').split('.')[0].replace(/[+-]\d{4}$/, '') + 'Z';
+      }
+      const p = (n) => String(n).padStart(2, '0');
+      return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}${p(d.getUTCMinutes())}${p(d.getUTCSeconds())}Z`;
+    }
 
     let icsContent = [
       'BEGIN:VCALENDAR',
@@ -1293,7 +1300,7 @@
 
       icsContent.push('BEGIN:VEVENT');
       icsContent.push(`UID:lhu_${currentStudent.mssv}_${item.id ?? idx}_${dtStart}@diemdanh.local`);
-      icsContent.push(`DTSTAMP:${formatICalDate(new Date().toISOString())}Z`);
+      icsContent.push(`DTSTAMP:${formatICalDate(new Date().toISOString())}`);
       icsContent.push(`DTSTART:${dtStart}`);
       icsContent.push(`DTEND:${dtEnd}`);
       icsContent.push(`SUMMARY:${summary}`);

@@ -1331,7 +1331,8 @@ function calcPreviewLateFineVnd(lateMin){
 function isCurrentSessionCheckout(){
   if (!currentSession) return false;
   if (currentSession.phase === 'checkout') return true;
-  if (currentSession.checkout_start_at && Date.now() >= new Date(currentSession.checkout_start_at).getTime()) return true;
+  const nowMs = typeof getServerNowMs === 'function' ? getServerNowMs() : Date.now();
+  if (currentSession.checkout_start_at && nowMs >= new Date(currentSession.checkout_start_at).getTime()) return true;
   return false;
 }
 function syncCheckoutPhaseUI(){
@@ -1615,7 +1616,7 @@ function tickCountdown(){
   const box = document.getElementById('sessionBox');
   const statusTxt = document.getElementById('sessionStatusText');
 
-  const now = Date.now();
+  const now = typeof getServerNowMs === 'function' ? getServerNowMs() : Date.now();
   const endTs = checkout_end_at
     ? new Date(checkout_end_at).getTime()
     : (duration_min ? new Date(started_at).getTime() + duration_min * 60000 : null);
@@ -1831,7 +1832,13 @@ async function loadHistory(){
 const leaveTypeLabels={full_session:'Nghỉ cả buổi',late:'Đi muộn',early:'Về sớm',partial:'Vắng một phần'};
 const leaveStatusLabels={pending:'Chờ duyệt',approved:'Đã duyệt',rejected:'Từ chối',cancelled:'Đã hủy'};
 const leavePeriodLabels={full_day:'Cả ngày',morning:'Buổi sáng',afternoon:'Buổi chiều',evening:'Buổi tối'};
-function leavePeriodBounds(date,period){if(!date)return null;const hours={full_day:[0,24],morning:[0,12],afternoon:[12,17],evening:[17,24]}[period];if(!hours)return null;const start=new Date(`${date}T00:00:00`);start.setHours(hours[0],0,0,0);const end=new Date(`${date}T00:00:00`);end.setHours(hours[1],0,0,0);return {start,end};}
+function leavePeriodBounds(date,period){
+  if(!date)return null;
+  const hours={full_day:[0,24],morning:[0,12],afternoon:[12,17],evening:[17,24]}[period];
+  if(!hours)return null;
+  const baseMs = new Date(`${date}T00:00:00+07:00`).getTime();
+  return { start: new Date(baseMs + hours[0] * 3600000), end: new Date(baseMs + hours[1] * 3600000) };
+}
 async function checkLeaveConflict(){
   const notice=document.getElementById('leaveConflictNotice');if(!notice)return;
   const bounds=leavePeriodBounds(document.getElementById('leaveDate')?.value,document.getElementById('leavePeriod')?.value);
@@ -1857,8 +1864,9 @@ async function submitLeaveRequest(){
   const leaveDate=document.getElementById('leaveDate').value,leavePeriod=document.getElementById('leavePeriod').value;
   const reason=document.getElementById('leaveReason').value.trim(),file=document.getElementById('leaveEvidence').files?.[0];
   if(!leaveDate)return showResult('warning','Chọn ngày nghỉ.');
-  const today=new Date();today.setHours(0,0,0,0);
-  const selectedDate=new Date(leaveDate+'T00:00:00');
+  const todayKey = typeof getVnDateKey === 'function' ? getVnDateKey() : new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+  const today = new Date(`${todayKey}T00:00:00+07:00`);
+  const selectedDate = new Date(`${leaveDate}T00:00:00+07:00`);
   if(selectedDate<today)return showResult('warning','Không thể xin nghỉ cho ngày đã qua.');
   if(!reason)return showResult('warning','Nhập lý do xin nghỉ.');
   const id=document.getElementById('editingLeaveId').value;
@@ -1949,7 +1957,7 @@ async function loadMyLeaveRequests(){
   myLeaveCache=data||[];if(!myLeaveCache.length){box.innerHTML='<div class="history-empty">Bạn chưa gửi đơn nào.</div>';return;}
   const items=await Promise.all(myLeaveCache.map(async r=>{
     let evidence='';if(r.evidence_path){const {data:signed}=await supabase.storage.from('leave-evidence').createSignedUrl(r.evidence_path,3600);if(signed?.signedUrl)evidence=`<a target="_blank" rel="noopener" href="${signed.signedUrl}">Xem ảnh minh chứng</a>`;}
-    const time=r.leave_date?`${new Date(`${r.leave_date}T00:00:00`).toLocaleDateString('vi-VN')} · ${leavePeriodLabels[r.leave_period]||'Cả ngày'}`:`${escapeHtml(r.sessions?.session_name||'Phiên cũ')} · ${leaveTypeLabels[r.leave_type]||''}`;
+    const time=r.leave_date?`${new Date(`${r.leave_date}T00:00:00+07:00`).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} · ${leavePeriodLabels[r.leave_period]||'Cả ngày'}`:`${escapeHtml(r.sessions?.session_name||'Phiên cũ')} · ${leaveTypeLabels[r.leave_type]||''}`;
     const edits=(r.leave_request_history||[]).map(h=>{const val=h.new_record||{};return `<div style="font-size:10.5px;color:var(--muted)">${new Date(h.changed_at).toLocaleString('vi-VN')} · ${leaveStatusLabels[val.status]||'Đã cập nhật'}</div>`;}).join('');
     return `<div class="leave-card"><div style="display:flex;justify-content:space-between;gap:8px"><strong>${escapeHtml(r.students?.name||r.mssv)} ${r.requested_by===currentUser.id?'(Bạn)':''}</strong><span class="leave-chip">${leaveStatusLabels[r.status]||r.status}</span></div><div style="margin-top:4px;color:var(--muted)">${time}</div><div style="margin-top:5px">${escapeHtml(r.reason)}</div><div style="margin-top:5px">${evidence}</div>${renderStudentLeaveChatHtml(parseStudentLeaveNotes(r.reviewer_note), r.id)}${edits?`<details style="margin-top:6px"><summary>Lịch sử đơn</summary>${edits}</details>`:''}${r.status==='pending'&&r.requested_by===currentUser.id?`<div style="display:flex;gap:8px;margin-top:8px"><button type="button" onclick="editLeaveRequest('${r.id}')">Sửa</button><button type="button" onclick="cancelLeaveRequest('${r.id}')">Hủy đơn</button></div>`:''}</div>`;
   }));
@@ -2034,7 +2042,7 @@ async function init(){
   isCheckinInitialized = true;
   deviceId = getDeviceId();
   const leaveDateInput=document.getElementById('leaveDate');
-  if(leaveDateInput){const d=new Date();const pad=n=>String(n).padStart(2,'0');leaveDateInput.min=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
+  if(leaveDateInput){leaveDateInput.min = typeof getVnDateKey === 'function' ? getVnDateKey() : new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });}
   const catSel = document.getElementById('category');
   (CONFIG.CATEGORIES || []).forEach(c => {
     const o = document.createElement('option'); o.value = c; o.textContent = c; catSel.appendChild(o);

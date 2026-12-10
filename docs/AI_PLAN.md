@@ -1602,27 +1602,25 @@ ode -c js/admin/admin.attendance.js exit 0.
 
 ---
 
-### [TASK-076] Đợt 2: Vá 3 lỗi vận hành + 3 tính năng thực dụng (Quỹ phạt tháng, Tạo lịch tuần T2–T7, Tổng phạt tháng SV) (TDD)
+### [TASK-076] Dọn triệt để lỗi Time/Timezone, Reopen phiên, Checkout Note & các lỗi vụn (TDD)
 
 - **Ngày tạo:** 2026-12-10
 - **Mức độ ưu tiên:** High
-- **Mục tiêu:**
-  1. **Vá 3 lỗi còn sót:**
-     - `executeStatusChange()` (`js/admin/admin.tasks.js`): giữ nguyên `created_at` gốc khi Admin chỉ đổi trạng thái (`hadCheckinTime && useRealTime`) và giữ nguyên `note` cũ nếu không nhập lý do mới.
-     - `loadAttendanceReport()` (`js/admin/admin.leave.js`): chia lô `chunkSize = 20` phiên để tránh PostgREST cắt cụt 1.000 dòng; `exportAttendanceByGroups()` (`js/admin/admin.attendance.js`): làm sạch tên sheet Excel (bỏ `[:\\/?*\[\]]`, tránh trùng tên) và khử trùng lặp `mssv` + gộp SV chưa thuộc nhóm trong sheet `"Tất cả SV"`.
-     - `formatICalDate()` (`js/lichhoc.js`): xuất chuẩn RFC 5545 UTC (`YYYYMMDDTHHMMSSZ`), không sinh `+0000` hay `ZZ`; đồng bộ `js/config.js?v=12` trên toàn bộ 7 trang HTML.
-  2. **3 tính năng thực dụng:**
-     - **Quỹ phạt tháng + đánh dấu Đã đóng + Xuất Excel:** Migration `20261210170000_monthly_fine_payments.sql` (bảng `monthly_fine_payments` + RLS `is_admin()` + 2 RPC `admin_get_monthly_fines(p_month)` và `admin_set_monthly_fine_paid(...)`), tích hợp panel trong mục Báo cáo điểm danh trên `admin.html`.
-     - **Tạo lịch tuần (T2–T7) 1 nút:** Nút `📅 Tạo lịch tuần (T2–T7)` (`#btnCreateWeeklyScheduled` → `createWeeklyScheduledSessions()`) ngay cạnh nút tạo 3 ca/ngày, tự bỏ qua ngày quá khứ và ca `OVERLAP`.
-     - **Tổng phạt tháng trên Cổng Sinh viên:** Hiển thị thẻ tóm tắt đầu tab Lịch sử (`checkin.html`: `💰 Phạt tháng MM/YYYY: XX.000đ · N ca muộn · M về sớm`).
-- **Phạm vi tác động:**
-  - Tests: `tests/test_dot2_fines_and_features_tdd.sql`, `tests/test_dot2_frontend_tdd.js`
-  - DB Migration: `supabase/migrations/20261210170000_monthly_fine_payments.sql`
-  - Frontend: `admin.html`, `checkin.html`, `change-password.html`, `face-sinhvien.html`, `lichhoc.html`, `sync_faces_to_cloud.html`, `js/admin/admin.tasks.js`, `js/admin/admin.leave.js`, `js/admin/admin.attendance.js`, `js/admin/admin.students.js`, `js/lichhoc.js`
-  - Docs: `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
-- **Ràng buộc & Bảo vệ đóng băng:** Tuyệt đối không chạm `FRZ-001`..`FRZ-005` (`esp32_kiosk/*`, `esp32_cam_ai/*`, `admin-reset-password`, `js/admin/admin.face.js`, luồng reset mật khẩu trong `admin.tasks.js`); giữ nguyên payload `get_open_session()`.
+- **Mục tiêu:** Vá dứt điểm toàn bộ nhóm lỗi thời gian, đồng bộ đồng hồ, mở lại phiên và các lỗi vụn phát hiện trên dữ liệu thật ngày 10/12:
+  1. **Backend / DB (`20261210170000_fix_reopen_checkout_note_and_server_time.sql`):**
+     - `admin_reopen_session(text)`: gỡ `early_leave = true`, `early_leave_fine_vnd = 50000`, tính lại `total_fine_vnd = least(100000, late_fine_vnd)` và xóa rác `'Về sớm / không checkout (+50.000đ)'` khỏi `note` cho SV chưa checkout; đồng bộ lại `scheduled_sessions.status = 'opened'`.
+     - `submit_attendance` & `kiosk_record_face_checkin` (nhánh Checkout): xóa chuỗi rác `'Về sớm / không checkout (+50.000đ)'` khỏi `note` khi ghi nhận Checkout.
+     - Tạo RPC `public.get_server_time()` để Frontend đồng bộ `serverOffsetMs` cho đồng hồ đếm ngược (không chạm `get_open_session()` — bảo toàn `FRZ-001`).
+     - Dọn dữ liệu thật bị ảnh hưởng hôm nay 10/12 (gỡ phạt 50k treo nhầm cho 5 SV Ca Tối đang mở, khôi phục `scheduled_sessions.status = 'opened'`, dọn note rác ở Ca Chiều).
+  2. **Frontend Time / Timezone, Clock Sync & Lỗi vụn:**
+     - Thêm `getVnDateKey(input)`, `syncServerClock()`, `getServerNowMs()` trong `js/config.js?v=12` (đồng bộ `?v=12` trên cả 7 trang HTML).
+     - `checkin.html` & `js/admin/admin.students.js`: đếm ngược dùng `getServerNowMs()`; sửa `leavePeriodBounds` & validate ngày nghỉ sang `+07:00` / giờ VN.
+     - `js/admin/admin.tasks.js`: `executeStatusChange()` giữ nguyên `prevRec.createdAt` & `prevRec.note`; thêm `timeZone: 'Asia/Ho_Chi_Minh'` cho 4 chỗ `.toLocaleDateString('sv-SE')`.
+     - `js/admin/admin.leave.js`: chuẩn hóa `+07:00` / `getVnDateKey` cho `leaveRowDate`, `adminLeaveBounds`, tuần nghỉ phép; chia lô `chunkSize = 20` trong `loadAttendanceReport()`.
+     - `js/admin/admin.attendance.js`, `admin.students.js`, `admin.performance.js`, `admin.quiz.js`: đặt tên file Excel theo ngày VN (`getVnDateKey`); `exportAttendanceByGroups()` lọc ký tự cấm tên sheet (`:/\?*[]`), chống trùng tên sheet & khử trùng `mssv` ở `"Tất cả SV"`.
+     - `js/lichhoc.js`: `formatICalDate()` xuất chuẩn RFC 5545 UTC (`YYYYMMDDTHHMMSSZ`), không sinh `+0000` hay `ZZ`.
 - **Tiêu chí nghiệm thu (DoD):**
-  - [ ] 2 bộ test mới (`tests/test_dot2_fines_and_features_tdd.sql`, `tests/test_dot2_frontend_tdd.js`) chạy RED trên code cũ và commit RED checkpoint.
-  - [ ] Migration `20261210170000_monthly_fine_payments.sql` áp dụng lên Supabase Cloud; DB ROLLBACK test PASS 100%.
-  - [ ] Frontend PASS 100% `tests/test_dot2_frontend_tdd.js` + toàn bộ test hồi quy + `node --check` + `git diff --check`.
-  - [ ] Ghi nhận `TLOG-090` vào `docs/AI_TEST_LOG.md`, cập nhật `AI_PROGRESS.md` sang `[VERIFYING]`, commit GREEN và push lên `origin/main`.
+  - [x] 2 bộ test mới (`tests/test_time_and_minor_bugs_tdd.sql`, `tests/test_time_and_minor_bugs_tdd.js`) chạy RED trên code cũ.
+  - [x] Migration `20261210170000_fix_reopen_checkout_note_and_server_time.sql` áp dụng thành công lên Supabase Cloud; DB ROLLBACK test PASS 100%; dữ liệu Ca Tối/Ca Chiều 10/12 sạch 100%.
+  - [x] Toàn bộ Frontend PASS `tests/test_time_and_minor_bugs_tdd.js` + toàn bộ test hồi quy + `node --check` + `git diff --check`.
+  - [x] Ghi nhận `TLOG-090` vào `docs/AI_TEST_LOG.md`, cập nhật `AI_PROGRESS.md` sang `[VERIFYING]`, commit GREEN và push lên `origin/main`.

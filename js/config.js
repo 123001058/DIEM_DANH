@@ -133,3 +133,50 @@ function escapeJsAttr(v) {
     .replace(/'/g, "\\'")
     .replace(/\r?\n/g, ' '));
 }
+
+// Chuẩn hóa ngày YYYY-MM-DD theo múi giờ Việt Nam (Asia/Ho_Chi_Minh),
+// tránh lệch ngày theo UTC khi xuất Excel hoặc kiểm tra ca sáng sớm (< 07:00 VN).
+function getVnDateKey(input) {
+  const d = input ? new Date(input) : new Date();
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
+}
+
+// Đồng bộ độ lệch đồng hồ giữa thiết bị client và server Supabase (bù trễ/nhanh đồng hồ máy).
+let _serverClockOffsetMs = 0;
+let _lastServerClockSyncMs = 0;
+
+async function syncServerClock(force = false) {
+  const now = Date.now();
+  if (!force && _lastServerClockSyncMs && (now - _lastServerClockSyncMs) < 60000) {
+    return _serverClockOffsetMs;
+  }
+  if (!window.supabase || typeof window.supabase.rpc !== 'function') {
+    return _serverClockOffsetMs;
+  }
+  try {
+    const t0 = Date.now();
+    const { data, error } = await window.supabase.rpc('get_server_time');
+    const t1 = Date.now();
+    if (!error && data) {
+      const serverMs = new Date(data).getTime();
+      if (Number.isFinite(serverMs)) {
+        const midpoint = Math.round((t0 + t1) / 2);
+        _serverClockOffsetMs = serverMs - midpoint;
+        _lastServerClockSyncMs = t1;
+      }
+    }
+  } catch (e) {}
+  return _serverClockOffsetMs;
+}
+
+function getServerNowMs() {
+  return Date.now() + _serverClockOffsetMs;
+}
+
+if (typeof window !== 'undefined') {
+  window.getVnDateKey = getVnDateKey;
+  window.syncServerClock = syncServerClock;
+  window.getServerNowMs = getServerNowMs;
+  setTimeout(() => { syncServerClock().catch(() => {}); }, 250);
+}

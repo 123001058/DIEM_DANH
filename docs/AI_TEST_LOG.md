@@ -3054,3 +3054,32 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   ```
 - **Bảo vệ đóng băng:** Không sửa `esp32_kiosk/*`, `esp32_cam_ai/*`, `supabase/functions/admin-reset-password/*`, `js/admin/admin.face.js`; luồng reset mật khẩu trong `admin.tasks.js` (FRZ-003) giữ nguyên 100%.
 - **Kết luận:** PASS (RED → GREEN verified); chuyển TASK-075 sang `[VERIFYING]` chờ người dùng kiểm tra thực tế trên trình duyệt/điện thoại sau khi GitHub Pages cập nhật.
+
+
+---
+
+### [TLOG-090] TDD (RED → GREEN): Dọn lỗi Time/Timezone, Reopen phiên, Checkout Note & lỗi vụn (TASK-076)
+
+- **Ngày:** 2026-12-10 18:38 (UTC+7).
+- **Phạm vi kiểm tra:**
+  - DB Migration: `supabase/migrations/20261210170000_fix_reopen_checkout_note_and_server_time.sql` (applied & repaired trên Supabase Cloud `nhjkpknhybenkxwadvzv`).
+  - Frontend: `js/config.js`, `admin.html`, `checkin.html`, `change-password.html`, `face-sinhvien.html`, `lichhoc.html`, `sync_faces_to_cloud.html`, `js/admin/admin.tasks.js`, `js/admin/admin.leave.js`, `js/admin/admin.attendance.js`, `js/admin/admin.students.js`, `js/admin/admin.performance.js`, `js/admin/admin.quiz.js`, `js/lichhoc.js`.
+- **Pha RED (trước khi sửa):**
+  - `supabase db query --linked -f tests/test_time_and_minor_bugs_tdd.sql` → FAIL (`function public.get_server_time() does not exist`).
+  - `node tests/test_time_and_minor_bugs_tdd.js` → FAIL (`0 passed, 7 failed`).
+- **Pha GREEN (sau khi áp dụng migration & sửa Frontend):**
+  - `supabase db query --linked -f tests/test_time_and_minor_bugs_tdd.sql` → **PASS** (T1 `get_server_time()`, T2 `admin_reopen_session` gỡ `early_leave` +50k & note rác + khôi phục `scheduled_sessions.status='opened'`, T3 `submit_attendance` checkout dọn note rác).
+  - `supabase db query --linked -f tests/test_security_and_fines_tdd.sql` → **PASS**.
+  - `supabase db query --linked -f tests/test_scheduled_sessions_tdd.sql` → **PASS**.
+  - Kiểm tra dữ liệu thật 10/12 sau dọn dẹp: `Ca Tối (10/12/2026)` & `Ca Chiều (10/12/2026)` đều có `early_cnt = 0`, `dirty_note_cnt = 0`.
+  - `node tests/test_time_and_minor_bugs_tdd.js` → **7/7 PASS**.
+  - `node tests/test_p0_bugfixes_tdd.js` → **7/7 PASS**.
+  - `node tests/test_student_auto_checkout.js` → **8/8 PASS**.
+  - `node tests/test_admin_scheduled_checkout.js` → **PASS**.
+  - `node tests/test_checkout_fines_and_excel.js` → **PASS**.
+  - `node tests/e2e_performance_evaluations.test.js` → **72/72 PASS**.
+  - `node --check` 8/8 file JS sửa đổi & `git diff --check` → **PASS**.
+- **Phân định nhận thức:**
+  - **KNOWN:** Toàn bộ 3 bộ DB ROLLBACK test, 6 bộ JS TDD/hồi quy, syntax check và dữ liệu thật Ca Tối/Ca Chiều 10/12 trên Supabase Cloud đều PASS 100%. Không chạm bất kỳ file đóng băng nào (`FRZ-001`..`FRZ-005`).
+  - **LIKELY:** Đồng hồ đếm ngược trên điện thoại SV & Admin sẽ khớp tuyệt đối với server kể cả khi đồng hồ máy lệch vài chục giây; file `.ics` import chuẩn giờ VN trên Google/Apple Calendar.
+  - **UNKNOWN:** Trải nghiệm thực tế sau khi tải lại trang trên trình duyệt thật (Admin + Mobile SV) chưa được người dùng xác nhận trực tiếp → giữ trạng thái `[VERIFYING]`.

@@ -370,7 +370,7 @@
         .replace(/[^a-zA-Z0-9_-]+/g, '_')
         .replace(/^_+|_+$/g, '')
         .slice(0, 40) || 'DotKiemTra';
-      const dateStr = new Date().toISOString().slice(0, 10);
+      const dateStr = typeof getVnDateKey === 'function' ? getVnDateKey() : new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
       const fileName = `KetQua_LuatRobocon_${safeTitle}_${dateStr}.xlsx`;
       XLSX.writeFile(wb, fileName);
       aToast('Đã xuất file Excel', `Đã tải về "${fileName}".`, 'success');
