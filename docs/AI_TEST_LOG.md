@@ -3169,3 +3169,17 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   2. Lưu `data/robocon_2027_quiz_bank.json` và áp dụng migration `20261211173500_notebooklm_robocon_2027_v1_1_quiz_bank.sql` lên Supabase Cloud (exit code 0).
   3. Chạy kiểm thử toàn bộ 11 bộ test trong `tests/*.js`.
 - **Kết luận:** PASS (11/11 suites PASS + Supabase Cloud synced)
+
+---
+
+### [TLOG-095] Vá 4 lỗi Quality Gate trên bộ 60 câu NotebookLM & Khóa cổng kiểm định tự động
+
+- **Thời gian:** 2026-12-11 18:40:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity (Dev-Team Quality Gate Polish)
+- **Hạng mục đã thực hiện:**
+  1. Bổ sung ngoại lệ loại bỏ Mustika khi Forced Retry (`Mục 5.1.3 & 6.2`) vào `RB27-Q35`.
+  2. Chỉnh lại đúng số trang in PDF (`Rulebook V1.1` & `Appendix V1.1`) cho toàn bộ `RB27-Q01..Q10`.
+  3. Cân bằng độ dài đáp án đúng so với 3 đáp án nhiễu trên toàn bộ 60 câu (`max ratio = 1.42 <= 1.50`, xóa hoàn toàn mẹo "khoanh đáp án dài nhất") & phân bố đều `correct_index` ở `RB27-Q51..Q60`.
+  4. Ánh xạ tường minh 28 sơ đồ CAD đúng ngữ cảnh (`fig4` chỉ còn trên `Q13` & `Q33`; bổ sung `fig1`/`fig5` cho `Q01, Q04, Q05, Q06` và `fig7` cho `Q19`).
+  5. Bổ sung cổng kiểm định Quality Gate tự động vào `tests/test_robocon_rules_and_reports.test.js` và áp dụng migration `20261211184000_quiz_v11_quality_gate_polish.sql` lên Supabase Cloud.
+- **Kết luận:** PASS (11/11 test suites PASS + Supabase Cloud synced)

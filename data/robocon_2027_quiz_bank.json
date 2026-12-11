@@ -11,9 +11,9 @@
       "11000 mm × 10000 mm"
     ],
     "correct_index": 1,
-    "explanation": "Trong Rulebook V1.1 (Mục 2, trang 7), Game Field được định nghĩa là khu vực thi đấu chính có kích thước 11000 mm × 11000 mm, chia đối xứng thành hai phần sân rộng 5500 mm cho mỗi đội (Appendix V1.1, Mục 3.1, Hình 3.1, trang 3).",
-    "rule_reference": "Rulebook V1.1 - Mục 2 (Game Field), trang 7; Appendix V1.1 - Mục 3.1 (Hình 3.1), trang 3",
-    "image_url": null
+    "explanation": "Trong Rulebook V1.1 (Mục 2, trang 7), Game Field có kích thước 11000 mm × 11000 mm, chia đối xứng thành hai phần sân rộng 5500 mm cho mỗi đội (Appendix V1.1, Mục 3.1, Hình 3.1, trang 4).",
+    "rule_reference": "Rulebook V1.1 - Mục 2, trang 7; Appendix V1.1 - Mục 3.1, trang 4",
+    "image_url": "images/robocon2027/fig1_field_overview.png"
   },
   {
     "code": "RB27-Q02",
@@ -27,8 +27,8 @@
       "600 mm × 600 mm"
     ],
     "correct_index": 0,
-    "explanation": "Theo Rulebook V1.1 (Mục 2, trang 7), Start/Retry Zone gồm hai vùng chỉ định có kích thước mỗi vùng là 700 mm × 700 mm nằm ở Ground Area, được dùng cho cả việc xuất phát đầu trận và thực hiện Retry cho robot TR và BR (Appendix V1.1, Mục 3.2, Hình 3.2a, trang 4).",
-    "rule_reference": "Rulebook V1.1 - Mục 2 (Start/Retry Zone), trang 7; Appendix V1.1 - Mục 3.2 (Hình 3.2a), trang 4",
+    "explanation": "Theo Rulebook V1.1 (Mục 2, trang 7), Start/Retry Zone gồm hai vùng kích thước mỗi vùng 700 mm × 700 mm ở Ground Area, dùng cho cả xuất phát đầu trận và Retry (Appendix V1.1, Mục 3.2, Hình 3.2a, trang 5).",
+    "rule_reference": "Rulebook V1.1 - Mục 2, trang 7; Appendix V1.1 - Mục 3.2, trang 5",
     "image_url": "images/robocon2027/fig1_field_overview.png"
   },
   {
@@ -43,9 +43,9 @@
       "1000 mm × 1500 mm, chứa 20 khối Earth Block và xếp chồng tối đa 2 khối mỗi cột"
     ],
     "correct_index": 2,
-    "explanation": "Storage Area của mỗi đội ở Ground Area có kích thước 1000 mm × 2000 mm, là nơi đặt 20 khối Earth Block ban đầu (Rulebook V1.1, Mục 2, trang 8; Appendix V1.1, Mục 3.2, trang 4). Khi thiết lập trước trận đấu, đội thi được phép xếp chồng nhưng giới hạn nghiêm ngặt tối đa 2 khối Earth Block mỗi cột và nằm hoàn toàn trong ranh giới Storage Area (Rulebook V1.1, Mục 4.1.3, trang 14).",
-    "rule_reference": "Rulebook V1.1 - Mục 2 (Storage Area), trang 8 & Mục 4.1.3, trang 14; Appendix V1.1 - Mục 3.2 (Hình 3.2b), trang 4",
-    "image_url": null
+    "explanation": "Storage Area của mỗi đội ở Ground Area có kích thước 1000 mm × 2000 mm, chứa 20 khối Earth Block ban đầu (Rulebook V1.1, Mục 2, trang 8; Appendix V1.1, Mục 3.2, trang 5). Khi setup, được xếp chồng tối đa 2 khối mỗi cột và nằm hoàn toàn trong ranh giới Storage Area (Mục 4.1.3, trang 14).",
+    "rule_reference": "Rulebook V1.1 - Mục 2 (trang 8), Mục 4.1.3 (trang 14); Appendix V1.1 - Mục 3.2 (trang 5)",
+    "image_url": "images/robocon2027/fig2_field_dimensions.png"
   },
   {
     "code": "RB27-Q04",
@@ -59,9 +59,9 @@
       "350 mm × 350 mm × 350 mm (±5%), nặng khoảng 600 g (±20%), làm từ hộp carton sóng 3 lớp màu gốc"
     ],
     "correct_index": 3,
-    "explanation": "Theo Rulebook V1.1 (Mục 2, trang 8; Mục 14, trang 30–31) và Appendix V1.1 (Mục 2, trang 2), Earth Block là khối lập phương kích thước 350 mm × 350 mm × 350 mm (±5%), vật liệu là hộp bìa carton sóng 3 lớp với màu gốc (đỏ hoặc xanh dương, không dùng decal), khối lượng xấp xỉ 600 g (±20%).",
-    "rule_reference": "Rulebook V1.1 - Mục 2 (Earth Block), trang 8 & Mục 14, trang 30–31; Appendix V1.1 - Mục 2, trang 2",
-    "image_url": null
+    "explanation": "Theo Rulebook V1.1 (Mục 2, trang 8; Mục 14, trang 31) và Appendix V1.1 (Mục 2, trang 3), Earth Block là khối lập phương 350 × 350 × 350 mm (±5%), hộp carton sóng 3 lớp màu gốc (đỏ hoặc xanh, không dán sticker), nặng xấp xỉ 600 g (±20%).",
+    "rule_reference": "Rulebook V1.1 - Mục 2 (trang 8) & Mục 14 (trang 31); Appendix V1.1 - Mục 2 (trang 3)",
+    "image_url": "images/robocon2027/fig5_appendix_objects.png"
   },
   {
     "code": "RB27-Q05",
@@ -75,9 +75,9 @@
       "Có 12 khối dùng chung, kích thước 250 mm × 250 mm × 250 mm (±5%), nặng khoảng 220 g (±20%), làm từ nhựa xốp"
     ],
     "correct_index": 1,
-    "explanation": "Theo Appendix V1.1 (Mục 2, trang 2) và Rulebook V1.1 (Mục 2, trang 8), có tổng cộng 12 khối Sky Block dùng chung cho cả hai đội (đặt tại Ground Shared Area), kích thước 200 mm × 200 mm × 200 mm (±5%), làm từ hộp carton sóng 3 lớp (một bên đỏ, một bên xanh dương), nặng xấp xỉ 220 g (±20%) và màu sắc hơi khác nhẹ so với màu của Earth Block.",
-    "rule_reference": "Appendix V1.1 - Mục 2 (Game Objects), trang 2; Rulebook V1.1 - Mục 2 (Sky Block), trang 8 & Mục 14, trang 30–31",
-    "image_url": null
+    "explanation": "Theo Appendix V1.1 (Mục 2, trang 3) và Rulebook V1.1 (Mục 2, trang 8), có tổng cộng 12 khối Sky Block dùng chung (tại Ground Shared Area), kích thước 200 × 200 × 200 mm (±5%), hộp carton sóng 3 lớp (một bên đỏ, một bên xanh), nặng xấp xỉ 220 g (±20%) và màu sắc hơi khác nhẹ so với Earth Block.",
+    "rule_reference": "Appendix V1.1 - Mục 2 (trang 3); Rulebook V1.1 - Mục 2 (trang 8) & Mục 14 (trang 31)",
+    "image_url": "images/robocon2027/fig5_appendix_objects.png"
   },
   {
     "code": "RB27-Q06",
@@ -91,9 +91,9 @@
       "Bóng chuyền Mikasa V300W cỡ 4 nguyên bản, đường kính 200 mm, nặng 240–260 g"
     ],
     "correct_index": 0,
-    "explanation": "Rulebook V1.1 (Mục 2, trang 8 và Mục 14, trang 30–31) quy định Mustika là quả bóng chuyền Mikasa V300W cỡ 5 (Size 5, chu vi 65–67 cm), đường kính xấp xỉ 210 mm, sử dụng ở tình trạng nguyên bản không sơn hay phủ thêm lớp nào, khối lượng xấp xỉ 260–280 g.",
-    "rule_reference": "Rulebook V1.1 - Mục 2 (Mustika), trang 8 & Mục 14, trang 30–31",
-    "image_url": null
+    "explanation": "Rulebook V1.1 (Mục 2, trang 9 và Mục 14, trang 31) quy định Mustika là bóng chuyền Mikasa V300W cỡ 5 (Size 5, chu vi 65–67 cm), đường kính xấp xỉ 210 mm, dùng nguyên bản không sơn phủ, nặng xấp xỉ 260–280 g.",
+    "rule_reference": "Rulebook V1.1 - Mục 2 (trang 9) & Mục 14 (trang 31)",
+    "image_url": "images/robocon2027/fig5_appendix_objects.png"
   },
   {
     "code": "RB27-Q07",
@@ -107,8 +107,8 @@
       "Level 1 cao 600 mm, Level 2 cao 1200 mm so với Ground Area, có dốc nghiêng nối từ L1 lên L2"
     ],
     "correct_index": 2,
-    "explanation": "Theo Rulebook V1.1 (Mục 2, trang 8–9) và Appendix V1.1 (Mục 3.5, Hình 3.6, trang 7), Level 1 cao 600 mm so với Ground Area, còn Level 2 cao hơn Level 1 là 300 mm (tức 900 mm so với Ground Area). Không có cầu thang giữa Level 1 và Level 2; BR có thể leo lên Level 2 từ bất kỳ vị trí nào trên Level 1.",
-    "rule_reference": "Rulebook V1.1 - Mục 2 (Level 1, Level 2), trang 8–9; Appendix V1.1 - Mục 3.5 (Hình 3.6), trang 7",
+    "explanation": "Theo Rulebook V1.1 (Mục 2, trang 9) và Appendix V1.1 (Mục 3.5, Hình 3.6, trang 8), Level 1 cao 600 mm so với Ground Area, Level 2 cao hơn Level 1 là 300 mm (tức 900 mm so với Ground Area). Không có cầu thang giữa L1 và L2; BR có thể leo lên L2 từ bất kỳ vị trí nào trên L1.",
+    "rule_reference": "Rulebook V1.1 - Mục 2 (trang 9); Appendix V1.1 - Mục 3.5 (trang 8)",
     "image_url": "images/robocon2027/fig8_appendix_sideviews.png"
   },
   {
@@ -120,11 +120,11 @@
       "Hình vuông màu vàng kích thước 500 mm × 500 mm",
       "Hình vuông màu xanh lá kích thước 400 mm × 400 mm",
       "Hình tròn màu xanh lá đường kính 500 mm",
-      "Hình vuông màu xanh lá kích thước 500 mm × 500 mm có dung sai tích hợp"
+      "Hình vuông màu xanh lá kích thước 500 mm × 500 mm"
     ],
     "correct_index": 3,
-    "explanation": "Rulebook V1.1 (Mục 2, trang 9; Mục 14, trang 30–31) định nghĩa Building Spot là các ô vuông đích màu xanh lá (R-G-B: 40-100-50) có dung sai tích hợp, kích thước 500 mm × 500 mm, được bố trí trên Level 1 (6 ô) và Level 2 (4 ô ở 4 góc theo Appendix V1.1, Mục 3.3–3.4, trang 5–6).",
-    "rule_reference": "Rulebook V1.1 - Mục 2 (Building Spot), trang 9 & Mục 14, trang 30–31; Appendix V1.1 - Mục 3.3 & 3.4, trang 5–6",
+    "explanation": "Rulebook V1.1 (Mục 2, trang 9; Mục 14, trang 30–31) định nghĩa Building Spot là các ô vuông màu xanh lá (RGB 40-100-50) có dung sai tích hợp, kích thước 500 × 500 mm, đặt trên Level 1 (6 ô) và Level 2 (4 ô ở 4 góc theo Appendix V1.1, Mục 3.3–3.4, trang 6–7).",
+    "rule_reference": "Rulebook V1.1 - Mục 2 (trang 9) & Mục 14 (trang 30–31); Appendix V1.1 - Mục 3.3–3.4 (trang 6–7)",
     "image_url": "images/robocon2027/fig6_appendix_level1.png"
   },
   {
@@ -139,8 +139,8 @@
       "Trụ Mustika cao 600 mm, Trụ Trung tâm cao 800 mm; cả hai đều có đường kính Ø270 mm và hốc lõm Ø200 mm sâu 100 mm"
     ],
     "correct_index": 1,
-    "explanation": "Theo Rulebook V1.1 (Mục 2, trang 8–9) và Appendix V1.1 (Mục 3.4, Hình 3.5, trang 6), Mustika Pillar cao 500 mm còn Central Pillar trên Level 2 cao 800 mm (tính từ mặt sàn L2; đỉnh trụ cao 1700 mm so với mặt đất). Cả hai trụ đều có đường kính thân Ø270 mm và phần hốc lõm phía trên đường kính Ø180 mm, sâu 100 mm.",
-    "rule_reference": "Rulebook V1.1 - Mục 2 (Mustika Pillar, Central Pillar), trang 8–9; Appendix V1.1 - Mục 3.4 (Hình 3.5), trang 6",
+    "explanation": "Theo Rulebook V1.1 (Mục 2, trang 8 & 10) và Appendix V1.1 (Mục 3.4, Hình 3.5, trang 7), Mustika Pillar cao 500 mm còn Central Pillar trên Level 2 cao 800 mm (đỉnh trụ cao 1700 mm so với Mặt đất). Cả hai trụ đều có đường kính Ø270 mm và hốc lõm đỉnh Ø180 mm, sâu 100 mm.",
+    "rule_reference": "Rulebook V1.1 - Mục 2 (trang 8, 10); Appendix V1.1 - Mục 3.4 (trang 7)",
     "image_url": "images/robocon2027/fig7_appendix_pillars.png"
   },
   {
@@ -155,8 +155,8 @@
       "Lòng sàn Level 1 là 6000 mm × 6000 mm vì hàng rào gắn bên ngoài mép sàn; mỗi bậc thang 300 × 1000 × 150 mm và dốc dài 3500 mm"
     ],
     "correct_index": 0,
-    "explanation": "Theo Appendix V1.1 (Mục 3.6, trang 8 và Mục 3.3 Chi tiết A, trang 5), L1 Perimeter Barrier dày 30 mm nằm bên trong chu vi 6000 × 6000 mm của Level 1 nên diện tích lòng sàn sử dụng là 5940 mm × 5940 mm. Lối lên Level 1 gồm dốc (Ramp) dài 3500 mm và cầu thang với mỗi bậc có kích thước 300 mm (dài) × 1000 mm (rộng) × 150 mm (cao) (Rulebook V1.1, Mục 2, trang 8; Appendix V1.1, Mục 3.5, Hình 3.8, trang 7).",
-    "rule_reference": "Rulebook V1.1 - Mục 2 (Level 1 - Stairs), trang 8; Appendix V1.1 - Mục 3.3 (Detail A), trang 5, Mục 3.5 (Hình 3.8), trang 7 & Mục 3.6, trang 8",
+    "explanation": "Theo Appendix V1.1 (Mục 3.6, trang 9 và Mục 3.3 Chi tiết A, trang 6), L1 Perimeter Barrier dày 30 mm nằm bên trong chu vi 6000 × 6000 mm nên lòng sàn sử dụng là 5940 × 5940 mm. Lối lên L1 gồm dốc dài 3500 mm và cầu thang mỗi bậc 300 (dài) × 1000 (rộng) × 150 (cao) mm (Rulebook Mục 2, trang 9; Appendix Hình 3.8, trang 8).",
+    "rule_reference": "Rulebook V1.1 - Mục 2 (trang 9); Appendix V1.1 - Mục 3.3 (trang 6), Mục 3.5 (trang 8) & Mục 3.6 (trang 9)",
     "image_url": "images/robocon2027/fig6_appendix_level1.png"
   },
   {
@@ -182,7 +182,7 @@
     "question_text": "Trong giai đoạn chuẩn bị trước trận đấu, việc sắp xếp 20 Khối Đất (Earth Blocks) vào Khu vực Lưu trữ (Storage Area) của mỗi đội phải tuân thủ giới hạn nào?",
     "options": [
       "Không được phép xếp chồng các Khối Đất lên nhau",
-      "Được phép xếp chồng nhưng tối đa 2 Khối Đất mỗi cột và mọi cột phải nằm hoàn toàn trong ranh giới Storage Area",
+      "Xếp chồng tối đa 2 Khối Đất mỗi cột, nằm gọn trong Storage Area",
       "Được phép xếp chồng tối đa 3 Khối Đất mỗi cột trong phạm vi Storage Area",
       "Phải xếp thành đúng 2 hàng ngang, mỗi hàng 10 Khối Đất không xếp chồng"
     ],
@@ -198,7 +198,7 @@
     "question_text": "Trước khi thời gian chuẩn bị bắt đầu, 12 Khối Trời (Sky Blocks) tại Khu vực Chung Mặt đất (Ground Shared Area) được Ban tổ chức bố trí theo quy cách nào?",
     "options": [
       "Xếp thành 2 hàng dọc sát vạch chia giữa theo màu của từng đội",
-      "Xếp trên lưới 5×5 theo kiểu bàn cờ xen kẽ, chừa trống đúng ô chính giữa, với hướng màu đối xứng gương qua đường trung tâm",
+      "Xếp bàn cờ xen kẽ trên lưới 5×5, chừa trống ô giữa, màu đối xứng gương",
       "Xếp trên lưới 4×4 chừa 4 ô góc và hướng tất cả mặt màu Đỏ lên trên",
       "Xếp chồng thành 4 cột cao 3 khối tại 4 góc của Ground Shared Area"
     ],
@@ -214,7 +214,7 @@
     "question_text": "Phát biểu nào sau đây mô tả đúng nhất phạm vi hoạt động hợp lệ của Robot Vận chuyển (TR) và Robot Xây dựng (BR) trong trận đấu?",
     "options": [
       "TR chỉ hoạt động ở Mặt đất (Ground Area) và không được vào Transfer Area; BR chỉ hoạt động trên L1 và L2",
-      "TR được hoạt động ở Ground Area và đi vào Transfer Area (cấm vào phần còn lại của L1 hoặc L2); BR hoạt động ở Transfer Area, L1, L2 và được chạm Ground Area khi Retry hoặc khi di chuyển từ Ground Area lên L1 qua dốc hoặc cầu thang",
+      "TR: Ground Area & Transfer Area; BR: Transfer Area, L1, L2 (được chạm Ground Area khi Retry hoặc lên L1)",
       "TR được phép lên L1 thông qua dốc (Ramp) để giao khối trực tiếp tại Building Spot; BR không bao giờ được chạm Ground Area kể cả khi Retry",
       "Cả TR và BR đều được tự do di chuyển giữa Ground Area, L1 và L2 miễn là không vượt qua vạch chia sang sân đối phương"
     ],
@@ -247,7 +247,7 @@
     "options": [
       "TR có thể đặt Mustika xuống sàn Transfer Area để BR tự gắp lên nếu BR chưa kịp tới",
       "Khi đang chạm Ground Area, TR vẫn được phép đặt Khối Đất xuống sàn Transfer Area miễn là khối nằm gọn trong biên Transfer Area",
-      "Khối có thể trao trực tiếp hoặc đặt xuống sàn Transfer Area, riêng Mustika bắt buộc trao trực tiếp từ TR sang BR (không chạm sàn); TR đang chạm Ground Area không được đặt vật phẩm lên Transfer Area; TR và BR được phép tiếp xúc vật lý miễn phần tiếp xúc nằm trong biên Transfer Area",
+      "Khối được trao trực tiếp hoặc đặt sàn Transfer Area; Mustika bắt buộc trao trực tiếp không chạm sàn; cấm TR đặt sàn khi chạm Ground Area",
       "TR và BR tuyệt đối không được tiếp xúc vật lý với nhau trong suốt quá trình chuyển giao tại Transfer Area"
     ],
     "correct_index": 2,
@@ -261,7 +261,7 @@
     "difficulty": "easy",
     "question_text": "Một Tháp Hoàn chỉnh (Complete Tower) được định nghĩa có cấu trúc như thế nào?",
     "options": [
-      "Gồm 2 Khối Đất xếp chồng theo chiều dọc (tầng đáy và tầng giữa) và đặt 1 Khối Trời lên trên cùng theo đúng thứ tự đó trên một Building Spot, với mặt màu đội hướng lên trên",
+      "Gồm 2 Khối Đất xếp dọc ở dưới và 1 Khối Trời đúng màu đội ở đỉnh trên Building Spot",
       "Gồm 1 Khối Đất ở đáy và 2 Khối Trời xếp chồng lên trên tại bất kỳ vị trí nào trên L1 hoặc L2",
       "Gồm 3 Khối Đất xếp chồng theo chiều dọc và không cần Khối Trời ở trên cùng",
       "Gồm 1 Khối Đất ở đáy, 1 Khối Trời ở giữa và 1 Khối Đất ở đỉnh đặt trên Building Spot"
@@ -277,7 +277,7 @@
     "difficulty": "medium",
     "question_text": "Điều kiện để hoàn thành Điều kiện Thánh địa (Sanctuary Mandate) mở khóa quyền lấy Mustika là gì và hiệu lực của nó thay đổi thế nào nếu đối phương lật tháp sau đó?",
     "options": [
-      "Phải có ít nhất 2 Tháp Hoàn chỉnh đứng cùng lúc, trong đó có ít nhất 1 tháp nằm tại Shared Area (L1 hoặc L2); một khi đã đạt được thì hiệu lực được coi là hoàn thành vĩnh viễn dù tháp sau đó bị đối phương thay đổi",
+      "Có ít nhất 2 Tháp Hoàn chỉnh đứng cùng lúc (≥1 tháp ở Shared Area); đạt rồi có hiệu lực vĩnh viễn",
       "Chỉ cần từng xây tổng cộng 2 Tháp Hoàn chỉnh ở bất kỳ thời điểm nào trong trận (không cần đứng cùng lúc), và sẽ mất quyền lấy Mustika nếu bị đối phương lật Khối Trời",
       "Phải có ít nhất 3 Tháp Hoàn chỉnh đứng cùng lúc, bắt buộc tất cả đều nằm trên L2 Shared Area",
       "Chỉ cần 1 Tháp Hoàn chỉnh tại L2 Shared Area là đủ hoàn thành Sanctuary Mandate và có hiệu lực vĩnh viễn"
@@ -301,7 +301,7 @@
     "correct_index": 1,
     "explanation": "Theo Mục 3.5.4, để đặt một Khối Trời lên tháp nằm trong L2 Shared Area, BR bắt buộc phải hiện diện trực tiếp về mặt vật lý trên Tầng 2 (L2).",
     "rule_reference": "3.5.4",
-    "image_url": "images/robocon2027/fig4_sky_block_layout.png"
+    "image_url": "images/robocon2027/fig7_appendix_pillars.png"
   },
   {
     "code": "RB27-Q20",
@@ -310,14 +310,14 @@
     "question_text": "Quy tắc về việc lật Khối Trời trên tháp, hiệu lực của quả Mustika an vị và thời điểm kết thúc trận đấu được quy định như thế nào?",
     "options": [
       "Khối Trời nhấc lên để lật có thể chuyển sang đặt ở tháp khác cùng tầng; trận đấu kết thúc ngay lập tức khi quả Mustika đầu tiên được an vị trên Trụ Trung tâm",
-      "Chỉ được nhấc Khối Trời khỏi tháp để lật và phải đặt lại đúng tháp đó (điểm chỉ đổi khi lật xong, đặt sang tháp khác bị Forced Retry); chỉ quả Mustika đầu tiên an vị ổn định mới hợp lệ; trận đấu KHÔNG kết thúc sớm dù Mustika đã an vị",
+      "Chỉ lật lại đúng tháp cũ (điểm đổi khi lật xong); chỉ quả Mustika đầu tiên hợp lệ; trận đấu KHÔNG kết thúc sớm",
       "Điểm của tháp chuyển ngay khi robot nhấc Khối Trời của đối phương lên khỏi tháp; nếu nhiều quả Mustika được đặt lên Trụ Trung tâm thì quả đặt sau cùng hợp lệ",
       "Không được phép lật Khối Trời của đối phương; khi có quả Mustika đầu tiên an vị, trận đấu dừng ngay ở giây thứ 180 nếu chưa ai đặt thì hòa"
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 3.5.8, Khối Trời chỉ được nhấc khỏi tháp để lật và phải đặt lại lên chính tháp đó (không được chuyển sang tháp khác); điểm của tháp chỉ thay đổi khi việc lật hoàn tất, không phải lúc mới nhấc lên; đặt sang tháp khác sẽ bị Forced Retry và khối được trả về tháp cũ (nếu làm rơi khi nhấc để lật cũng bị Forced Retry và tháp được khôi phục). Theo Mục 3.6.8, quả Mustika đầu tiên được an vị (nhả bởi robot và nằm ổn định trong hốc của Trụ Trung tâm) là quả Mustika hợp lệ duy nhất; từ thời điểm đó mọi quả Mustika khác trở nên vô hiệu và bị dọn khỏi sân. Theo Mục 4.2.3 (và 9.1.2), trận đấu sẽ không kết thúc sớm ngay cả khi Mustika đã an vị; các đội tiếp tục ghi điểm chuyển giao và điểm tháp cho đến khi hết 3 phút.",
     "rule_reference": "3.5.8, 3.6.8, 4.2.3",
-    "image_url": "images/robocon2027/fig4_sky_block_layout.png"
+    "image_url": null
   },
   {
     "code": "RB27-Q21",
@@ -376,7 +376,7 @@
       "Failure xảy ra khi Khối Đất chạm sàn ngoài Storage Area, Transfer Area hoặc Building Spot; robot vi phạm bị Forced Retry và đội bị trừ 5 điểm Transfer đã ghi.",
       "Failure chỉ xảy ra khi Khối Đất đã bị robot thả rơi ra ngoài Transfer Area; nếu robot vẫn đang giữ khối chạm sàn thì không bị tính Failure.",
       "Failure xảy ra khi Khối Đất đặt sai thứ tự trong tháp; khối bị loại khỏi sân, robot bị Forced Retry và đội mất toàn bộ điểm Transfer của khối đó.",
-      "Failure xảy ra khi Khối Đất chạm sàn ngoài Storage Area, Transfer Area hoặc Building Spot (dù đã thả hay vẫn đang được robot giữ) hoặc đặt sai thứ tự; lỗi này KHÔNG dẫn đến Forced Retry, khối trở nên vô hiệu và bị loại khỏi sân, nhưng 5 điểm Transfer đã ghi vẫn có hiệu lực."
+      "Khối Đất chạm sàn ngoài vùng quy định (dù còn giữ) hoặc sai thứ tự; KHÔNG Forced Retry, khối bị hủy nhưng giữ 5 điểm Transfer"
     ],
     "correct_index": 3,
     "explanation": "Theo Mục 2 (Terms and Definitions - Failure) và Mục 5.1.4 của Rulebook V1.1, Failure được tuyên bố khi một Khối Đất chạm sàn sân thi đấu bên ngoài Storage Area, Transfer Area hoặc Building Spot (bất kể đã được thả hay vẫn đang được robot giữ), hoặc khi Khối Đất được đặt sai thứ tự trong quá trình dựng tháp. Failure KHÔNG dẫn đến Forced Retry; khối đó trở nên vô hiệu và sẽ bị trọng tài hoặc trợ lý thi đấu loại khỏi sân khi an toàn, đồng thời điểm Transfer (5 điểm theo Mục 8.1) đã được trao cho khối đó vẫn giữ nguyên hiệu lực.",
@@ -390,14 +390,14 @@
     "question_text": "Khi thực hiện Retry, quy định về vị trí đặt lại robot đối với Transporter Robot (TR) và Builder Robot (BR) như thế nào?",
     "options": [
       "Cả TR và BR đều có thể tùy chọn đặt lại về Start/Retry Zone hoặc L1 Retry Zone nếu đã từng đi lên khu vực chuyển tiếp.",
-      "TR luôn phải được đưa về Start/Retry Zone; BR có thể được đưa về Start/Retry Zone hoặc L1 Retry Zone tùy theo quyết định của đội, nhưng chỉ được dùng L1 Retry Zone nếu BR đã từng vào hoàn toàn Level 1 ít nhất 1 lần trong trận đấu.",
+      "TR luôn về Start/Retry Zone; BR về Start/Retry Zone hoặc L1 Retry Zone (nếu đã vào hoàn toàn L1 ít nhất 1 lần)",
       "TR phải về Start/Retry Zone; BR bắt buộc phải đặt về L1 Retry Zone ngay cả khi chưa từng lên Level 1 để tiết kiệm thời gian.",
       "BR chỉ được phép sử dụng L1 Retry Zone nếu đã đặt thành công ít nhất một khối lên Building Spot ở Level 1."
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 5.3.1 của Rulebook V1.1, robot bị ảnh hưởng phải được đưa về Retry Zone tương ứng: TR luôn luôn phải được đưa về Start/Retry Zone; BR có thể được đưa về Start/Retry Zone hoặc L1 Retry Zone tùy đội lựa chọn. Tuy nhiên, để có thể sử dụng L1 Retry Zone, BR phải đã từng tiến vào hoàn toàn Level 1 (completely entered L1) ít nhất một lần trong trận đấu.",
     "rule_reference": "Mục 5.3.1",
-    "image_url": null
+    "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
   {
     "code": "RB27-Q26",
@@ -407,13 +407,13 @@
     "options": [
       "Trong mọi trường hợp Retry (kể cả xin Retry thông thường), tất cả khối robot đang giữ đều bị vô hiệu hóa và loại bỏ khỏi sân.",
       "Robot luôn được giữ lại toàn bộ số khối đang cầm khi khởi động lại, kể cả khi bị Forced Retry do mang vượt giới hạn số khối cho phép.",
-      "Ở Retry thông thường, các khối (Khối Đất hoặc Khối Trời) robot đang giữ tại thời điểm xin Retry được phép giữ lại khi khởi động lại; tuy nhiên ở Forced Retry do mang quá giới hạn (Mục 6.4), làm rơi/chạm sàn ngoài vùng cho phép với Khối Trời (Mục 6.3), hoặc đang đặt khối lúc làm đổ tháp (Mục 6.6.2), các khối vi phạm/đang đặt đó sẽ bị vô hiệu hóa.",
+      "Retry thường được giữ khối đang cầm; Forced Retry do quá tải (6.4), lỗi Khối Trời (6.3) hoặc đổ tháp (6.6.2) thì khối vi phạm bị hủy",
       "Các khối đã đặt đúng trên Building Spot hoặc sàn Transfer Area (không bị robot chạm vào lúc Retry) sẽ bị trọng tài thu hồi về Storage Area."
     ],
     "correct_index": 2,
     "explanation": "Theo Mục 5.3.2, các vật thể (Khối Đất hoặc Khối Trời) đang được robot giữ tại thời điểm xin Retry thông thường có thể được robot giữ lại khi khởi động lại; các vật thể đã đặt đúng trên Building Spot hoặc sàn Transfer Area (và không bị robot chạm vào lúc Retry) giữ nguyên vị trí. Tuy nhiên, có các ngoại lệ khi Forced Retry: (1) Mục 6.3: Khối Trời bị rơi, đẩy/kéo khỏi Ground Shared Area, chạm sàn ngoài Ground Shared Area/Transfer Area/Building Spot (kể cả khi đang giữ) hoặc đặt sai thứ tự sẽ bị vô hiệu và loại khỏi sân (ngoại lệ: Khối Trời nhấc từ tháp để lật nếu bị rơi hoặc đặt sang tháp khác sẽ bị Forced Retry và được trả về tháp ban đầu); (2) Mục 6.4: nếu mang vượt giới hạn (TR > 3, BR > 2) hoặc mang khối cùng Mustika, các khối nhặt sau cùng vượt giới hạn (hoặc khối mang cùng Mustika) bị vô hiệu, robot khởi động lại với số khối hợp lệ; (3) Mục 6.6.2: khi làm đổ/dịch chuyển tháp, khối đang được đặt tại thời điểm đó bị vô hiệu.",
     "rule_reference": "Mục 5.3.2, 6.3, 6.4, 6.6.2",
-    "image_url": "images/robocon2027/fig4_sky_block_layout.png"
+    "image_url": null
   },
   {
     "code": "RB27-Q27",
@@ -440,7 +440,7 @@
       "Chỉ đội đang thực hiện Retry mới có nghĩa vụ tránh cản trở đối phương; đội còn lại được tự do hoạt động không cần nhường đường.",
       "Mọi hành vi vô tình hay cố ý cản trở quá trình Retry của đối phương đều dẫn đến truất quyền thi đấu (Disqualification) ngay lập tức.",
       "Trọng tài sẽ tạm dừng đồng hồ trận đấu khi có đội Retry để đảm bảo hai đội không cản trở lẫn nhau.",
-      "Việc Retry phải thực hiện sao cho không cản trở hành động của đối phương, không đội nào được cố ý cản trở đội được Retry và cả hai đội phải nỗ lực hợp lý để không cản trở nhau; vi phạm có thể bị cảnh cáo hoặc Forced Retry tùy quyết định của trọng tài."
+      "Không được cố ý cản trở và cả hai đội phải nỗ lực tránh ảnh hưởng nhau; vi phạm bị cảnh cáo hoặc Forced Retry"
     ],
     "correct_index": 3,
     "explanation": "Theo Mục 5.3.4 của Rulebook V1.1: việc Retry phải được thực hiện theo cách không cản trở hành động của đội đối phương; khi đội đối phương được chấp thuận Retry, không đội nào được cố ý cản trở quá trình Retry; trong suốt quá trình Retry, cả hai đội phải thực hiện mọi nỗ lực hợp lý để không cản trở hành động của đối phương. Vi phạm bất kỳ quy định nào trong số này có thể dẫn đến cảnh cáo (warning) hoặc Forced Retry tùy theo quyết định của trọng tài.",
@@ -454,7 +454,7 @@
     "question_text": "Sau khi trận đấu đã bắt đầu, thành viên đội thi bị nghiêm cấm chạm vào robot, sân thi đấu hoặc vật thể trò chơi, TRỪ những trường hợp ngoại lệ nào sau đây?",
     "options": [
       "Khi muốn chỉnh lại hướng Khối Trời bị lệch trên mặt sàn hoặc khi nâng Khối Đất bị kẹt trong khu vực chứa.",
-      "Trong một lần Retry được cho phép (authorized Retry), để nhấn nút dừng khẩn cấp (STOP) của robot khi được trọng tài hướng dẫn hoặc vì lý do an toàn, hoặc thao tác công tắc khởi động BR lúc có tín hiệu bắt đầu / khi Retry được xác nhận.",
+      "Khi thực hiện Retry được phép, nhấn nút STOP theo lệnh trọng tài/an toàn, hoặc bấm công tắc khởi động BR lúc bắt đầu/Retry",
       "Bất kỳ lúc nào thành viên đội thấy robot di chuyển chậm hoặc cần thay pin dự phòng cho TR ngay trên sân.",
       "Khi robot đang ở trên Level 2 và cần can thiệp bằng tay để giữ thăng bằng cho tháp khỏi đổ."
     ],
@@ -471,7 +471,7 @@
     "options": [
       "Đội thi có thể tự ý bấm Freeze/Resume bất cứ khi nào thấy đối phương tiến vào Shared Area để tránh va chạm, không cần lệnh trọng tài.",
       "Việc sử dụng Freeze/Resume bị coi là can thiệp thủ công (manual intervention) nên chỉ được dùng tối đa 1 lần mỗi trận.",
-      "Trọng tài có thể yêu cầu các đội kích hoạt Freeze để tạm dừng ngay mọi cơ cấu chấp hành của BR nhằm đảm bảo an toàn khi có người vào Shared Area, và BR chỉ được phép Resume khi có sự cho phép của trọng tài; việc này không bị coi là can thiệp thủ công hay giao tiếp.",
+      "Trọng tài có thể lệnh Freeze BR khi có người vào Shared Area và chỉ Resume khi được phép (không tính can thiệp thủ công)",
       "Chức năng Freeze/Resume chỉ dùng để tắt nguồn hoàn toàn BR thay thế cho nút STOP vật lý bắt buộc trên thân robot."
     ],
     "correct_index": 2,
@@ -485,15 +485,15 @@
     "difficulty": "easy",
     "question_text": "Theo Quy tắc V1.1, lỗi Vi phạm Khu vực (Area Violation) của Transporter Robot (TR) và các robot khi xâm nhập sân đối phương được xác định như thế nào?",
     "options": [
-      "Chỉ tính khi toàn bộ khung gầm và bánh xe của robot chạm hẳn xuống mặt sàn khu vực cấm",
       "Tính theo hình chiếu thẳng đứng của bất kỳ bộ phận nào của robot (bao gồm cả cơ cấu) vượt vào khu vực cấm, dẫn đến Forced Retry",
+      "Chỉ tính khi toàn bộ khung gầm và bánh xe của robot chạm hẳn xuống mặt sàn khu vực cấm",
       "Chỉ tính khi robot chạm vào vật thể đối phương ở sân bên kia; nếu chỉ vươn tay gắp qua không khí thì được phép",
       "Chỉ phạt cảnh cáo ở lần đầu tiên và chỉ gọi Forced Retry nếu vi phạm lặp lại từ lần thứ hai trở lên"
     ],
-    "correct_index": 1,
+    "correct_index": 0,
     "explanation": "Theo Mục 4.3.3, vi phạm khu vực được xét theo hình chiếu thẳng đứng của bất kỳ bộ phận nào của robot vượt vào khu vực cấm. Cụ thể theo Mục 6.1.1 và 6.1.2, bất kỳ bộ phận nào của TR (kể cả cơ cấu) vượt ranh giới thẳng đứng vào Level 1 (ngoài Transfer Area) hoặc Level 2, hoặc bất kỳ bộ phận nào của robot vượt sang khu vực đội đối phương (ngoại trừ các Shared Area) đều bị gọi Forced Retry.",
     "rule_reference": "4.3.3, 6.1.1, 6.1.2",
-    "image_url": null
+    "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
   {
     "code": "RB27-Q32",
@@ -502,11 +502,11 @@
     "question_text": "Điều gì xảy ra nếu Mustika bị làm rơi ở bất kỳ vị trí nào (kể cả khi đang chuyền trong Transfer Area) hoặc đang được robot mang theo khi có lệnh Retry?",
     "options": [
       "Mustika vẫn hợp lệ; robot được phép nhặt lại từ mặt sàn hoặc tiếp tục giữ lại sau khi Retry",
-      "Mustika bị mất hiệu lực, được trọng tài hoặc trợ lý thi đấu đưa ra khỏi sân và một Mustika khác được đặt bổ sung lên Mustika Pillar",
       "Đội làm rơi bị xử thua ngay lập tức với 0 điểm do vi phạm quy tắc bảo vệ bảo vật",
+      "Mustika mất hiệu lực, bị trọng tài đưa ra khỏi sân và nạp quả mới lên Mustika Pillar",
       "Mustika được trọng tài đặt trả lại vào Transfer Area để Builder Robot (BR) tiếp tục lấy"
     ],
-    "correct_index": 1,
+    "correct_index": 2,
     "explanation": "Theo Mục 6.2 (Invalidation of Mustika), nếu Mustika bị làm rơi ở bất kỳ thời điểm nào — bao gồm cả trong quá trình chuyền tay tại Transfer Area — hoặc đang được robot mang theo khi có lệnh Retry, Mustika đó sẽ bị trọng tài hoặc trợ lý thi đấu đưa ra khỏi Game Field và Mustika Pillar sẽ được đặt bổ sung lại.",
     "rule_reference": "6.2",
     "image_url": "images/robocon2027/fig3_labeled_areas.png"
@@ -518,7 +518,7 @@
     "question_text": "Trong một tình huống tại Ground Shared Area, robot TR vô tình hất văng cùng lúc 3 Khối Trời (Sky Block) ra khỏi khu vực này mà không nhấc và mang theo. Trọng tài sẽ xử lý như thế nào theo Mục 6.3?",
     "options": [
       "Cả 3 Khối Trời đều bị hủy (đưa ra khỏi sân) và TR bị tuyên bố Forced Retry",
-      "TR bị tuyên bố Forced Retry; chỉ 1 Khối Trời bị mất hiệu lực và đưa ra khỏi sân, 2 khối còn lại được trọng tài/trợ lý đặt lại vào vị trí trống bất kỳ trong Ground Shared Area khi an toàn",
+      "TR bị Forced Retry; chỉ 1 Khối Trời bị hủy khỏi sân, 2 khối còn lại được đặt về ô trống Ground Shared Area",
       "Không tính lỗi Forced Retry vì đây là sự cố vô ý; cả 3 Khối Trời được trả lại Ground Shared Area",
       "TR được phép giữ lại 1 Khối Trời để mang đi tiếp, 2 khối còn lại bị hủy khỏi trận đấu"
     ],
@@ -534,14 +534,14 @@
     "question_text": "Builder Robot (BR) nhấc một Khối Trời từ Tháp A lên để lật mặt đổi màu, nhưng sau đó lại làm rơi khối đó hoặc đặt nhầm sang Tháp B. Quy định xử lý trường hợp này ra sao?",
     "options": [
       "Khối Trời bị mất hiệu lực vĩnh viễn và đưa ra khỏi sân giống như các trường hợp rơi Khối Trời khác",
-      "Khối Trời không bị mất hiệu lực; BR bị gọi Forced Retry và Khối Trời được trả về tháp ban đầu (Tháp A)",
+      "Đội có BR vi phạm bị truất quyền thi đấu vì tự ý di dời Khối Trời giữa hai tháp",
       "Tháp B được tính hoàn thành với màu mới, còn BR chỉ bị nhắc nhở bằng lời",
-      "Đội có BR vi phạm bị truất quyền thi đấu vì tự ý di dời Khối Trời giữa hai tháp"
+      "Khối Trời không bị mất hiệu lực; BR bị gọi Forced Retry và Khối Trời được trả về tháp ban đầu (Tháp A)"
     ],
-    "correct_index": 1,
+    "correct_index": 3,
     "explanation": "Theo Mục 3.5.8 và ngoại lệ tại Mục 6.3, Khối Trời được nhấc từ một tháp để lật không bị mất hiệu lực. Khối Trời chỉ được nhấc lên để lật và phải đặt lại đúng tháp cũ; nếu làm rơi hoặc đặt sang tháp khác, robot bị tuyên bố Forced Retry và Khối Trời được trả về tháp ban đầu (tháp được phục hồi).",
     "rule_reference": "3.5.8, 6.3",
-    "image_url": "images/robocon2027/fig4_sky_block_layout.png"
+    "image_url": null
   },
   {
     "code": "RB27-Q35",
@@ -549,14 +549,14 @@
     "difficulty": "medium",
     "question_text": "Nếu Transporter Robot (TR) mang cùng lúc 4 khối, hoặc một robot đang mang theo Mustika lại cầm thêm 1 khối nữa, hình phạt và cách xử lý khối theo Mục 6.4 là gì?",
     "options": [
+      "Forced Retry; khối vượt giới hạn (hoặc khối mang kèm Mustika) bị hủy, riêng Mustika cũng bị loại khỏi sân",
       "Toàn bộ số khối đang mang trên robot đều bị hủy và robot phải khởi động lại với tay không",
-      "Robot bị gọi Forced Retry; khối (hoặc các khối) nhặt sau cùng vượt quá giới hạn (hoặc khối mang kèm với Mustika) bị mất hiệu lực, robot được khởi động lại với số khối hợp lệ",
       "Robot bị gọi Forced Retry nhưng vẫn được giữ lại toàn bộ các khối đang cầm để tiếp tục thi đấu sau khi về Retry Zone",
       "Đội vi phạm bị trừ trực tiếp 20 điểm và không cần thực hiện Retry"
     ],
-    "correct_index": 1,
-    "explanation": "Theo Mục 6.4 (Carry Limit), giới hạn mang tối đa là TR: 3 khối, BR: 2 khối, và robot mang Mustika không được mang bất kỳ khối nào. Nếu vi phạm, robot bị tuyên bố Forced Retry; các khối nhặt sau cùng vượt quá giới hạn (ví dụ khối thứ 4 của TR) hoặc khối mang cùng Mustika sẽ bị mất hiệu lực, và robot có thể khởi động lại với số khối được phép.",
-    "rule_reference": "6.4, 3.4.6",
+    "correct_index": 0,
+    "explanation": "Theo Mục 6.4 (Carry Limit), giới hạn mang tối đa là TR: 3 khối, BR: 2 khối, và robot mang Mustika không được mang thêm bất kỳ khối nào. Nếu vi phạm, robot bị Forced Retry; các khối nhặt sau cùng vượt giới hạn (hoặc khối mang kèm Mustika) bị mất hiệu lực và robot khởi động lại với số khối hợp lệ. Lưu ý kết hợp Mục 5.1.3 và 6.2: vì bị Forced Retry khi đang mang Mustika nên quả Mustika đó cũng bắt buộc bị loại bỏ khỏi sân và Trụ Mustika được nạp quả mới.",
+    "rule_reference": "Rulebook V1.1 - Mục 6.4, 3.4.6, 5.1.3 & 6.2",
     "image_url": null
   },
   {
@@ -566,11 +566,11 @@
     "question_text": "Tại các Khu vực Dùng chung (Ground Shared Area, L1 Shared Area, L2 Shared Area), hành vi nào bị xác định là lỗi Cản trở và Can thiệp (Blocking and Interference)?",
     "options": [
       "Bất kỳ tình huống nào hai robot cùng tiến vào Khu vực Dùng chung tại cùng một thời điểm",
-      "Bất kỳ tiếp xúc vật lý hoặc hành động nào gây cản trở rõ rệt đến thao tác xử lý vật thể thi đấu của đội đối phương, dẫn đến Forced Retry cho robot vi phạm",
       "Việc một đội nhấc Khối Trời trên tháp ở L1 Shared Area để lật sang màu của mình",
+      "Mọi tiếp xúc vật lý hoặc hành động cản trở rõ rệt thao tác xử lý vật thể của đối phương (bị Forced Retry)",
       "Việc robot tự hành đứng chờ bên ngoài ranh giới Shared Area để nhường đối phương"
     ],
-    "correct_index": 1,
+    "correct_index": 2,
     "explanation": "Theo Mục 6.5 (Blocking and Interference), tại các Shared Area (Ground Shared Area, L1 Shared Area và L2 Shared Area), mọi tiếp xúc vật lý hoặc hành động dẫn đến cản trở rõ rệt thao tác xử lý vật thể thi đấu của đối phương đều bị coi là vi phạm; khi trọng tài xác định có sự cản trở, robot vi phạm sẽ bị gọi Forced Retry.",
     "rule_reference": "6.5",
     "image_url": "images/robocon2027/fig3_labeled_areas.png"
@@ -582,7 +582,7 @@
     "question_text": "Khi BR của Đội Đỏ đang đặt một khối mới lên tháp thì vô tình làm đổ toàn bộ tháp (lúc đó BR của Đội Xanh cũng đang tiếp xúc với tháp này). Theo quy định Bảo vệ Tháp (Mục 6.6.1–6.6.2), trọng tài xử lý thế nào?",
     "options": [
       "Chỉ BR Đội Đỏ phải Retry; các khối rơi từ tháp bị tính Failure và hủy bỏ toàn bộ",
-      "Cả hai robot cùng phải Retry; tháp được phục hồi nguyên trạng trước sự cố, các khối rơi từ tháp không bị tính Failure hay hủy Khối Trời, riêng khối đang được đặt tại thời điểm đó bị mất hiệu lực",
+      "Cả hai robot đều phải Retry; tháp được phục hồi nguyên trạng (không tính Failure), riêng khối đang đặt bị hủy",
       "Không robot nào phải Retry vì sự cố xảy ra do vô ý khi cả hai cùng tranh chấp; tháp giữ nguyên trạng thái sau khi đổ",
       "Đội Đỏ bị truất quyền thi đấu ngay lập tức theo lỗi phá hủy tháp đã đặt"
     ],
@@ -613,7 +613,7 @@
     "difficulty": "hard",
     "question_text": "Nhận định nào sau đây ĐÚNG về quyền tương tác với Khối Đất của chính mình (Mục 3.5.5) và thao tác lật Khối Trời tại chỗ trên tháp (Mục 6.6.4)?",
     "options": [
-      "Robot được tự chỉnh lại Khối Đất của chính mình trên Building Spot nếu chưa có khối của đối phương ở phía trên; lật Khối Trời tại chỗ không phải là lỗi dịch chuyển, nhưng nếu làm sập tháp thì bị Forced Retry và tháp được phục hồi",
+      "Được tự chỉnh Khối Đất của mình khi chưa có khối đối phương ở trên; lật Khối Trời làm sập tháp bị Forced Retry và phục hồi tháp",
       "Robot bị cấm tuyệt đối chạm vào Khối Đất sau khi đã thả xuống Building Spot; mọi thao tác lật Khối Trời đều bị coi là dịch chuyển tháp",
       "Robot được phép tự chỉnh Khối Đất của chính mình ngay cả khi đối phương đã đặt Khối Trời lên trên tháp đó",
       "Nếu việc lật Khối Trời tại chỗ làm sập tháp, robot không bị Forced Retry nhưng tháp sẽ không được phục hồi"
@@ -621,7 +621,7 @@
     "correct_index": 0,
     "explanation": "Theo Mục 3.5.5, robot của một đội có thể tự chỉnh lại vị trí Khối Đất của chính đội mình trên Building Spot với điều kiện không có khối của đối phương nằm ở phía trên. Theo Mục 6.6.4, việc lật Khối Trời tại chỗ trên cùng một tháp không bị coi là dịch chuyển (displacement); tuy nhiên, nếu nỗ lực lật làm sập tháp thì robot bị gọi Forced Retry và tháp được phục hồi.",
     "rule_reference": "3.5.5, 6.6.4",
-    "image_url": "images/robocon2027/fig4_sky_block_layout.png"
+    "image_url": null
   },
   {
     "code": "RB27-Q40",
@@ -630,7 +630,7 @@
     "question_text": "Hành vi nào dưới đây dẫn đến hình phạt Truất quyền thi đấu (Disqualification) và xử thua trận với điểm số bằng 0 theo Mục 7 của Quy tắc V1.1?",
     "options": [
       "Vô tình làm rơi Khối Đất ra ngoài vùng hợp lệ trong lúc di chuyển trên sàn",
-      "Cố ý làm mất hiệu lực các Khối Trời (hành vi phi thể thao) hoặc thành viên đội tự ý chạm vào robot, sân đấu, vật thể khi chưa được trọng tài cho phép hay chưa có tuyên bố Retry hợp lệ",
+      "Cố ý làm mất hiệu lực Khối Trời (7.3) hoặc tự ý chạm robot/sân/vật thể khi chưa được trọng tài cho phép (7.4)",
       "Vô ý làm sập tháp của đối phương trong lúc di chuyển qua khu vực Level 2",
       "Mang vượt quá giới hạn 3 khối đối với Transporter Robot khi lấy hàng tại Storage Area"
     ],
@@ -663,7 +663,7 @@
     "options": [
       "L1 đạt 60 điểm, L2 đạt 120 điểm; tổng cộng 180 điểm.",
       "L1 đạt 75 điểm, L2 đạt 150 điểm; tổng cộng 225 điểm.",
-      "L1 đạt 70 điểm (10 + 20 + 40), L2 đạt 140 điểm (20 + 40 + 80); tổng cộng 210 điểm.",
+      "L1 đạt 70 điểm, L2 đạt 140 điểm; tổng cộng 210 điểm.",
       "L1 đạt 80 điểm, L2 đạt 160 điểm; tổng cộng 240 điểm."
     ],
     "correct_index": 2,
@@ -685,7 +685,7 @@
     "correct_index": 0,
     "explanation": "Theo Mục 8.3.1 và 8.4, điểm của Khối Đất được khóa vĩnh viễn cho đội đã đặt nó đúng quy định: Đội Đỏ đặt Khối Đất tầng 1 trên L2 nên giữ 20 điểm; Đội Xanh đặt Khối Đất tầng 2 trên L2 nên được 40 điểm. Theo Mục 8.3.2 và 8.3.3, điểm Khối Trời trên L2 (80 điểm) thuộc về đội có màu hướng lên trên khi kết thúc trận (Đội Xanh), và việc lật Khối Trời không làm mất quyền sở hữu các Khối Đất bên dưới. Vậy Đội Đỏ đạt 20 điểm, Đội Xanh đạt 40 + 80 = 120 điểm.",
     "rule_reference": "Rulebook V1.1 - Mục 8.2, 8.3.1, 8.3.2, 8.3.3, 8.4",
-    "image_url": "images/robocon2027/fig4_sky_block_layout.png"
+    "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
   {
     "code": "RB27-Q44",
@@ -701,7 +701,7 @@
     "correct_index": 3,
     "explanation": "Theo Mục 3.5.6, Khối Trời chỉ ghi điểm khi nằm phẳng và mặt trên hoàn toàn là một màu của đội; tuy nhiên, nếu một Khối Trời đã được đặt đúng sau đó bị xoay khiến không có màu đội nào hướng lên trên, điểm vẫn giữ cho đội có màu hướng lên trên gần nhất (whose color last faced upward). Kết hợp Mục 8.3.2, điểm Khối Trời được tính dựa trên trạng thái màu hướng lên trên cuối trận.",
     "rule_reference": "Rulebook V1.1 - Mục 3.5.6, 8.3.2",
-    "image_url": "images/robocon2027/fig4_sky_block_layout.png"
+    "image_url": null
   },
   {
     "code": "RB27-Q45",
@@ -710,7 +710,7 @@
     "question_text": "Để được cộng 250 điểm nhiệm vụ Mustika (Mustika Enshrinement), một đội thi phải đáp ứng đầy đủ các điều kiện nào theo Mục 8.5.1–8.5.3?",
     "options": [
       "Chỉ cần đặt Mustika lên đỉnh Central Pillar (L2) bất kỳ lúc nào trong trận, không phụ thuộc số lượng tháp đã xây.",
-      "Đội phải hoàn thành Sanctuary Mandate, đặt Mustika đầu tiên hợp lệ lên Central Pillar (L2) và Mustika phải giữ trạng thái ổn định tại thời điểm kết thúc trận đấu.",
+      "Hoàn thành Sanctuary Mandate, đặt Mustika đầu tiên hợp lệ lên Central Pillar và ổn định lúc hết giờ.",
       "Đội phải đặt Mustika lên Central Pillar (L2) trước đối phương, sau đó trận đấu lập tức kết thúc để chốt 250 điểm.",
       "Đội phải xây ít nhất 2 Tháp Hoàn chỉnh ở khu vực riêng của đội mình và đặt Mustika lên Mustika Pillar ở Ground Area."
     ],
@@ -741,7 +741,7 @@
     "difficulty": "medium",
     "question_text": "Theo các tình huống không được tính điểm tại Mục 8.6.2–8.6.4 của Rulebook V1.1, trường hợp nào dưới đây khối VẪN ĐƯỢC TÍNH ĐIỂM?",
     "options": [
-      "Các khối của một tháp bị hất văng ra khỏi Building Spot nhưng đã được trọng tài hoặc trợ lý thi đấu khôi phục lại nguyên trạng.",
+      "Các khối rơi từ tháp bị đổ nhưng đã được trọng tài hoặc trợ lý khôi phục lại nguyên trạng.",
       "Khối Trời được BR đặt trực tiếp lên Khối Đất thứ nhất (chưa có Khối Đất thứ hai) tại một Building Spot.",
       "Khối Đất được BR đẩy trượt dọc theo mặt sàn Level 1 vào đúng vị trí Building Spot.",
       "Khối Đất được đặt ngay ngắn trên mặt sàn Level 1 nhưng nằm ngoài phạm vi ô Building Spot."
@@ -774,7 +774,7 @@
     "question_text": "Nếu kết thúc 3 phút thi đấu chính thức mà hai đội có cùng Tổng điểm (Total Score), thứ tự ưu tiên giảm dần của 5 tiêu chí phân định hòa điểm (Tie-breaking Criteria) theo Mục 9.3.1–9.3.5 là gì?",
     "options": [
       "1) Tổng số khối đặt ở L2 → 2) Đội đặt được Mustika → 3) Số Khối Trời đúng màu đội hướng lên → 4) Tổng số khối đặt ở L1 → 5) Trọng tài/Ban giám khảo quyết định.",
-      "1) Đội đặt được Mustika → 2) Số Khối Trời đúng màu đội hướng lên → 3) Tổng số khối đặt đúng trên Building Spot L2 → 4) Tổng số khối đặt đúng trên Building Spot L1 → 5) Ban giám khảo quyết định dựa trên giá trị kỹ thuật và tinh thần thể thao.",
+      "1) Mustika → 2) Số Khối Trời đúng màu → 3) Tổng khối trên L2 → 4) Tổng khối trên L1 → 5) Ban giám khảo quyết định.",
       "1) Đội đặt được Mustika → 2) Tổng số khối đặt đúng trên L2 → 3) Tổng số khối đặt đúng trên L1 → 4) Số Khối Trời đúng màu đội hướng lên → 5) Thi đấu lại hiệp phụ.",
       "1) Số Khối Trời đúng màu đội hướng lên → 2) Đội đặt được Mustika → 3) Tổng số khối đặt đúng trên L2 → 4) Tổng số khối đặt đúng trên L1 → 5) Bốc thăm phân thắng bại."
     ],
@@ -791,7 +791,7 @@
     "options": [
       "Khi còi vang lên, thành viên đội được phép chạm vào robot để tắt nguồn ngay; nếu có sự khác biệt giữa Rulebook và Appendix thì Appendix được ưu tiên áp dụng.",
       "Robot phải dừng ngay lập tức khi còi vang lên nhưng các vật thể đang được robot đỡ vẫn được tính điểm nếu nằm trên Building Spot; Rulebook ưu tiên hơn Appendix.",
-      "Khi còi vang lên, robot phải dừng ngay và thành viên đội không được chạm vào robot cho đến khi trọng tài đánh giá xong, mọi vật thể còn chạm hoặc được robot đỡ đều bị loại khỏi điểm cuối; nếu Rulebook và Appendix khác nhau thì Rulebook được ưu tiên áp dụng (trừ khi Ban Tổ chức thông báo khác).",
+      "Robot dừng ngay, không chạm đến khi chấm xong, vật thể còn chạm bị loại; Rulebook ưu tiên hơn Appendix nếu khác nhau.",
       "Khi còi vang lên, robot có thêm 3 giây để thả vật thể đang giữ; nếu có sự khác biệt giữa Rulebook và Appendix thì Ban Tổ chức luôn ưu tiên số liệu trong Appendix."
     ],
     "correct_index": 2,
@@ -805,12 +805,12 @@
     "difficulty": "easy",
     "question_text": "Theo quy định về số lượng đội tham dự ABU Robocon 2027, mỗi quốc gia hoặc vùng lãnh thổ và nước chủ nhà Indonesia được cử bao nhiêu đội đại diện?",
     "options": [
-      "Mỗi quốc gia/vùng lãnh thổ cử 1 đội; nước chủ nhà Indonesia được cử 2 đội.",
       "Mỗi quốc gia/vùng lãnh thổ cử 2 đội; nước chủ nhà Indonesia được cử 3 đội.",
+      "Mỗi quốc gia/vùng lãnh thổ cử 1 đội; nước chủ nhà Indonesia được cử 2 đội.",
       "Mỗi quốc gia/vùng lãnh thổ cử 1 đội; nước chủ nhà Indonesia cũng chỉ được cử 1 đội.",
       "Mỗi quốc gia/vùng lãnh thổ cử tối đa 2 đội tùy quy mô vòng loại trong nước."
     ],
-    "correct_index": 0,
+    "correct_index": 1,
     "explanation": "Theo Mục 10.1 Rulebook V1.1, mỗi quốc gia hoặc vùng lãnh thổ tham gia được đại diện bởi một (1) đội. Indonesia, với tư cách là khu vực đăng cai (chủ nhà), sẽ được đại diện bởi hai (2) đội.",
     "rule_reference": "10.1",
     "image_url": null
@@ -821,12 +821,12 @@
     "difficulty": "medium",
     "question_text": "Quy định nào sau đây là ĐÚNG về thành phần đội tuyển và Pit Crew tại ABU Robocon 2027?",
     "options": [
-      "Đội gồm đúng 3 sinh viên và 1 giảng viên hướng dẫn cùng trường; có thể đăng ký thêm tối đa 3 sinh viên cùng trường làm Pit Crew, và học viên sau đại học bị nghiêm cấm tham gia vai trò thành viên đội hoặc Pit Crew.",
-      "Đội gồm tối đa 4 sinh viên và 1 giảng viên hướng dẫn; Pit Crew có thể là sinh viên từ trường khác hoặc học viên sau đại học hỗ trợ kỹ thuật.",
       "Đội gồm đúng 3 sinh viên (có thể là học viên cao học) và 1 giảng viên hướng dẫn; Pit Crew được phép vào Sân thi đấu trong suốt trận đấu.",
+      "Đội gồm tối đa 4 sinh viên và 1 giảng viên hướng dẫn; Pit Crew có thể là sinh viên từ trường khác hoặc học viên sau đại học hỗ trợ kỹ thuật.",
+      "Đúng 3 sinh viên + 1 giảng viên cùng trường, tối đa 3 Pit Crew cùng trường; cấm sau đại học ở vai trò sinh viên & Pit Crew.",
       "Đội gồm 3 sinh viên và tối đa 2 giảng viên hướng dẫn; chỉ thành viên đội mới phải học bậc đại học hoặc cao đẳng, còn Pit Crew không giới hạn bậc học."
     ],
-    "correct_index": 0,
+    "correct_index": 2,
     "explanation": "Theo Mục 10.2–10.4 Rulebook V1.1: đội phải gồm chính xác ba (3) thành viên sinh viên và một (1) giảng viên hướng dẫn thuộc cùng một cơ sở giáo dục đại học/cao đẳng/bách khoa (10.2); tối đa ba (3) sinh viên bổ sung cùng trường có thể đăng ký làm Pit Crew, được hỗ trợ trong giai đoạn chuẩn bị kể cả setup trên sân nhưng phải ở khu vực Pit Area trong suốt trận đấu (10.3); tư cách thành viên đội và Pit Crew chỉ dành cho sinh viên bậc đại học hoặc cao đẳng/diploma, nghiêm cấm học viên sau đại học tham gia các vai trò này (10.4).",
     "rule_reference": "10.2, 10.3, 10.4",
     "image_url": null
@@ -837,12 +837,12 @@
     "difficulty": "medium",
     "question_text": "Về chế độ điều khiển của Transporter Robot (TR) và Builder Robot (BR), quy định nào sau đây chính xác theo Rulebook V1.1?",
     "options": [
-      "TR có thể điều khiển bằng tay hoặc tự động; BR bắt buộc tự động hoàn toàn và phải có chức năng Freeze/Resume từ xa nhưng chỉ được dùng khi có chỉ thị hoặc sự cho phép của trọng tài.",
+      "TR bắt buộc điều khiển bằng tay; BR hoạt động tự động hoàn toàn và bị cấm trang bị mọi chức năng tạm dừng/tiếp tục từ xa.",
       "Cả TR và BR đều bắt buộc phải vận hành tự động hoàn toàn ngay từ khi có tín hiệu bắt đầu trận đấu.",
       "BR có thể chuyển sang điều khiển bằng tay thông qua tay cầm nếu gặp sự cố, còn chức năng Freeze/Resume có thể kích hoạt tự do bất cứ lúc nào.",
-      "TR bắt buộc điều khiển bằng tay; BR hoạt động tự động hoàn toàn và bị cấm trang bị mọi chức năng tạm dừng/tiếp tục từ xa."
+      "TR điều khiển tay hoặc tự động; BR tự động hoàn toàn, bắt buộc có Freeze/Resume từ xa chỉ dùng khi trọng tài cho phép."
     ],
-    "correct_index": 0,
+    "correct_index": 3,
     "explanation": "Theo Mục 11.2–11.4 Rulebook V1.1: TR có thể được điều khiển thủ công bởi người vận hành hoặc là robot tự động hoạt động độc lập (11.2); BR phải là robot tự động hoàn toàn không có sự can thiệp thủ công (11.3); BR bắt buộc có chức năng Freeze/Resume từ xa để tạm dừng ngay mọi cơ cấu chấp hành và cho phép chạy lại, nhưng chỉ được sử dụng khi trọng tài hướng dẫn hoặc cho phép (ví dụ khi thành viên đội cần vào Shared Area để Retry), và việc dùng Freeze/Resume không bị coi là can thiệp thủ công hay giao tiếp (11.4).",
     "rule_reference": "11.2, 11.3, 11.4",
     "image_url": null
@@ -869,12 +869,12 @@
     "difficulty": "medium",
     "question_text": "Quy định về giới hạn trọng lượng robot tại ABU Robocon 2027 được áp dụng như thế nào?",
     "options": [
-      "Tổng trọng lượng của cả hai robot (TR và BR), bao gồm pin, thiết bị điều khiển tay và dây cáp sử dụng trong trận đấu, không được vượt quá 60 kg (không tính các thiết bị chỉ dùng để setup, kích hoạt và retry).",
-      "Mỗi robot (TR và BR) không được vượt quá 50 kg, không tính trọng lượng pin và bộ điều khiển cầm tay.",
       "Tổng trọng lượng của cả hai robot không được vượt quá 60 kg, đã bao gồm cả laptop và nút bấm khởi động ngoài dùng để setup và retry.",
+      "Mỗi robot (TR và BR) không được vượt quá 50 kg, không tính trọng lượng pin và bộ điều khiển cầm tay.",
+      "Tổng trọng lượng cả 2 robot (gồm pin, tay cầm, cáp dùng trong trận) ≤ 60 kg; trừ thiết bị chỉ dùng setup/retry.",
       "Tổng trọng lượng của cả hai robot không được vượt quá 50 kg, bao gồm toàn bộ pin, tay cầm điều khiển và dây cáp."
     ],
-    "correct_index": 0,
+    "correct_index": 2,
     "explanation": "Theo Mục 11.8 Rulebook V1.1, tổng trọng lượng của cả hai robot (TR và BR), bao gồm pin tương ứng, thiết bị vận hành thủ công và dây cáp sử dụng trong trận đấu, không được vượt quá 60 kg. Các thiết bị chỉ dùng cho setup, kích hoạt và retry (như laptop, nút bấm khởi động ngoài) được loại trừ khỏi giới hạn trọng lượng này và phải được mang ra khỏi Sân thi đấu trước khi robot bắt đầu hoặc khởi động lại.",
     "rule_reference": "11.8",
     "image_url": null
@@ -885,12 +885,12 @@
     "difficulty": "medium",
     "question_text": "Các đội chỉ được phép sử dụng những chuẩn giao tiếp vô tuyến (RF) nào cho việc điều khiển tay TR, công tắc khởi động BR và chức năng Freeze/Resume?",
     "options": [
-      "Wi-Fi (IEEE 802.11), Zigbee (IEEE 802.15.4) và Bluetooth; Ban tổ chức không kiểm soát hay đảm bảo chất lượng môi trường tín hiệu tại địa điểm thi đấu.",
       "Wi-Fi (IEEE 802.11), LoRa (IEEE 802.15.4g) và Bluetooth; Ban tổ chức đảm bảo nhiễu sóng bằng 0 tại nhà thi đấu.",
+      "Wi-Fi (IEEE 802.11), Zigbee (IEEE 802.15.4) và Bluetooth; Ban tổ chức không kiểm soát hay đảm bảo chất lượng môi trường tín hiệu tại địa điểm thi đấu.",
       "Chỉ được dùng sóng RF 2.4 GHz tùy chỉnh và Zigbee (IEEE 802.15); nghiêm cấm sử dụng Wi-Fi và Bluetooth.",
       "Wi-Fi (IEEE 802.11), Zigbee (IEEE 802.15.4) và mạng di động 4G/5G; Ban tổ chức cấp phát kênh tần số riêng cho từng đội."
     ],
-    "correct_index": 0,
+    "correct_index": 1,
     "explanation": "Theo Mục 11.9–11.10 Rulebook V1.1: đối với giao tiếp tần số vô tuyến dùng cho điều khiển tay TR, công tắc khởi động BR và chức năng Freeze/Resume, các đội chỉ được phép sử dụng Wi-Fi (IEEE 802.11), Zigbee (IEEE 802.15.4) và Bluetooth (11.9). Ban tổ chức sẽ không kiểm soát hoặc đảm bảo chất lượng môi trường của các tín hiệu này tại địa điểm thi đấu (11.10).",
     "rule_reference": "11.9, 11.10",
     "image_url": null
@@ -901,12 +901,12 @@
     "difficulty": "hard",
     "question_text": "Điều nào sau đây là ĐÚNG về giao tiếp giữa TR và BR cũng như cách thức khởi động và thu nhận thông tin của BR trong trận đấu?",
     "options": [
-      "TR và BR bị cấm giao tiếp với nhau; BR được dùng cảm biến trên thân để tự quan sát môi trường sân (kể cả trạng thái sân, vật phẩm, robot khác) và không ai hay thiết bị ngoài nào được gửi thông tin cho BR trừ công tắc khởi động và chức năng Freeze/Resume.",
+      "Thành viên đội có thể gửi lệnh cập nhật chiến thuật cho BR trong trận đấu thông qua thiết bị kích hoạt ngoài sau khi BR đã khởi động.",
       "TR được phép gửi tọa độ các khối Earth Block cho BR thông qua kết nối Bluetooth nội bộ, miễn là không có sự can thiệp của thành viên đội.",
       "BR bị cấm sử dụng mọi loại cảm biến quan sát TR trên sân để tránh bị coi là giao tiếp gián tiếp giữa hai robot.",
-      "Thành viên đội có thể gửi lệnh cập nhật chiến thuật cho BR trong trận đấu thông qua thiết bị kích hoạt ngoài sau khi BR đã khởi động."
+      "Cấm TR–BR giao tiếp; BR được dùng cảm biến trên thân tự quan sát sân và chỉ nhận tín hiệu từ công tắc Start & Freeze/Resume."
     ],
-    "correct_index": 0,
+    "correct_index": 3,
     "explanation": "Theo Mục 11.11 và 11.19 Rulebook V1.1: TR và BR bị nghiêm cấm mọi hình thức giao tiếp với nhau trong trận đấu, nhưng BR được phép tự quan sát môi trường sân bằng cảm biến trên thân để ra quyết định độc lập (nhận biết trạng thái chung của sân, vật phẩm và các robot khác); mọi hệ thống/thiết bị/hành động cố ý để TR gửi tín hiệu hoặc thông tin mã hóa cho BR đều bị cấm; không người hay thiết bị ngoài nào được gửi thông tin cho BR trong trận đấu, ngoại trừ công tắc khởi động (chỉ bấm khi có hiệu lệnh bắt đầu hoặc khi được chấp nhận retry) và chức năng Freeze/Resume.",
     "rule_reference": "11.11, 11.19",
     "image_url": null
@@ -917,7 +917,7 @@
     "difficulty": "hard",
     "question_text": "Quy định về nguồn năng lượng và giới hạn điện áp trên robot theo Mục 11.12–11.14 Rulebook V1.1 là gì?",
     "options": [
-      "Chỉ dùng pin, khí nén và/hoặc lực đàn hồi; điện áp danh định của pin (kể cả khi nối tiếp) không quá 24V và điện áp thực tế tối đa trong mỗi mạch động lực (kể cả các mạch cách ly) không vượt quá 42V.",
+      "Chỉ dùng pin, khí nén, lực đàn hồi; pin danh định (gồm nối tiếp) ≤ 24V; mạch động lực thực tế (mỗi mạch cách ly) ≤ 42V.",
       "Chỉ dùng pin và khí nén; điện áp danh định của pin tối đa 24V mỗi viên nhưng khi nối tiếp có thể lên tới 48V miễn là mạch động lực dưới 48V.",
       "Được dùng pin, khí nén, lực đàn hồi và động cơ đốt trong cỡ nhỏ; điện áp mạch động lực tối đa là 36V.",
       "Điện áp danh định của pin không quá 24V và tổng điện áp của tất cả các mạch cách ly cộng lại không được vượt quá 42V."
@@ -933,12 +933,12 @@
     "difficulty": "hard",
     "question_text": "Nhận định nào sau đây khớp với quy định về khí nén, laser, cơ cấu hút chân không và thùng vận chuyển robot (Mục 11.15–11.18)?",
     "options": [
-      "Áp suất khí nén ≤ 600 kPa; chỉ dùng laser Class 1 hoặc Class 2 đạt chuẩn IEC 60825-1; được phép dùng cơ cấu hút chân không nếu không để lại dấu vết/hư hại; mỗi đội chuẩn bị tối đa 1 thùng vận chuyển kích thước tối đa 1500 × 800 × 900 mm và tổng trọng lượng tối đa 180 kg.",
-      "Áp suất khí nén ≤ 800 kPa; cho phép dùng laser Class 3R nếu có kính bảo hộ; mỗi đội được chuẩn bị tối đa 2 thùng vận chuyển với tổng trọng lượng không quá 180 kg.",
       "Áp suất khí nén ≤ 600 kPa; nghiêm cấm mọi loại cơ cấu hút chân không và laser trên robot; thùng vận chuyển tối đa 1500 × 800 × 900 mm nặng tối đa 150 kg.",
+      "Áp suất khí nén ≤ 800 kPa; cho phép dùng laser Class 3R nếu có kính bảo hộ; mỗi đội được chuẩn bị tối đa 2 thùng vận chuyển với tổng trọng lượng không quá 180 kg.",
+      "Khí nén ≤ 600 kPa; laser Class 1/2 chuẩn IEC 60825-1; cho phép hút chân không sạch; tối đa 1 thùng 1500×800×900 mm ≤ 180 kg.",
       "Áp suất khí nén ≤ 500 kPa; được dùng laser Class 1 hoặc Class 2 chuẩn IEC 60825-1; thùng vận chuyển có kích thước tối đa 1400 × 1000 × 1200 mm và nặng tối đa 180 kg."
     ],
-    "correct_index": 0,
+    "correct_index": 2,
     "explanation": "Theo Mục 11.15–11.18 Rulebook V1.1: áp suất hệ thống khí nén không vượt quá 600 kPa dùng bình chuyên dụng hoặc chai nhựa nguyên vẹn an toàn (11.15); khi dùng laser phải dùng sản phẩm Class 1 hoặc Class 2 tuân thủ chuẩn IEC 60825-1 và áp dụng biện pháp an toàn theo chuẩn đó (11.16.2); mỗi đội được chuẩn bị tối đa một (1) thùng vận chuyển với kích thước tối đa 1500 mm × 800 mm × 900 mm (Dài × Rộng × Cao) và tổng trọng lượng cả bì không quá 180 kg (11.17); cơ cấu hút chân không được phép sử dụng nếu không để lại cặn/dấu vết hay gây hư hại vật lý cho Sân thi đấu và vật phẩm (11.18).",
     "rule_reference": "11.15, 11.16.2, 11.17, 11.18",
     "image_url": null
@@ -949,12 +949,12 @@
     "difficulty": "medium",
     "question_text": "Theo các quy định về An toàn và Quy định khác (Mục 12.2, 12.6 và 13.2), phát biểu nào sau đây là CHÍNH XÁC?",
     "options": [
-      "Cả TR và BR phải có nút dừng khẩn cấp 'STOP' màu đỏ dạng vật lý nối dây trực tiếp trên robot (cấm dừng khẩn cấp từ xa); cấm sử dụng cơ cấu bay hoặc drone; sai số chế tạo của sân và vật phẩm là ± 5% trừ khi có quy định khác.",
       "Ngoài nút STOP vật lý màu đỏ trên robot, các đội được khuyến khích lắp thêm công tắc dừng khẩn cấp từ xa; được dùng drone cỡ nhỏ để quan sát sân; sai số chế tạo là ± 10%.",
+      "Cả TR và BR phải có nút STOP đỏ vật lý nối dây (cấm từ xa); cấm cơ cấu bay/drone; dung sai chế tạo mặc định ±5%.",
       "Chỉ BR mới bắt buộc có nút STOP vật lý màu đỏ nối dây trực tiếp; TR có thể dùng nút dừng khẩn cấp không dây; sai số chế tạo của sân là ± 5%.",
       "Cả TR và BR đều phải có nút STOP màu đỏ nhưng cho phép dùng cơ chế ngắt khẩn cấp từ xa qua Bluetooth; cấm cơ cấu bay hoặc drone; sai số chế tạo là ± 5%."
     ],
-    "correct_index": 0,
+    "correct_index": 1,
     "explanation": "Theo Rulebook V1.1: tất cả robot (cả TR và BR) phải được trang bị nút dừng khẩn cấp 'STOP' màu đỏ dễ thấy, dễ tiếp cận, phải là nút vật lý nối dây trực tiếp (hardwired) trên robot và không cho phép dừng khẩn cấp từ xa (Mục 12.2); nghiêm cấm sử dụng cơ cấu bay hoặc drone trong thiết kế robot vì lý do an toàn và xung đột với cơ chế trò chơi (Mục 12.6); kích thước, trọng lượng và các thông số vật lý khác của Sân thi đấu và vật phẩm trong Rulebook có thể có dung sai chế tạo ± 5% trừ khi có quy định khác (Mục 13.2).",
     "rule_reference": "12.2, 12.6, 13.2",
     "image_url": null

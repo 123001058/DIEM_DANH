@@ -90,21 +90,45 @@ check('Search engine: filter "conflicts" only returns rules with conflicts/excep
 
 // 4. Quiz Bank V1.1 audit assertions
 const quizBank = JSON.parse(fs.readFileSync(path.join(root, 'data', 'robocon_2027_quiz_bank.json'), 'utf8'));
-check('Quiz Bank V1.1 (NotebookLM): 60 questions across 6 categories, zero deleted 9.4.3 or non-PDF claims, >= 20 diagrams', () => {
+check('Quiz Bank V1.1 Quality Gate: 60 questions, ratio <= 1.50, balanced correct_index, explicit CAD diagrams, Q35 Mustika exception', () => {
   assert.strictEqual(quizBank.length, 60, `Expected 60 questions, got ${quizBank.length}`);
   const cats = {};
   let diagramCount = 0;
+  let streak = 1;
+  let prevIdx = -1;
+  const fig4Codes = [];
+
   for (const q of quizBank) {
     assert(!q.question_text.includes('9.4.3'), `${q.code} references deleted rule 9.4.3 in question_text`);
     assert(!q.rule_reference.includes('9.4.3'), `${q.code} references deleted rule 9.4.3 in rule_reference`);
     assert(!/móc\/ngàm gia cố/i.test(q.options.join(' ')), `${q.code} contains non-PDF claim about móc/ngàm`);
     assert(Array.isArray(q.options) && q.options.length === 4, `${q.code} must have 4 options`);
     assert(Number.isInteger(q.correct_index) && q.correct_index >= 0 && q.correct_index <= 3, `${q.code} invalid correct_index`);
+
+    const cLen = q.options[q.correct_index].length;
+    const avgWrong = q.options.filter((_, i) => i !== q.correct_index).reduce((a, s) => a + s.length, 0) / 3;
+    const ratio = cLen / Math.max(1, avgWrong);
+    assert(ratio <= 1.50, `${q.code} correct option too long vs distractors (ratio=${ratio.toFixed(2)} > 1.50)`);
+
+    if (q.correct_index === prevIdx) {
+      streak++;
+      assert(streak < 4, `${q.code} has ${streak} consecutive identical correct_index=${q.correct_index}`);
+    } else {
+      streak = 1;
+      prevIdx = q.correct_index;
+    }
+
     cats[q.category] = (cats[q.category] || 0) + 1;
-    if (q.image_url) diagramCount++;
+    if (q.image_url) {
+      diagramCount++;
+      if (q.image_url.includes('fig4_sky_block_layout.png')) fig4Codes.push(q.code);
+    }
   }
   assert.strictEqual(Object.keys(cats).length, 6, `Expected 6 categories, got ${Object.keys(cats).length}`);
   assert(diagramCount >= 20, `Expected >= 20 diagrams, got ${diagramCount}`);
+  assert.deepStrictEqual(fig4Codes, ['RB27-Q13', 'RB27-Q33'], `fig4_sky_block_layout.png should only attach to Q13 & Q33, got ${fig4Codes}`);
+  const q35 = quizBank.find(q => q.code === 'RB27-Q35');
+  assert(q35.explanation.includes('5.1.3') && q35.explanation.includes('6.2'), 'Q35 explanation must mention Mustika removal (5.1.3 & 6.2)');
 });
 
 check('Rules Bank: all 12 colliding rule pairs are linked bidirectionally', () => {
