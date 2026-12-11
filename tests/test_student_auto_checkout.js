@@ -355,7 +355,7 @@ async function test(name, fn) {
     assert.notEqual(h.noteWrapper.style.display, 'none', '#note wrapper must be shown again in Check-in phase');
   });
 
-  await test('(b) Check-in phase: fields stay visible and onScanSuccess does NOT auto-submit (waits for confirm button)', async () => {
+  await test('(b) Check-in phase: fields stay visible, #btnCheckin stays hidden, and onScanSuccess auto-submits 0-tap', async () => {
     const now = Date.now();
     const h = createHarness({
       url: 'https://example.com/checkin.html',
@@ -373,13 +373,15 @@ async function test(name, fn) {
 
     assert.notEqual(h.catWrapper.style.display, 'none', '#category wrapper must be visible in Check-in phase');
     assert.notEqual(h.noteWrapper.style.display, 'none', '#note wrapper must be visible in Check-in phase');
+    assert.equal(h.getEl('btnCheckin').style.display, 'none', '#btnCheckin must remain hidden (0-tap scan)');
 
     await h.ctx.onScanSuccess('https://example.com/checkin.html?t=tok_checkin_456');
     await h.flushTimeouts();
 
     const submits = h.rpcCalls.filter(c => c.name === 'submit_attendance');
-    assert.equal(submits.length, 0, 'Check-in phase must NOT auto-submit on scan');
-    assert.match(h.getEl('resultBox').innerHTML, /Xác nhận điểm danh/, 'Check-in phase should instruct user to tap confirm');
+    assert.equal(submits.length, 1, 'Check-in phase must auto-submit 0-tap on scan');
+    assert.equal(submits[0].params.p_token, 'tok_checkin_456');
+    assert.equal(h.getEl('btnCheckin').style.display, 'none', '#btnCheckin must stay hidden after scan');
   });
 
   await test('(c) Opening page with ?t=<token> during Checkout phase auto-triggers submit_attendance once and cleans ?t= via history.replaceState', async () => {
@@ -408,7 +410,7 @@ async function test(name, fn) {
     assert.match(h.locationObj.href, /[?&]ref=kiosk/, 'Unrelated query params should be preserved');
   });
 
-  await test('(d) Opening page with ?t=<token> during Check-in phase does NOT auto-submit', async () => {
+  await test('(d) Opening page with ?t=<token> during Check-in phase auto-submits 0-tap and cleans ?t=', async () => {
     const now = Date.now();
     const h = createHarness({
       url: 'https://example.com/checkin.html?t=url_ci_tok_000',
@@ -426,8 +428,9 @@ async function test(name, fn) {
     await h.flushTimeouts();
 
     const submits = h.rpcCalls.filter(c => c.name === 'submit_attendance');
-    assert.equal(submits.length, 0, 'URL ?t= in Check-in phase must NOT auto-submit');
-    assert.match(h.getEl('qrStatus').className, /has-token/, 'Token from URL should still populate scan state');
+    assert.equal(submits.length, 1, 'URL ?t= in Check-in phase must auto-submit 0-tap once');
+    assert.equal(submits[0].params.p_token, 'url_ci_tok_000');
+    assert.doesNotMatch(h.locationObj.href, /[?&]t=/, 'URL must clean ?t= after auto check-in');
   });
 
   await test('(e) Fast init(): does NOT call get_my_tasks on checkin tab and hides #checkinActionArea when no session is open', async () => {

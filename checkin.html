@@ -1350,10 +1350,7 @@ function syncCheckoutPhaseUI(){
   if (noteWrap) noteWrap.style.display = isCheckout ? 'none' : '';
   const checkinBtn = document.getElementById('btnCheckin');
   if (checkinBtn) {
-    checkinBtn.style.display = (!isCheckout && sessionToken) ? '' : 'none';
-    if (!checkinBtn.disabled) {
-      checkinBtn.innerHTML = isCheckout ? '🚪 Xác nhận Checkout' : '✓ Xác nhận điểm danh';
-    }
+    checkinBtn.style.display = 'none';
   }
 }
 function fmtTime(sec){ return String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0'); }
@@ -1462,15 +1459,7 @@ async function onScanSuccess(decodedText){
       sessionToken = t;
       updateScanBtn();
     }
-    if (isCurrentSessionCheckout()) {
-      await doCheckin();
-    } else {
-      showResult('success', '✓ Đã nhận mã QR — Bấm <b>Xác nhận điểm danh</b> bên dưới.');
-      const btn = document.getElementById('btnCheckin');
-      if (btn && typeof btn.scrollIntoView === 'function') {
-        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }
+    await doCheckin();
   }, 320);
 }
 function playChime(){
@@ -1669,14 +1658,18 @@ async function doCheckin(){
   if (!currentSession) return showResult('error', 'Chưa có phiên điểm danh nào mở.');
   if (!sessionToken) return showResult('warning', 'Vui lòng quét mã QR trước khi xác nhận.');
   const isCheckout = isCurrentSessionCheckout();
-  const category = document.getElementById('category').value || (isCheckout ? 'Checkout' : '');
+  const catEl = document.getElementById('category');
+  const defaultCat = (CONFIG.CATEGORIES && CONFIG.CATEGORIES[0]) ? CONFIG.CATEGORIES[0] : 'Chung';
+  const category = (catEl && catEl.value) || (isCheckout ? 'Checkout' : defaultCat);
   const note = isCheckout ? '' : document.getElementById('note').value.trim();
-  if (!isCheckout && !category) return showResult('warning', 'Vui lòng chọn Lĩnh vực.');
   isSubmittingCheckin = true;
   const btn = document.getElementById('btnCheckin');
-  btn.disabled = true;
-  const oldHTML = btn.innerHTML;
-  btn.innerHTML = '<span class="spin"></span> Đang xử lý...';
+  const oldHTML = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> Đang xử lý...';
+  }
+  showResult('warning', '<span class="spin"></span> ' + (isCheckout ? 'Đang xử lý Checkout...' : 'Đang điểm danh...'));
   try {
     const { data, error } = await supabase.rpc('submit_attendance', {
       p_session_id: String(currentSession.id),
@@ -1730,7 +1723,7 @@ async function doCheckin(){
       updateScanBtn();
     }
   } catch(e){ showResult('error', 'Lỗi kết nối: ' + e.message); }
-  finally { isSubmittingCheckin = false; isProcessingScan = false; btn.disabled = false; btn.innerHTML = oldHTML; syncCheckoutPhaseUI(); }
+  finally { isSubmittingCheckin = false; isProcessingScan = false; if (btn) { btn.disabled = false; btn.innerHTML = oldHTML; } syncCheckoutPhaseUI(); }
 }
 function setStudentSidebarOpen(open,restoreFocus=true){
   const drawer=document.getElementById('studentSidebar');
@@ -2057,15 +2050,13 @@ async function init(){
   if (t){
     sessionToken = t;
     updateScanBtn();
-    if (currentSession && isCurrentSessionCheckout() && !hasAutoSubmittedUrlCheckout) {
+    if (currentSession && !hasAutoSubmittedUrlCheckout) {
       hasAutoSubmittedUrlCheckout = true;
       try {
         await doCheckin();
       } finally {
         cleanUrlToken();
       }
-    } else if (currentSession && !isCurrentSessionCheckout()) {
-      showResult('success', '✓ Đã nhận mã QR — Bấm <b>Xác nhận điểm danh</b> bên dưới.');
     }
   }
 
