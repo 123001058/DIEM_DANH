@@ -1565,7 +1565,7 @@ async function loadSession(){
 async function loadAttendance(){
   if (!currentSession) return;
   const { data, error } = await supabase.from('attendance')
-    .select('mssv, full_name, status, category, note, created_at, late_minutes, late_fine_vnd, checked_out_at, early_leave, early_leave_fine_vnd, absent_fine_vnd, total_fine_vnd')
+    .select('mssv, full_name, status, category, note, created_at, late_minutes, late_fine_vnd, checked_out_at, early_leave, early_leave_fine_vnd, absent_fine_vnd, total_fine_vnd, fine_override, fine_override_reason')
     .eq('session_id', currentSession.id);
   if (error){
     console.error('loadAttendance error:', error);
@@ -1607,7 +1607,9 @@ async function loadAttendance(){
       earlyLeave: !!r.early_leave,
       earlyLeaveFineVnd: Number(r.early_leave_fine_vnd || 0),
       absentFineVnd: Number(r.absent_fine_vnd || 0),
-      totalFineVnd: Number(r.total_fine_vnd || 0)
+      totalFineVnd: Number(r.total_fine_vnd || 0),
+      fineOverride: !!r.fine_override,
+      fineOverrideReason: r.fine_override_reason || ''
     };
   });
 
@@ -1865,6 +1867,23 @@ function isStudentNotCheckedOut(a) {
 
 function computeAttendanceFineSnapshot(a) {
   const st = a?.status || 'unmarked';
+  const isOverride = !!(a?.fineOverride ?? a?.fine_override);
+  const overrideReason = String(a?.fineOverrideReason ?? a?.fine_override_reason ?? '').trim();
+  const storedTotal = Math.max(0, Number(a?.totalFineVnd ?? a?.total_fine_vnd ?? 0));
+  if (isOverride) {
+    const reasons = [overrideReason ? `✏️ ${overrideReason}` : '✏️ Admin đã chỉnh'];
+    return {
+      lateMinutes: Math.max(0, Number(a?.lateMinutes ?? a?.late_minutes ?? 0)),
+      lateFineVnd: Math.max(0, Number(a?.lateFineVnd ?? a?.late_fine_vnd ?? 0)),
+      earlyLeave: !!(a?.earlyLeave ?? a?.early_leave),
+      earlyLeaveFineVnd: Math.max(0, Number(a?.earlyLeaveFineVnd ?? a?.early_leave_fine_vnd ?? 0)),
+      absentFineVnd: Math.max(0, Number(a?.absentFineVnd ?? a?.absent_fine_vnd ?? 0)),
+      totalFineVnd: storedTotal,
+      reasons,
+      fineOverride: true,
+      fineOverrideReason: overrideReason
+    };
+  }
   if (st === 'vắng có phép') {
     return { lateMinutes: 0, lateFineVnd: 0, earlyLeave: false, earlyLeaveFineVnd: 0, absentFineVnd: 0, totalFineVnd: 0, reasons: [] };
   }
@@ -1879,7 +1898,6 @@ function computeAttendanceFineSnapshot(a) {
   const earlyLeave = !!(a?.earlyLeave ?? a?.early_leave);
   const earlyLeaveFineVnd = earlyLeave ? Math.max(50000, Number(a?.earlyLeaveFineVnd ?? a?.early_leave_fine_vnd ?? 50000)) : 0;
   const computedTotal = Math.min(100000, lateFineVnd + earlyLeaveFineVnd);
-  const storedTotal = Math.max(0, Number(a?.totalFineVnd ?? a?.total_fine_vnd ?? 0));
   const totalFineVnd = Math.min(100000, Math.max(computedTotal, storedTotal));
   const reasons = [];
   if (lateFineVnd > 0) reasons.push(lateMinutes > 0 ? `Trễ +${lateMinutes}p` : 'Đi muộn');
@@ -2113,12 +2131,18 @@ function renderTable(){
         }
       }
 
-      // Cột Tiền phạt riêng biệt
-      const fineCellHtml = fine.totalFineVnd > 0
+      // Cột Tiền phạt riêng biệt + nút chỉnh nhanh
+      const editFineBtn = a
+        ? `<button type="button" class="btn btn-secondary btn-sm" style="padding:2px 6px;font-size:10px;border-radius:5px;flex:none" onclick="openEditFineModal('${escapeJsAttr(s.mssv)}', '${escapeJsAttr(s.name)}')" title="Chỉnh tiền phạt (VD: miễn về 0đ do web lag)">✏️</button>`
+        : '';
+      const fineBadgePart = fine.totalFineVnd > 0
         ? `<div><span style="display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:11.5px;font-weight:800">${fmtFine}</span>` +
           (fine.reasons.length ? `<div style="margin-top:2px;font-size:10px;font-weight:600;color:#991b1b">${escapeHtml(fine.reasons.join(' + '))}</div>` : '') +
           `</div>`
-        : `<span style="font-size:11.5px;font-weight:700;color:var(--muted)">0đ</span>`;
+        : `<div><span style="font-size:11.5px;font-weight:700;color:${fine.fineOverride ? '#15803d' : 'var(--muted)'}">0đ</span>` +
+          (fine.fineOverride && fine.reasons.length ? `<div style="margin-top:2px;font-size:10px;font-weight:600;color:#15803d">${escapeHtml(fine.reasons[0])}</div>` : '') +
+          `</div>`;
+      const fineCellHtml = `<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">${fineBadgePart}${editFineBtn}</div>`;
 
       const noteHtml = cleanNote
         ? `<span style="font-size:11.5px;color:var(--text);font-weight:600;word-break:break-word" title="${escapeHtml(cleanNote)}">📝 ${escapeHtml(cleanNote)}</span>`
@@ -2191,6 +2215,146 @@ async function adminManualCheckout(mssv, name) {
   }
 }
 window.adminManualCheckout = adminManualCheckout;
+
+// ==========================================================
+// CHỈNH TIỀN PHẠT THỦ CÔNG CHO SINH VIÊN (VD: WEB LAG / MIỄN PHẠT)
+// ==========================================================
+let _editingFineTarget = null;
+
+function openEditFineModal(mssv, name) {
+  if (!currentSession) {
+    toast('warn', 'Chưa chọn phiên', 'Vui lòng mở hoặc chọn một phiên điểm danh trước.');
+    return;
+  }
+  const rec = attendanceMap[mssv];
+  if (!rec) {
+    toast('warn', 'Chưa có bản ghi', 'Hãy chọn trạng thái điểm danh cho sinh viên trước khi chỉnh tiền phạt.');
+    return;
+  }
+  const snap = computeAttendanceFineSnapshot(rec);
+  _editingFineTarget = { mssv, name: name || mssv };
+
+  let overlay = document.getElementById('adminEditFineOverlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'adminEditFineOverlay';
+    overlay.className = 'modal-overlay';
+    overlay.onclick = (e) => { if (e.target === overlay) closeEditFineModal(); };
+    overlay.innerHTML = `
+      <div class="modal" style="max-width:440px;width:94%">
+        <div class="modal-head">
+          <div style="font-size:15px;font-weight:800;color:var(--text)">💰 Chỉnh tiền phạt sinh viên</div>
+          <button type="button" class="modal-close" onclick="closeEditFineModal()">✕</button>
+        </div>
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:12px">
+          <div id="editFineStudentInfo" style="padding:10px 12px;background:var(--surface-2);border-radius:10px;font-size:13px"></div>
+          <div>
+            <label for="editFineAmountInput" style="display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px">Số tiền phạt mới (VNĐ):</label>
+            <input type="number" id="editFineAmountInput" min="0" max="500000" step="1000" style="width:100%;padding:9px 12px;border:1.5px solid var(--border-strong);border-radius:8px;font-size:16px;font-weight:800;background:var(--surface);color:var(--text)">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+              <button type="button" class="btn btn-secondary btn-sm" style="background:#dcfce7;color:#15803d;border-color:#86efac;font-weight:800" onclick="setEditFinePreset(0)">0đ (Miễn phạt)</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="setEditFinePreset(10000)">10.000đ</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="setEditFinePreset(20000)">20.000đ</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="setEditFinePreset(50000)">50.000đ</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="setEditFinePreset(100000)">100.000đ</button>
+            </div>
+          </div>
+          <div>
+            <label for="editFineReasonInput" style="display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px">Lý do điều chỉnh (tùy chọn):</label>
+            <input type="text" id="editFineReasonInput" maxlength="200" placeholder="VD: Web lag không quét được" style="width:100%;padding:8px 11px;border:1.5px solid var(--border-strong);border-radius:8px;font-size:14px;background:var(--surface);color:var(--text)">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+              <button type="button" class="btn btn-secondary btn-sm" style="font-size:11px" onclick="setEditFineReasonPreset('Web lag không quét được')">Web lag không quét được</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="font-size:11px" onclick="setEditFineReasonPreset('Lỗi mạng / camera')">Lỗi mạng / camera</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="font-size:11px" onclick="setEditFineReasonPreset('Admin miễn phạt')">Admin miễn phạt</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot" style="display:flex;justify-content:flex-end;gap:8px">
+          <button type="button" class="btn btn-secondary" onclick="closeEditFineModal()">Hủy</button>
+          <button type="button" class="btn btn-primary" id="btnSaveEditFine" onclick="submitEditAttendanceFine()">💾 Lưu tiền phạt</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+  }
+
+  const infoEl = document.getElementById('editFineStudentInfo');
+  if (infoEl) {
+    infoEl.innerHTML = `<b>${escapeHtml(name || mssv)}</b> (${escapeHtml(mssv)})<br><span style="font-size:12px;color:var(--muted)">Trạng thái: <b>${escapeHtml(rec.status)}</b> · Phạt hiện tại: <b style="color:#b91c1c">${formatVnd(snap.totalFineVnd)}</b></span>`;
+  }
+  const amtEl = document.getElementById('editFineAmountInput');
+  if (amtEl) amtEl.value = String(snap.totalFineVnd || 0);
+  const rsnEl = document.getElementById('editFineReasonInput');
+  if (rsnEl) rsnEl.value = rec.fineOverrideReason || '';
+
+  overlay.classList.add('show');
+  if (amtEl) setTimeout(() => { amtEl.focus(); amtEl.select(); }, 50);
+}
+
+function closeEditFineModal() {
+  document.getElementById('adminEditFineOverlay')?.classList.remove('show');
+  _editingFineTarget = null;
+}
+
+function setEditFinePreset(val) {
+  const amtEl = document.getElementById('editFineAmountInput');
+  if (amtEl) amtEl.value = String(Math.max(0, Number(val) || 0));
+}
+
+function setEditFineReasonPreset(txt) {
+  const rsnEl = document.getElementById('editFineReasonInput');
+  if (rsnEl) rsnEl.value = txt;
+}
+
+async function submitEditAttendanceFine() {
+  if (!_editingFineTarget || !currentSession) return;
+  const amtEl = document.getElementById('editFineAmountInput');
+  const rsnEl = document.getElementById('editFineReasonInput');
+  const btn = document.getElementById('btnSaveEditFine');
+  const fineVal = Math.round(Number(amtEl?.value));
+  const reason = (rsnEl?.value || '').trim();
+
+  if (!Number.isFinite(fineVal) || fineVal < 0 || fineVal > 500000) {
+    toast('warn', 'Số tiền không hợp lệ', 'Nhập số tiền phạt từ 0 đến 500.000đ.');
+    return;
+  }
+
+  if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
+  try {
+    const { data, error } = await supabase.rpc('admin_set_attendance_fine', {
+      p_session_id: String(currentSession.id),
+      p_mssv: _editingFineTarget.mssv,
+      p_total_fine_vnd: fineVal,
+      p_reason: reason
+    });
+    if (error || !data?.ok) {
+      toast('err', 'Chỉnh tiền phạt thất bại', data?.message || error?.message || 'Lỗi không xác định.');
+      return;
+    }
+    const rec = attendanceMap[_editingFineTarget.mssv];
+    if (rec) {
+      rec.totalFineVnd = Number(data.total_fine_vnd || 0);
+      rec.lateFineVnd = Number(data.late_fine_vnd || 0);
+      rec.earlyLeaveFineVnd = Number(data.early_leave_fine_vnd || 0);
+      rec.absentFineVnd = Number(data.absent_fine_vnd || 0);
+      rec.fineOverride = true;
+      rec.fineOverrideReason = data.fine_override_reason || '';
+    }
+    toast('ok', 'Đã cập nhật tiền phạt', `${_editingFineTarget.name}: ${formatVnd(fineVal)}${reason ? ' (' + reason + ')' : ''}`);
+    closeEditFineModal();
+    renderAll();
+  } catch (e) {
+    toast('err', 'Lỗi kết nối', e.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '💾 Lưu tiền phạt'; }
+  }
+}
+
+window.openEditFineModal = openEditFineModal;
+window.closeEditFineModal = closeEditFineModal;
+window.setEditFinePreset = setEditFinePreset;
+window.setEditFineReasonPreset = setEditFineReasonPreset;
+window.submitEditAttendanceFine = submitEditAttendanceFine;
 
 async function adminUndoCheckout(mssv, name) {
   const sid = currentSession?.id;
