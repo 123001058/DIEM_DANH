@@ -3156,3 +3156,16 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - `11/11` bộ test trong `tests/*.js` **PASS** (0 FAIL).
   - `17/17` file JS syntax **ALL_OK**, `7/7` file HTML inline script **ALL_OK**, **0** version mismatch, **0** handover traps.
 - **Kết luận:** PASS (READY FOR HANDOVER)
+
+---
+
+### [TLOG-094] Sinh mới & đồng bộ 60 câu Quiz ABU Robocon 2027 V1.1 trực tiếp từ Gemini NotebookLM
+
+- **Thời gian:** 2026-12-11 17:38:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity + Gemini NotebookLM (`f4d17d6b-569d-42bb-8073-5f0ce9d995d7` — "Quy tắc thi đấu ABU Robocon 2027")
+- **Nguồn đối chiếu trực tiếp:** `ABU_Robocon_2027_Rulebook_V1.1-1.pdf`, `ABU_Robocon_2027_Appendix_V1.1-1.pdf`, `ABU_Robocon_2027_Rulebook_V1.1_Redline-1.pdf`.
+- **Hạng mục thực hiện:**
+  1. Sinh 60 câu hỏi trắc nghiệm mới từ NotebookLM chia đều 6 chủ đề × 10 câu (`RB27-Q01`..`RB27-Q60`), tự động gắn 26 sơ đồ CAD sân (`images/robocon2027/*.png`), loại bỏ citation artifact `[1]` thừa.
+  2. Lưu `data/robocon_2027_quiz_bank.json` và áp dụng migration `20261211173500_notebooklm_robocon_2027_v1_1_quiz_bank.sql` lên Supabase Cloud (exit code 0).
+  3. Chạy kiểm thử toàn bộ 11 bộ test trong `tests/*.js`.
+- **Kết luận:** PASS (11/11 suites PASS + Supabase Cloud synced)

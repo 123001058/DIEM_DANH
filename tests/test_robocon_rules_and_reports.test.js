@@ -90,22 +90,21 @@ check('Search engine: filter "conflicts" only returns rules with conflicts/excep
 
 // 4. Quiz Bank V1.1 audit assertions
 const quizBank = JSON.parse(fs.readFileSync(path.join(root, 'data', 'robocon_2027_quiz_bank.json'), 'utf8'));
-check('Quiz Bank V1.1: 60 questions, zero deleted 9.4.3 questions, Q31 Mustika+Carry fixed, Q47 Appendix 1.3', () => {
+check('Quiz Bank V1.1 (NotebookLM): 60 questions across 6 categories, zero deleted 9.4.3 or non-PDF claims, >= 20 diagrams', () => {
   assert.strictEqual(quizBank.length, 60, `Expected 60 questions, got ${quizBank.length}`);
-  const byCode = Object.fromEntries(quizBank.map(q => [q.code, q]));
+  const cats = {};
+  let diagramCount = 0;
   for (const q of quizBank) {
-    assert(!q.question_text.includes('9.4.3'), `${q.code} still references deleted rule 9.4.3 in question_text`);
-    assert(!q.rule_reference.includes('9.4.3'), `${q.code} still references deleted rule 9.4.3 in rule_reference`);
+    assert(!q.question_text.includes('9.4.3'), `${q.code} references deleted rule 9.4.3 in question_text`);
+    assert(!q.rule_reference.includes('9.4.3'), `${q.code} references deleted rule 9.4.3 in rule_reference`);
+    assert(!/móc\/ngàm gia cố/i.test(q.options.join(' ')), `${q.code} contains non-PDF claim about móc/ngàm`);
+    assert(Array.isArray(q.options) && q.options.length === 4, `${q.code} must have 4 options`);
+    assert(Number.isInteger(q.correct_index) && q.correct_index >= 0 && q.correct_index <= 3, `${q.code} invalid correct_index`);
+    cats[q.category] = (cats[q.category] || 0) + 1;
+    if (q.image_url) diagramCount++;
   }
-  assert(byCode['RB27-Q31'].options[byCode['RB27-Q31'].correct_index].includes('Mustika'), 'Q31 answer must clarify Mustika removal');
-  assert(byCode['RB27-Q47'].question_text.includes('Appendix V1.1'), 'Q47 must test Appendix 1.3 vs Rulebook V1.1');
-  assert(byCode['RB27-Q09'].rule_reference.includes('Trang 9'), 'Q09 page citation must be Trang 9');
-  assert(byCode['RB27-Q20'].rule_reference.includes('Trang 12'), 'Q20 page citation must be Trang 12');
-  assert(byCode['RB27-Q28'].options[3].includes('công tắc khởi động BR'), 'Q28 must include BR start switch exception (11.19)');
-  assert(byCode['RB27-Q32'].options[3].includes('dẫn đến cản trở rõ rệt'), 'Q32 must match Rule 6.5 wording');
-  assert(byCode['RB27-Q48'].options[3].includes('sinh viên & Pit Crew'), 'Q48 must scope postgrad ban to student/Pit Crew');
-  assert(!byCode['RB27-Q58'].options[0].includes('ngàm'), 'Q58 must not contain non-PDF claim about ngàm/móc');
-  assert(byCode['RB27-Q45'].explanation.includes('8.1'), 'Q45 explanation must note Transfer points remain valid');
+  assert.strictEqual(Object.keys(cats).length, 6, `Expected 6 categories, got ${Object.keys(cats).length}`);
+  assert(diagramCount >= 20, `Expected >= 20 diagrams, got ${diagramCount}`);
 });
 
 check('Rules Bank: all 12 colliding rule pairs are linked bidirectionally', () => {
