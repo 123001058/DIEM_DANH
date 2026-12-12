@@ -655,7 +655,7 @@
           <div class="quiz-question-text" style="font-size:13.5px;margin-bottom:10px">${qEscape(item.question_text)}</div>
           ${renderQuizImageBlock(item.image_url, true)}
           <div style="display:flex;flex-direction:column;gap:6px">${optsHtml}</div>
-          ${item.explanation ? `<div class="quiz-explanation">💡 <b>Giải thích:</b> ${qEscape(item.explanation)}</div>` : ''}
+          ${item.explanation ? `<div class="quiz-explanation">💡 <b>Giải thích:</b> ${qEscape(item.explanation)}${typeof window.renderRoboconRuleChips === 'function' ? window.renderRoboconRuleChips(item.rule_reference) : ''}</div>` : (typeof window.renderRoboconRuleChips === 'function' ? window.renderRoboconRuleChips(item.rule_reference) : '')}
           <div style="display:flex;justify-content:flex-end;margin-top:8px">
             <button type="button" class="quiz-report-trigger-btn" onclick="openReviewQuestionReport(${idx})">🚩 Báo cáo câu này sai / mâu thuẫn luật</button>
           </div>

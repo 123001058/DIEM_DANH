@@ -12,7 +12,7 @@
     ],
     "correct_index": 1,
     "explanation": "Sân thi đấu có kích thước tổng thể 11000 mm × 11000 mm, chia đối xứng thành hai phần sân rộng 5500 mm cho mỗi đội Đỏ và Xanh.",
-    "rule_reference": "Rulebook V1.1 · Mục 2, tr. 7; Appendix V1.1 · Mục 3.1, tr. 4",
+    "rule_reference": "Rulebook V1.1 · Sec. 2.1 Game Field (p. 7); Appendix V1.1 · Sec. APP-3.1 (p. 4)",
     "image_url": "images/robocon2027/fig1_field_overview.png"
   },
   {
@@ -28,7 +28,7 @@
     ],
     "correct_index": 0,
     "explanation": "Mỗi đội có hai Start/Retry Zone kích thước 700 mm × 700 mm ở Ground Area, dùng cho cả xuất phát đầu trận và Retry; đội tự chọn vùng nào cho TR và vùng nào cho BR.",
-    "rule_reference": "Rulebook V1.1 · Mục 2, tr. 7; Appendix V1.1 · Mục 3.2, tr. 5",
+    "rule_reference": "Rulebook V1.1 · Sec. 2.3 Start/Retry Zone (p. 7); Appendix V1.1 · Sec. APP-3.2 (p. 5)",
     "image_url": "images/robocon2027/fig1_field_overview.png"
   },
   {
@@ -44,7 +44,7 @@
     ],
     "correct_index": 2,
     "explanation": "Storage Area nằm riêng ở phần sân Ground Area của từng đội, kích thước 1000 mm × 2000 mm và chứa 20 Khối Đất (Earth Block) của đội đó.",
-    "rule_reference": "Rulebook V1.1 · Mục 2, tr. 8; Appendix V1.1 · Mục 3.2, tr. 5",
+    "rule_reference": "Rulebook V1.1 · Sec. 2.5 Storage Area (p. 8); Appendix V1.1 · Sec. APP-3.2 (p. 5)",
     "image_url": "images/robocon2027/fig2_field_dimensions.png"
   },
   {
@@ -60,7 +60,7 @@
     ],
     "correct_index": 3,
     "explanation": "Earth Block là hộp carton sóng 3 lớp dạng lập phương 350 mm × 350 mm × 350 mm, nặng khoảng 600 g, dùng làm tầng đáy và tầng giữa của tháp.",
-    "rule_reference": "Rulebook V1.1 · Mục 2, tr. 8; Appendix V1.1 · Mục 2, tr. 3",
+    "rule_reference": "Rulebook V1.1 · Sec. 2.10 Earth Block (p. 8); Appendix V1.1 · Sec. APP-2 (p. 3)",
     "image_url": "images/robocon2027/fig5_appendix_objects.png"
   },
   {
@@ -76,7 +76,7 @@
     ],
     "correct_index": 1,
     "explanation": "Toàn sân có 12 Sky Block dùng chung đặt tại Ground Shared Area, kích thước 200 mm × 200 mm × 200 mm (nặng ~220 g), có một phía màu đỏ và phía đối diện màu xanh để hai đội có thể lật đổi điểm.",
-    "rule_reference": "Rulebook V1.1 · Mục 2, tr. 8; Appendix V1.1 · Mục 2, tr. 3",
+    "rule_reference": "Rulebook V1.1 · Sec. 2.11 Sky Block (p. 8); Appendix V1.1 · Sec. APP-2 (p. 3)",
     "image_url": "images/robocon2027/fig5_appendix_objects.png"
   },
   {
@@ -92,7 +92,7 @@
     ],
     "correct_index": 0,
     "explanation": "Mustika là bóng chuyền Mikasa V300W cỡ 5 nguyên bản (không sơn hay phủ thêm lớp nào), đường kính xấp xỉ 210 mm, chu vi 65–67 cm, nặng 260–280 g.",
-    "rule_reference": "Rulebook V1.1 · Mục 2, tr. 9 & Mục 14, tr. 31",
+    "rule_reference": "Rulebook V1.1 · Sec. 2.12 Mustika (p. 9) & Sec. 14.1 (p. 31)",
     "image_url": "images/robocon2027/fig5_appendix_objects.png"
   },
   {
@@ -108,7 +108,7 @@
     ],
     "correct_index": 2,
     "explanation": "Level 1 cao 600 mm so với Ground Area, còn Level 2 cao hơn Level 1 thêm 300 mm — tức cao tổng cộng 900 mm so với Ground Area.",
-    "rule_reference": "Rulebook V1.1 · Mục 2, tr. 9; Appendix V1.1 · Mục 3.5, tr. 8",
+    "rule_reference": "Rulebook V1.1 · Sec. 2.13, 2.14 Level 1 & Level 2 (p. 9); Appendix V1.1 · Sec. APP-3.5 (p. 8)",
     "image_url": "images/robocon2027/fig8_appendix_sideviews.png"
   },
   {
@@ -124,7 +124,7 @@
     ],
     "correct_index": 3,
     "explanation": "Building Spot là các ô vuông màu xanh lá (RGB 40-100-50) kích thước 500 mm × 500 mm có dung sai tích hợp, đặt trên cả Level 1 và Level 2.",
-    "rule_reference": "Rulebook V1.1 · Mục 2, tr. 9 & Mục 14, tr. 30–31",
+    "rule_reference": "Rulebook V1.1 · Sec. 2.16 Building Spot (p. 9) & Sec. 14.1 (p. 30–31)",
     "image_url": "images/robocon2027/fig6_appendix_level1.png"
   },
   {
@@ -140,7 +140,7 @@
     ],
     "correct_index": 1,
     "explanation": "Trụ Mustika ở Ground Area cao 500 mm, còn Trụ Trung tâm đặt trên sàn Level 2 cao 800 mm (đỉnh trụ cao 1700 mm so với Ground Area). Cả hai đều có đường kính Ø270 mm và hốc lõm Ø180 mm sâu 100 mm.",
-    "rule_reference": "Rulebook V1.1 · Mục 2, tr. 8 & 10; Appendix V1.1 · Mục 3.4, tr. 7",
+    "rule_reference": "Rulebook V1.1 · Sec. 2.7 Mustika Pillar (p. 8) & Sec. 2.17 Central Pillar (p. 10); Appendix V1.1 · Sec. APP-3.4 (p. 7)",
     "image_url": "images/robocon2027/fig7_appendix_pillars.png"
   },
   {
@@ -156,7 +156,7 @@
     ],
     "correct_index": 0,
     "explanation": "BR lên Level 1 từ Ground Area qua dốc (dài 3500 mm) hoặc cầu thang (mỗi bậc 300 × 1000 × 150 mm). Giữa Level 1 và Level 2 không có cầu thang hay dốc; BR được phép leo lên L2 từ bất kỳ vị trí nào trên L1.",
-    "rule_reference": "Rulebook V1.1 · Mục 2, tr. 9; Appendix V1.1 · Mục 3.5, tr. 8",
+    "rule_reference": "Rulebook V1.1 · Sec. 2.13, 2.14 Stairs, Ramp & L2 (p. 9); Appendix V1.1 · Sec. APP-3.5 (p. 8)",
     "image_url": "images/robocon2027/fig6_appendix_level1.png"
   },
   {
@@ -172,7 +172,7 @@
     ],
     "correct_index": 0,
     "explanation": "Trước trận, mỗi đội có 1 phút setup robot và chiến thuật trên sân (Mục 4.1.1). Mỗi trận đấu kéo dài chính xác 3 phút (180 giây) theo Mục 4.2.2.",
-    "rule_reference": "Rulebook V1.1 · Mục 4.1.1 & 4.2.2, tr. 14",
+    "rule_reference": "Rulebook V1.1 · Sec. 4.1.1 Setup & Sec. 4.2.2 Match Duration (p. 14)",
     "image_url": null
   },
   {
@@ -188,7 +188,7 @@
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 4.1.3, đội tự sắp xếp 20 Earth Block trong Storage Area và được phép xếp chồng tối đa 2 khối mỗi cột, mọi cột phải nằm hoàn toàn trong ranh giới Storage Area.",
-    "rule_reference": "Rulebook V1.1 · Mục 4.1.3, tr. 14",
+    "rule_reference": "Rulebook V1.1 · Sec. 4.1.3 Storage Area Setup (p. 14)",
     "image_url": "images/robocon2027/fig2_field_dimensions.png"
   },
   {
@@ -204,7 +204,7 @@
     ],
     "correct_index": 1,
     "explanation": "Ban tổ chức đặt sẵn 12 Sky Block trên lưới 5×5 (ô 200 × 200 mm) theo kiểu bàn cờ xen kẽ, để trống ô chính giữa và bố trí màu đối xứng gương giữa đội Đỏ và đội Xanh.",
-    "rule_reference": "Rulebook V1.1 · Mục 4.1.4 & Hình 4, tr. 14–15",
+    "rule_reference": "Rulebook V1.1 · Sec. 4.1.4 Sky Block Initial Layout (p. 14–15); Appendix V1.1 · Sec. APP-3.2 (p. 5)",
     "image_url": "images/robocon2027/fig4_sky_block_layout.png"
   },
   {
@@ -220,7 +220,7 @@
     ],
     "correct_index": 1,
     "explanation": "TR chỉ được hoạt động ở Ground Area và đi vào Transfer Area; nghiêm cấm bất kỳ bộ phận nào của TR vượt sang phần còn lại của Level 1 hoặc Level 2.",
-    "rule_reference": "Rulebook V1.1 · Mục 3.2.1, tr. 11 & Mục 4.3.1, tr. 15",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.2.1 (p. 11) & Sec. 4.3.1 TR Operating Areas (p. 15)",
     "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
   {
@@ -236,7 +236,7 @@
     ],
     "correct_index": 0,
     "explanation": "Tại mọi thời điểm, TR được mang tối đa 3 khối và BR tối đa 2 khối. Robot đang mang Mustika bị cấm mang theo bất kỳ khối nào khác cùng lúc.",
-    "rule_reference": "Rulebook V1.1 · Mục 3.4.3–3.4.6, tr. 12 & Mục 4.4.2, tr. 16",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.4.3, 3.4.4, 3.4.6 (p. 12) & Sec. 4.4.2 Carry Limit (p. 16)",
     "image_url": null
   },
   {
@@ -252,7 +252,7 @@
     ],
     "correct_index": 2,
     "explanation": "Với Block, TR có thể trao trực tiếp hoặc đặt xuống sàn Transfer Area (nhưng cấm đặt khi TR vẫn chạm Ground Area). Riêng Mustika bắt buộc trao trực tiếp từ TR sang BR và TR chỉ được nhả khi BR đã đỡ; chạm sàn bị tính là rơi Mustika.",
-    "rule_reference": "Rulebook V1.1 · Mục 3.4.5, tr. 12 & Mục 4.4.3, tr. 16",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.4.5 (p. 12) & Sec. 4.4.3 Transfer Protocol (p. 16)",
     "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
   {
@@ -268,7 +268,7 @@
     ],
     "correct_index": 0,
     "explanation": "Complete Tower gồm đúng 2 Earth Block xếp dọc (tầng đáy và tầng giữa) và 1 Sky Block đặt trên đỉnh theo đúng trình tự trên Building Spot, mặt màu đội hướng lên trên.",
-    "rule_reference": "Rulebook V1.1 · Mục 2, tr. 10 & Mục 3.5.2, tr. 12",
+    "rule_reference": "Rulebook V1.1 · Sec. 2.18 Complete Tower (p. 10) & Sec. 3.5.2 (p. 12)",
     "image_url": "images/robocon2027/fig1_field_overview.png"
   },
   {
@@ -284,7 +284,7 @@
     ],
     "correct_index": 0,
     "explanation": "Đội hoàn thành Sanctuary Mandate khi có ít nhất 2 Complete Tower đứng đồng thời, trong đó ít nhất 1 tháp thuộc L1 Shared Area hoặc L2 Shared Area. Khi đã đạt, điều kiện này có hiệu lực vĩnh viễn kể cả nếu đối phương lật tháp sau đó.",
-    "rule_reference": "Rulebook V1.1 · Mục 3.6.1–3.6.2, tr. 13 & Mục 4.5.1, tr. 16",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.6.1, 3.6.2 Sanctuary Mandate (p. 13) & Sec. 4.5.1 (p. 16)",
     "image_url": "images/robocon2027/fig1_field_overview.png"
   },
   {
@@ -300,7 +300,7 @@
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 3.5.4, BR không được đứng từ L1 với tay lên L2 để đặt Sky Block; robot bắt buộc phải hiện diện trực tiếp về mặt vật lý trên sàn Level 2.",
-    "rule_reference": "Rulebook V1.1 · Mục 3.5.4, tr. 12",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.5.4 L2 Sky Block Placement (p. 12)",
     "image_url": "images/robocon2027/fig7_appendix_pillars.png"
   },
   {
@@ -316,7 +316,7 @@
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 3.5.8, Sky Block chỉ được nhấc khỏi tháp để lật và bắt buộc đặt lại đúng tháp cũ (không được chuyển sang tháp khác). Điểm tháp chỉ thay đổi khi thao tác lật hoàn tất, không phải lúc mới nhấc lên.",
-    "rule_reference": "Rulebook V1.1 · Mục 3.5.8, tr. 13",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.5.8 Flipping a Sky Block (p. 13)",
     "image_url": null
   },
   {
@@ -332,7 +332,7 @@
     ],
     "correct_index": 1,
     "explanation": "Đội có thể xin Retry bất kỳ lúc nào (Mục 5.2.1), nhưng bắt buộc đội trưởng phải giơ tay hô \"Retry!\" (5.2.2) và chỉ được bắt đầu sau khi trọng tài xác nhận (5.2.3).",
-    "rule_reference": "Rulebook V1.1 · Mục 5.2.1–5.2.3, tr. 17",
+    "rule_reference": "Rulebook V1.1 · Sec. 5.2.1, 5.2.2, 5.2.3 Requesting a Retry (p. 17)",
     "image_url": null
   },
   {
@@ -348,7 +348,7 @@
     ],
     "correct_index": 2,
     "explanation": "Khi trọng tài gọi lỗi vi phạm (Forced Retry), thành viên đội phải dừng ngay robot vi phạm và đưa robot đó về Retry Zone tương ứng theo đúng quy trình Retry.",
-    "rule_reference": "Rulebook V1.1 · Mục 5.1.2, tr. 17 & Mục 6, tr. 19",
+    "rule_reference": "Rulebook V1.1 · Sec. 5.1.2 Forced Retry (p. 17) & Sec. 6.6.1 (p. 20)",
     "image_url": null
   },
   {
@@ -364,7 +364,7 @@
     ],
     "correct_index": 0,
     "explanation": "Theo Mục 5.1.3 và 5.3.2, khác với Earth/Sky Block, Mustika đang được giữ khi Retry bắt buộc phải loại khỏi sân bởi trọng tài/trợ lý, và Trụ Mustika sẽ được nạp quả mới.",
-    "rule_reference": "Rulebook V1.1 · Mục 5.1.3 & 5.3.2, tr. 17",
+    "rule_reference": "Rulebook V1.1 · Sec. 5.1.3 & Sec. 5.3.2 Mustika on Retry (p. 17)",
     "image_url": null
   },
   {
@@ -376,11 +376,11 @@
       "Robot bị Forced Retry, Khối Đất bị loại khỏi sân và đội mất 5 điểm Transfer",
       "Chỉ tính Failure nếu khối đã rời tay robot; nếu vẫn đang kẹp chạm sàn thì không sao",
       "Khối Đất bị loại khỏi sân, robot bị Forced Retry nhưng đội giữ 5 điểm Transfer",
-      "KHÔNG bị Forced Retry; Khối Đất bị loại khỏi sân nhưng 5 điểm Transfer vẫn giữ nguyên"
+      "Không dẫn đến Forced Retry; Khối Đất bị loại khỏi sân nhưng 5 điểm Transfer vẫn còn hiệu lực"
     ],
     "correct_index": 3,
     "explanation": "Theo Mục 5.1.4, Failure xảy ra khi Earth Block chạm sàn ngoài Storage/Transfer/Building Spot (dù đã thả hay vẫn đang giữ) hoặc đặt sai thứ tự. Điểm mấu chốt: Failure KHÔNG dẫn đến Forced Retry và điểm Transfer (5 điểm) đã ghi vẫn còn hiệu lực.",
-    "rule_reference": "Rulebook V1.1 · Mục 2, tr. 9 & Mục 5.1.4, tr. 17",
+    "rule_reference": "Rulebook V1.1 · Sec. 2.15 Failure (p. 9) & Sec. 5.1.4 Earth Block Failure (p. 17)",
     "image_url": null
   },
   {
@@ -396,7 +396,7 @@
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 5.3.1, TR luôn phải về Start/Retry Zone; còn BR có thể chọn Start/Retry Zone hoặc L1 Retry Zone với điều kiện BR đã từng tiến vào hoàn toàn Level 1 ít nhất 1 lần trong trận.",
-    "rule_reference": "Rulebook V1.1 · Mục 5.3.1, tr. 17",
+    "rule_reference": "Rulebook V1.1 · Sec. 5.3.1 Robot Reset / L1 Retry Zone (p. 17)",
     "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
   {
@@ -412,7 +412,7 @@
     ],
     "correct_index": 2,
     "explanation": "Theo Mục 5.3.2, khi xin Retry thông thường, các Earth/Sky Block mà robot đang giữ hợp lệ có thể được giữ lại trên robot khi khởi động lại; các khối đã đặt đúng trên Building Spot hoặc sàn Transfer Area (không bị robot chạm lúc Retry) giữ nguyên vị trí.",
-    "rule_reference": "Rulebook V1.1 · Mục 5.3.2, tr. 17–18",
+    "rule_reference": "Rulebook V1.1 · Sec. 5.3.2 Object Handling on Retry (p. 17–18)",
     "image_url": null
   },
   {
@@ -428,7 +428,7 @@
     ],
     "correct_index": 0,
     "explanation": "Theo Mục 5.3.3, robot có thể khởi động lại ngay lập tức sau khi được trọng tài xác nhận (acknowledged by the referee), không có thời gian phạt đếm ngược cố định.",
-    "rule_reference": "Rulebook V1.1 · Mục 5.3.3, tr. 18",
+    "rule_reference": "Rulebook V1.1 · Sec. 5.3.3 Restart after Retry (p. 18)",
     "image_url": null
   },
   {
@@ -444,7 +444,7 @@
     ],
     "correct_index": 3,
     "explanation": "Theo Mục 5.3.4, không đội nào được cố ý cản trở quá trình Retry và cả hai đội phải nỗ lực hợp lý tránh ảnh hưởng hành động của nhau; vi phạm bị cảnh cáo hoặc Forced Retry theo quyết định trọng tài.",
-    "rule_reference": "Rulebook V1.1 · Mục 5.3.4, tr. 18",
+    "rule_reference": "Rulebook V1.1 · Sec. 5.3.4 Non-Interference during Retry (p. 18)",
     "image_url": null
   },
   {
@@ -460,7 +460,7 @@
     ],
     "correct_index": 1,
     "explanation": "Mục 4.2.4 cấm chạm robot/sân/vật phẩm sau khi bắt đầu trận, trừ lúc Retry được phép hoặc bấm nút STOP vì an toàn/lệnh trọng tài. Mục 11.19 bổ sung quyền bấm công tắc khởi động BR lúc bắt đầu hoặc khi Retry được xác nhận.",
-    "rule_reference": "Rulebook V1.1 · Mục 4.2.4, tr. 15 & Mục 11.19, tr. 27",
+    "rule_reference": "Rulebook V1.1 · Sec. 4.2.4 Touching Prohibition (p. 15) & Sec. 11.19 BR Start Switch (p. 27)",
     "image_url": null
   },
   {
@@ -476,7 +476,7 @@
     ],
     "correct_index": 2,
     "explanation": "Theo Mục 11.4, Freeze/Resume chỉ được kích hoạt và chạy lại khi trọng tài hướng dẫn hoặc cho phép (ví dụ khi có thành viên vào Shared Area để Retry), và việc này không bị coi là can thiệp thủ công hay giao tiếp trái phép.",
-    "rule_reference": "Rulebook V1.1 · Mục 11.4, tr. 26",
+    "rule_reference": "Rulebook V1.1 · Sec. 11.4 BR Freeze/Resume Function (p. 26)",
     "image_url": null
   },
   {
@@ -485,14 +485,14 @@
     "difficulty": "easy",
     "question_text": "Trọng tài xác định lỗi Vi phạm Khu vực (Area Violation) của robot dựa trên tiêu chí nào?",
     "options": [
-      "Hình chiếu thẳng đứng của bất kỳ bộ phận nào (kể cả cơ cấu) vượt vào vùng cấm → Forced Retry",
-      "Chỉ tính lỗi khi toàn bộ khung gầm và bánh xe của robot chạm xuống mặt sàn vùng cấm",
-      "Chỉ tính lỗi khi robot chạm vào vật phẩm của đối phương; vươn tay máy qua không khí vẫn hợp lệ",
-      "Chỉ nhắc nhở ở lần đầu tiên và chỉ gọi Forced Retry từ lần vi phạm thứ hai trở đi"
+      "Xét theo hình chiếu thẳng đứng của bất kỳ bộ phận nào của robot vượt vào khu vực cấm (dẫn đến Forced Retry)",
+      "Chỉ tính lỗi khi toàn bộ khung gầm và bánh xe của robot chạm hẳn xuống mặt sàn khu vực cấm",
+      "Chỉ tính lỗi khi robot chạm vào vật phẩm đối phương; vươn tay máy qua không khí vẫn hợp lệ",
+      "Chỉ nhắc nhở ở lần đầu tiên và chỉ tuyên bố Forced Retry từ lần vi phạm thứ hai trở đi"
     ],
     "correct_index": 0,
     "explanation": "Theo Mục 4.3.3 và 6.1, vi phạm khu vực được xét theo hình chiếu đứng của bất kỳ bộ phận nào của robot vượt vào khu vực cấm (TR vào L1 ngoài Transfer Area/L2, hoặc robot sang sân riêng đối phương), dẫn đến Forced Retry.",
-    "rule_reference": "Rulebook V1.1 · Mục 4.3.3, tr. 15 & Mục 6.1, tr. 19",
+    "rule_reference": "Rulebook V1.1 · Sec. 4.3.3 (p. 15) & Sec. 6.1.1, 6.1.2 Area Violation (p. 19)",
     "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
   {
@@ -508,7 +508,7 @@
     ],
     "correct_index": 2,
     "explanation": "Theo Mục 3.4.5 và 6.2, Mustika bắt buộc phải trao trực tiếp giữa TR và BR; nếu bị rơi chạm sàn ở bất kỳ vị trí nào (kể cả trong Transfer Area), Mustika đó bị loại khỏi sân và Mustika Pillar được nạp quả mới.",
-    "rule_reference": "Rulebook V1.1 · Mục 3.4.5, tr. 12 & Mục 6.2, tr. 19",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.4.5 (p. 12) & Sec. 6.2 Invalidation of Mustika (p. 19)",
     "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
   {
@@ -524,7 +524,7 @@
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 6.3, đẩy/hất/kéo Sky Block ra khỏi Ground Shared Area bị Forced Retry và hủy khối; nhưng nếu nhiều Sky Block rời khu vực trong cùng một sự cố, chỉ 1 khối bị loại khỏi sân, các khối còn lại được trả về ô trống bất kỳ trong Ground Shared Area.",
-    "rule_reference": "Rulebook V1.1 · Mục 6.3, tr. 19",
+    "rule_reference": "Rulebook V1.1 · Sec. 6.3 Invalidation of Sky Blocks (p. 19)",
     "image_url": "images/robocon2027/fig4_sky_block_layout.png"
   },
   {
@@ -536,11 +536,11 @@
       "Khối Trời bị mất hiệu lực vĩnh viễn và đưa ra khỏi sân như mọi trường hợp rơi khác",
       "Đội có BR vi phạm bị truất quyền thi đấu vì tự ý di chuyển khối giữa các tháp",
       "Tháp B vẫn được tính điểm theo màu mới, còn BR chỉ bị trọng tài nhắc nhở",
-      "Khối Trời KHÔNG bị hủy; BR bị Forced Retry và Khối Trời được trả về Tháp A ban đầu"
+      "Khối Trời không bị mất hiệu lực; BR bị Forced Retry và Khối Trời được trả về Tháp A ban đầu"
     ],
     "correct_index": 3,
     "explanation": "Mục 3.5.8 và ngoại lệ tại Mục 6.3 quy định: Sky Block nhấc từ tháp để lật không bị vô hiệu hóa; nếu làm rơi hoặc đặt sang tháp khác, BR bị Forced Retry và Sky Block được khôi phục về đúng tháp ban đầu.",
-    "rule_reference": "Rulebook V1.1 · Mục 3.5.8, tr. 13 & Mục 6.3, tr. 19",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.5.8 (p. 13) & Sec. 6.3 Sky Block Flip Exception (p. 19)",
     "image_url": null
   },
   {
@@ -556,7 +556,7 @@
     ],
     "correct_index": 0,
     "explanation": "Theo Mục 6.4, vi phạm Carry Limit bị Forced Retry; các khối nhặt sau cùng vượt giới hạn (hoặc khối mang kèm Mustika) bị hủy, robot chạy lại với số khối hợp lệ. Kết hợp Mục 5.1.3 & 6.2: vì bị Forced Retry khi đang mang Mustika nên quả Mustika đó cũng bị loại khỏi sân và Trụ Mustika được nạp quả mới.",
-    "rule_reference": "Rulebook V1.1 · Mục 6.4, tr. 19–20; Mục 5.1.3 & 6.2",
+    "rule_reference": "Rulebook V1.1 · Sec. 6.4 Carry Limit (p. 19–20), Sec. 5.1.3 & Sec. 6.2",
     "image_url": null
   },
   {
@@ -572,7 +572,7 @@
     ],
     "correct_index": 2,
     "explanation": "Theo Mục 6.5, hai đội được phép cùng hoạt động trong Shared Area, nhưng mọi tiếp xúc vật lý hoặc hành động cản trở rõ rệt việc đối phương xử lý vật phẩm đều bị coi là vi phạm và dẫn đến Forced Retry.",
-    "rule_reference": "Rulebook V1.1 · Mục 6.5, tr. 20",
+    "rule_reference": "Rulebook V1.1 · Sec. 6.5 Blocking and Interference (p. 20)",
     "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
   {
@@ -588,7 +588,7 @@
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 6.6.1–6.6.2, nếu robot cả hai đội cùng chạm vào tháp lúc bị đổ/dịch chuyển thì cả hai đều phải Retry; tháp được phục hồi đúng trạng thái trước sự cố (không tính Failure), chỉ khối đang được đặt tại thời điểm đó bị hủy.",
-    "rule_reference": "Rulebook V1.1 · Mục 6.6.1–6.6.2, tr. 20",
+    "rule_reference": "Rulebook V1.1 · Sec. 6.6.1, 6.6.2 Tower Protection (p. 20)",
     "image_url": null
   },
   {
@@ -604,7 +604,7 @@
     ],
     "correct_index": 2,
     "explanation": "Theo Mục 6.6.3, robot làm dịch chuyển Mustika đã an vị trên Central Pillar sẽ bị Forced Retry và trọng tài/trợ lý đặt phục hồi lại Mustika về đúng vị trí.",
-    "rule_reference": "Rulebook V1.1 · Mục 6.6.3, tr. 20",
+    "rule_reference": "Rulebook V1.1 · Sec. 6.6.3 Mustika Displacement (p. 20)",
     "image_url": "images/robocon2027/fig7_appendix_pillars.png"
   },
   {
@@ -620,7 +620,7 @@
     ],
     "correct_index": 0,
     "explanation": "Theo Mục 3.5.5, đối phương bị cấm chạm vào Earth Block đã đặt đúng, nhưng robot của chính đội đó được phép tự chỉnh lại Earth Block của mình miễn là chưa có khối của đối phương nằm ở trên.",
-    "rule_reference": "Rulebook V1.1 · Mục 3.5.5, tr. 12",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.5.5 Repositioning Own Earth Block (p. 12)",
     "image_url": null
   },
   {
@@ -636,7 +636,7 @@
     ],
     "correct_index": 1,
     "explanation": "Mục 7 quy định 4 nhóm lỗi bị Truất quyền (0 điểm): cố ý gây hư hại (7.1), vi phạm an toàn (7.2), hành vi phi thể thao gồm cố ý hủy Sky Block (7.3), và tự ý chạm robot/sân/vật phẩm không có phép trọng tài hoặc tuyên bố Retry (7.4). Ba phương án còn lại chỉ bị Failure hoặc Forced Retry.",
-    "rule_reference": "Rulebook V1.1 · Mục 7.1–7.4, tr. 21",
+    "rule_reference": "Rulebook V1.1 · Sec. 7.1, 7.2, 7.3, 7.4 Disqualifications (p. 21)",
     "image_url": null
   },
   {
@@ -652,7 +652,7 @@
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 8.1, mỗi khối được TR thả gọn trong Transfer Area nhận 5 điểm ngay lập tức và giữ vĩnh viễn dù BR lấy đi sau đó. Mỗi khối chỉ tính 1 lần duy nhất nên nhấc lên thả lại không cộng thêm điểm.",
-    "rule_reference": "Rulebook V1.1 · Mục 8.1, tr. 22",
+    "rule_reference": "Rulebook V1.1 · Sec. 8.1 Transfer Points (p. 22)",
     "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
   {
@@ -668,7 +668,7 @@
     ],
     "correct_index": 2,
     "explanation": "Theo bảng điểm Mục 8.2: trên L1 gồm Earth 1 (10) + Earth 2 (20) + Sky (40) = 70 điểm; trên L2 gấp đôi gồm Earth 1 (20) + Earth 2 (40) + Sky (80) = 140 điểm. Tổng hai tháp là 210 điểm.",
-    "rule_reference": "Rulebook V1.1 · Mục 8.2, tr. 22",
+    "rule_reference": "Rulebook V1.1 · Sec. 8.2 Individual Block Scoring (p. 22)",
     "image_url": "images/robocon2027/fig6_appendix_level1.png"
   },
   {
@@ -684,7 +684,7 @@
     ],
     "correct_index": 0,
     "explanation": "Điểm Earth Block khóa vĩnh viễn cho đội đã đặt (Mục 8.3.1 & 8.4): Đỏ giữ 20 điểm (Earth 1 L2), Xanh được 40 điểm (Earth 2 L2). Điểm Sky Block L2 (80 điểm) thuộc về đội có màu hướng lên lúc hết giờ (Xanh). Tổng: Đỏ 20 điểm, Xanh 40 + 80 = 120 điểm.",
-    "rule_reference": "Rulebook V1.1 · Mục 8.2–8.4, tr. 22–23",
+    "rule_reference": "Rulebook V1.1 · Sec. 8.2, 8.3.1, 8.3.2, 8.3.3, 8.4 Multi-Team Towers (p. 22–23)",
     "image_url": "images/robocon2027/fig3_labeled_areas.png"
   },
   {
@@ -700,7 +700,7 @@
     ],
     "correct_index": 3,
     "explanation": "Theo Mục 3.5.6, Sky Block chỉ ghi điểm khi đặt phẳng một màu; nhưng nếu một Sky Block đã đặt đúng sau đó bị xoay khiến không màu nào hướng lên, điểm vẫn giữ cho đội có màu hướng lên gần nhất.",
-    "rule_reference": "Rulebook V1.1 · Mục 3.5.6, tr. 12–13",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.5.6 Sky Block Scoring Orientation (p. 12–13)",
     "image_url": null
   },
   {
@@ -716,14 +716,14 @@
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 8.5.1–8.5.3, 250 điểm chỉ được trao khi đội đã đạt Sanctuary Mandate, đặt quả Mustika đầu tiên hợp lệ lên Central Pillar (L2) và quả đó vẫn nằm ổn định lúc hết giờ.",
-    "rule_reference": "Rulebook V1.1 · Mục 8.5.1–8.5.3, tr. 23",
+    "rule_reference": "Rulebook V1.1 · Sec. 8.5.1, 8.5.2, 8.5.3 Mission Points - Mustika (p. 23)",
     "image_url": null
   },
   {
     "code": "RB27-Q46",
     "category": "Tính điểm & Thắng thua",
     "difficulty": "hard",
-    "question_text": "TR đã thả hợp lệ 1 Khối Đất vào Transfer Area; BR mang khối này đặt vào tầng đáy Building Spot L1 nhưng đúng lúc còi hết 3 phút vang lên, tay kẹp BR vẫn còn chạm vào khối. Đội nhận tổng cộng bao nhiêu điểm cho khối này?",
+    "question_text": "TR đã thả hợp lệ 1 Khối Đất vào Transfer Area; BR đang hạ khối này vào tầng đáy Building Spot L1 thì đúng lúc còi hết 3 phút vang lên, tay kẹp BR vẫn còn chạm vào khối. Đội nhận tổng cộng bao nhiêu điểm cho khối này?",
     "options": [
       "15 điểm (5 điểm Transfer + 10 điểm đặt khối tầng 1 trên L1)",
       "10 điểm (chỉ tính điểm đặt khối trên L1, mất 5 điểm Transfer)",
@@ -732,7 +732,7 @@
     ],
     "correct_index": 2,
     "explanation": "Theo Mục 8.1, 5 điểm Transfer được chốt vĩnh viễn ngay khi TR thả khối hợp lệ. Theo Mục 8.6.1 và 9.4.2, vật thể vẫn còn bị robot chạm/đỡ khi còi hết giờ vang lên nhận 0 điểm cho nhiệm vụ đó (không tính 10 điểm L1). Vậy tổng là 5 điểm.",
-    "rule_reference": "Rulebook V1.1 · Mục 8.1, 8.6.1 & 9.4.2, tr. 22–25",
+    "rule_reference": "Rulebook V1.1 · Sec. 8.1 (p. 22), Sec. 8.6.1 (p. 23) & Sec. 9.4.2 Scoring State (p. 25)",
     "image_url": "images/robocon2027/fig6_appendix_level1.png"
   },
   {
@@ -748,7 +748,7 @@
     ],
     "correct_index": 0,
     "explanation": "Mục 8.6.3 nêu rõ các khối bị đánh bật khỏi Building Spot không được tính điểm, TRỪ KHI tháp được trọng tài/trợ lý phục hồi. Đặt sai trình tự, đặt ngoài Building Spot (8.6.2) hay đẩy trượt trên sàn (8.6.4) đều bị 0 điểm.",
-    "rule_reference": "Rulebook V1.1 · Mục 8.6.2–8.6.4, tr. 23",
+    "rule_reference": "Rulebook V1.1 · Sec. 8.6.2, 8.6.3, 8.6.4 Invalid Scoring Scenarios (p. 23)",
     "image_url": null
   },
   {
@@ -764,7 +764,7 @@
     ],
     "correct_index": 3,
     "explanation": "Theo Mục 4.2.3 và 9.1.2, ABU Robocon 2027 không có chiến thắng sớm (Instant Win). Dù Mustika đã an vị, trận đấu vẫn chạy hết đủ 3 phút để các đội tiếp tục ghi điểm chuyển giao và điểm tháp.",
-    "rule_reference": "Rulebook V1.1 · Mục 4.2.3, tr. 15 & Mục 9.1.2, tr. 24",
+    "rule_reference": "Rulebook V1.1 · Sec. 4.2.3 (p. 15) & Sec. 9.1.2 No Instant Win (p. 24)",
     "image_url": "images/robocon2027/fig7_appendix_pillars.png"
   },
   {
@@ -780,7 +780,7 @@
     ],
     "correct_index": 1,
     "explanation": "Mục 9.3.1–9.3.5 quy định thứ tự ưu tiên khi hòa điểm: (1) Đội an vị Mustika; (2) Số Sky Block hiển thị đúng màu đội nhiều hơn; (3) Tổng số khối đúng trên L2 nhiều hơn; (4) Tổng số khối đúng trên L1 nhiều hơn; (5) Ban giám khảo quyết định.",
-    "rule_reference": "Rulebook V1.1 · Mục 9.3.1–9.3.5, tr. 24",
+    "rule_reference": "Rulebook V1.1 · Sec. 9.3.1, 9.3.2, 9.3.3, 9.3.4, 9.3.5 Tie-breaking Criteria (p. 24)",
     "image_url": null
   },
   {
@@ -796,7 +796,7 @@
     ],
     "correct_index": 2,
     "explanation": "Theo Appendix V1.1 Mục 1.3 (trang 2), nếu có bất kỳ sự khác biệt nào giữa Appendix và Rulebook, Rulebook sẽ được ưu tiên áp dụng trừ khi Ban Tổ chức công bố khác.",
-    "rule_reference": "Appendix V1.1 · Mục 1.3, tr. 2",
+    "rule_reference": "Appendix V1.1 · Sec. APP-1.3 Rulebook Prevails (p. 2)",
     "image_url": null
   },
   {
@@ -812,7 +812,7 @@
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 10.1, mỗi quốc gia/vùng lãnh thổ tham gia được đại diện bởi 1 đội; riêng nước đăng cai Indonesia được cử 2 đội.",
-    "rule_reference": "Rulebook V1.1 · Mục 10.1, tr. 25",
+    "rule_reference": "Rulebook V1.1 · Sec. 10.1 Country Representation (p. 25)",
     "image_url": null
   },
   {
@@ -821,14 +821,14 @@
     "difficulty": "medium",
     "question_text": "Quy định nào sau đây ĐÚNG về nhân sự một đội tuyển và Pit Crew tại ABU Robocon 2027?",
     "options": [
-      "3 sinh viên (gồm cả cao học) + 1 giảng viên; Pit Crew được đứng trên sân suốt trận",
-      "Tối đa 4 sinh viên + 1 giảng viên; Pit Crew có thể mượn sinh viên từ trường khác",
-      "Đúng 3 sinh viên + 1 giảng viên cùng trường, tối đa 3 Pit Crew cùng trường; cấm sau đại học",
-      "3 sinh viên + tối đa 2 giảng viên; chỉ thành viên chính thức mới bị cấm học sau đại học"
+      "Gồm 3 sinh viên (kể cả cao học) và 1 giảng viên; Pit Crew được đứng trên sân suốt trận",
+      "Gồm tối đa 4 sinh viên và 1 giảng viên; Pit Crew có thể đăng ký sinh viên từ trường khác",
+      "Gồm đúng 3 sinh viên và 1 giảng viên cùng trường, tối đa 3 Pit Crew cùng trường; cấm học viên sau đại học",
+      "Gồm 3 sinh viên và tối đa 2 giảng viên; chỉ thành viên chính thức mới bị cấm là học viên sau đại học"
     ],
     "correct_index": 2,
     "explanation": "Theo Mục 10.2–10.4, đội gồm đúng 3 sinh viên + 1 giảng viên cùng trường, tối đa 3 Pit Crew cùng trường (chỉ hỗ trợ setup, trong trận ở Pit Area); cả thành viên đội và Pit Crew chỉ dành cho bậc đại học/cao đẳng, nghiêm cấm sau đại học.",
-    "rule_reference": "Rulebook V1.1 · Mục 10.2–10.4, tr. 25",
+    "rule_reference": "Rulebook V1.1 · Sec. 10.2, 10.3, 10.4 Team & Pit Crew Eligibility (p. 25)",
     "image_url": null
   },
   {
@@ -844,7 +844,7 @@
     ],
     "correct_index": 3,
     "explanation": "Theo Mục 11.2–11.4, TR có thể điều khiển thủ công hoặc tự động; BR bắt buộc phải tự động hoàn toàn không can thiệp thủ công, đồng thời phải có chức năng Freeze/Resume từ xa chỉ dùng khi trọng tài cho phép.",
-    "rule_reference": "Rulebook V1.1 · Mục 11.2–11.4, tr. 26",
+    "rule_reference": "Rulebook V1.1 · Sec. 11.2, 11.3, 11.4 TR & BR Control Modes (p. 26)",
     "image_url": null
   },
   {
@@ -860,7 +860,7 @@
     ],
     "correct_index": 0,
     "explanation": "Theo Mục 11.5–11.7, trước khi bắt đầu trận, mỗi robot phải nằm gọn trong 700 × 700 × 700 mm (Dài × Rộng × Cao); khi mở rộng tối đa trong trận, cả TR và BR không được vượt quá 1400 × 1000 × 1200 mm.",
-    "rule_reference": "Rulebook V1.1 · Mục 11.5–11.7, tr. 26",
+    "rule_reference": "Rulebook V1.1 · Sec. 11.5, 11.6, 11.7 Robot Dimensions (p. 26)",
     "image_url": null
   },
   {
@@ -869,14 +869,14 @@
     "difficulty": "medium",
     "question_text": "Giới hạn tổng trọng lượng của hai robot (TR và BR) theo Mục 11.8 được tính như thế nào?",
     "options": [
-      "Tổng cả 2 robot ≤ 60 kg, đã tính cả laptop và nút bấm khởi động ngoài dùng khi setup",
-      "Mỗi robot tối đa 50 kg, không tính trọng lượng pin và tay cầm điều khiển",
-      "Tổng cả 2 robot ≤ 60 kg (gồm pin, tay cầm, cáp dùng trong trận), không tính thiết bị setup/retry",
-      "Tổng cả 2 robot ≤ 50 kg, bao gồm toàn bộ pin, tay cầm và dây cáp"
+      "Tổng cả hai robot tối đa 60 kg, tính cả laptop và nút bấm khởi động ngoài dùng khi setup",
+      "Mỗi robot tối đa 50 kg, không tính trọng lượng pin và thiết bị điều khiển cầm tay",
+      "Tổng cả hai robot tối đa 60 kg (gồm pin, tay cầm, cáp dùng trong trận), không tính thiết bị setup và retry",
+      "Tổng cả hai robot tối đa 50 kg, bao gồm toàn bộ pin, tay cầm điều khiển và dây cáp"
     ],
     "correct_index": 2,
     "explanation": "Mục 11.8 giới hạn tổng trọng lượng TR + BR (gồm pin, tay cầm và cáp dùng trong trận) tối đa 60 kg. Các thiết bị chỉ dùng để setup, kích hoạt và retry (như laptop, nút bấm ngoài) được loại trừ và phải mang khỏi sân trước khi robot chạy.",
-    "rule_reference": "Rulebook V1.1 · Mục 11.8, tr. 26",
+    "rule_reference": "Rulebook V1.1 · Sec. 11.8 Total Weight Limit (p. 26)",
     "image_url": null
   },
   {
@@ -892,7 +892,7 @@
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 11.9–11.10, chỉ cho phép Wi-Fi (IEEE 802.11), Zigbee (IEEE 802.15.4) và Bluetooth; Ban tổ chức không kiểm soát hay đảm bảo chất lượng môi trường sóng tại nhà thi đấu.",
-    "rule_reference": "Rulebook V1.1 · Mục 11.9–11.10, tr. 26",
+    "rule_reference": "Rulebook V1.1 · Sec. 11.9, 11.10 Permitted RF Communication (p. 26)",
     "image_url": null
   },
   {
@@ -908,7 +908,7 @@
     ],
     "correct_index": 3,
     "explanation": "Theo Mục 11.11, cấm mọi hình thức giao tiếp (kể cả gửi tín hiệu/thông tin mã hóa có chủ đích) giữa TR và BR; tuy nhiên BR được phép dùng cảm biến trên thân tự quan sát trạng thái sân, vật phẩm và robot khác để ra quyết định độc lập.",
-    "rule_reference": "Rulebook V1.1 · Mục 11.11, tr. 26–27",
+    "rule_reference": "Rulebook V1.1 · Sec. 11.11 No TR-BR Communication (p. 26–27)",
     "image_url": null
   },
   {
@@ -924,7 +924,7 @@
     ],
     "correct_index": 0,
     "explanation": "Mục 11.13 quy định điện áp danh định pin (bao gồm tổng khi mắc nối tiếp) ≤ 24V. Mục 11.14 quy định điện áp thực tế tối đa trong mạch động lực ≤ 42V, áp dụng riêng trên từng mạch cách ly nếu có nhiều hệ thống cách ly.",
-    "rule_reference": "Rulebook V1.1 · Mục 11.13–11.14, tr. 27",
+    "rule_reference": "Rulebook V1.1 · Sec. 11.13, 11.14 Voltage Limits (p. 27)",
     "image_url": null
   },
   {
@@ -940,7 +940,7 @@
     ],
     "correct_index": 2,
     "explanation": "Theo Mục 11.15, hệ thống khí nén tối đa 600 kPa (dùng bình chuyên dụng hoặc chai nhựa nguyên vẹn an toàn). Theo Mục 11.16.2, nếu dùng laser thì bắt buộc phải là sản phẩm Class 1 hoặc Class 2 đạt chuẩn IEC 60825-1.",
-    "rule_reference": "Rulebook V1.1 · Mục 11.15 & 11.16.2, tr. 27",
+    "rule_reference": "Rulebook V1.1 · Sec. 11.15 Compressed Air & Sec. 11.16.2 Laser Safety (p. 27)",
     "image_url": null
   },
   {
@@ -956,7 +956,7 @@
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 12.2, tất cả robot (cả TR và BR) phải lắp nút dừng khẩn cấp 'STOP' màu đỏ dễ thấy, dễ bấm, là nút vật lý đấu dây trực tiếp (hardwired) trên thân robot; không cho phép dừng khẩn cấp từ xa.",
-    "rule_reference": "Rulebook V1.1 · Mục 12.2, tr. 28",
+    "rule_reference": "Rulebook V1.1 · Sec. 12.2 Emergency STOP Button (p. 28)",
     "image_url": null
   }
 ]

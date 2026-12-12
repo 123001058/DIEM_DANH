@@ -355,10 +355,105 @@
     }
   }
 
+  function extractRuleIdsFromRef(ruleRef) {
+    const raw = String(ruleRef || '');
+    if (!raw) return [];
+    // Loại bỏ version "V1.1" trước khi tách mã mục
+    const cleaned = raw.replace(/\bV\d+\.\d+\b/gi, ' ');
+    const matches = cleaned.match(/(?:APP-\d+(?:\.\d+)*|\b\d+\.\d+(?:\.\d+)*)/g) || [];
+    const seen = new Set();
+    const out = [];
+    for (const m of matches) {
+      const id = m.toUpperCase();
+      if (!seen.has(id)) {
+        seen.add(id);
+        out.push(id);
+      }
+    }
+    return out;
+  }
+
+  function renderRoboconRuleChips(ruleRef) {
+    const ids = extractRuleIdsFromRef(ruleRef);
+    if (!ids.length) return '';
+    const chips = ids.map(id => {
+      const safe = rEscape(id);
+      return `<button type="button" class="rb-ref-chip" onclick="openRoboconRuleModal('${safe}')" title="Bấm để xem nguyên văn luật tiếng Anh PDF">📖 Sec. ${safe}</button>`;
+    }).join('');
+    return `<div class="rb-ref-chip-row"><span class="rb-ref-chip-label">📄 Luật gốc PDF (EN/VI):</span>${chips}</div>`;
+  }
+
+  function closeRoboconRuleModal() {
+    const el = document.getElementById('rbRuleLookupModal');
+    if (el) el.remove();
+  }
+
+  async function openRoboconRuleModal(ruleRefOrId) {
+    const ids = extractRuleIdsFromRef(ruleRefOrId);
+    if (!ids.length) return;
+
+    closeRoboconRuleModal();
+    const overlay = document.createElement('div');
+    overlay.id = 'rbRuleLookupModal';
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:10020;background:rgba(15,23,42,0.68);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px';
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeRoboconRuleModal(); });
+    overlay.innerHTML = `
+      <div style="width:100%;max-width:680px;max-height:86vh;background:var(--surface,#fff);color:var(--text,#0f172a);border-radius:14px;border:1px solid var(--border,#e2e8f0);box-shadow:0 20px 50px rgba(0,0,0,0.3);display:flex;flex-direction:column;overflow:hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border,#e2e8f0);background:var(--surface-2,#f8fafc)">
+          <div style="font-weight:800;font-size:14px">📖 Đối chiếu Luật Gốc ABU Robocon 2027 (EN / VI)</div>
+          <button type="button" onclick="closeRoboconRuleModal()" style="border:1px solid var(--border-strong,#cbd5e1);background:var(--surface,#fff);color:var(--text,#0f172a);border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer">✕ Đóng</button>
+        </div>
+        <div id="rbRuleLookupBody" style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:12px">
+          <div style="font-size:13px;color:var(--muted,#64748b)">Đang tải nguyên văn điều luật...</div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const body = document.getElementById('rbRuleLookupBody');
+    try {
+      const bank = await loadRulesBank();
+      const byId = new Map((bank.rules || []).map(r => [String(r.id).toUpperCase(), r]));
+      const found = ids.map(id => byId.get(id)).filter(Boolean);
+
+      if (!found.length) {
+        body.innerHTML = `<div style="font-size:13px;color:var(--muted,#64748b)">Không tìm thấy mã mục <b>${rEscape(ids.join(', '))}</b> trong Ngân hàng Luật.</div>`;
+        return;
+      }
+
+      body.innerHTML = found.map(r => {
+        const conflictsHtml = (r.conflicts || []).length
+          ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff7ed;border:1px solid #fed7aa;font-size:12px;color:#9a3412">
+              <b>⚠️ Lưu ý / Ngoại lệ liên quan:</b>
+              ${r.conflicts.map(c => `<div style="margin-top:4px">• <button type="button" onclick="openRoboconRuleModal('${rEscape(c.target_id)}')" style="border:0;background:transparent;color:#c2410c;font-weight:800;text-decoration:underline;cursor:pointer;padding:0">Sec. ${rEscape(c.target_id)}</button>: ${rEscape(c.note)}</div>`).join('')}
+            </div>`
+          : '';
+        return `
+          <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:12px 14px;background:var(--surface,#fff)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+              <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;padding:2px 9px;border-radius:999px">Sec. ${rEscape(r.id)} · ${rEscape(r.source)} (Page ${rEscape(r.page)})</span>
+              <span style="font-size:11.5px;color:var(--muted,#64748b);font-weight:600">${rEscape(r.chapter || r.chapter_vi || '')}</span>
+            </div>
+            <div style="font-size:13.5px;font-weight:800;margin-bottom:8px;color:var(--text,#0f172a)">${rEscape(r.title_en)} <span style="font-weight:600;color:var(--muted,#64748b)">(${rEscape(r.title_vi)})</span></div>
+            <div style="padding:10px 12px;border-radius:8px;background:#f8fafc;border-left:3.5px solid #2563eb;font-size:12.5px;line-height:1.58;color:#0f172a;white-space:pre-wrap"><b>[Official English PDF — Page ${rEscape(r.page)}]</b>\n${rEscape(r.body_en)}</div>
+            <div style="margin-top:8px;font-size:12.5px;line-height:1.55;color:var(--text,#334155)"><b>[Tiếng Việt]</b> ${rEscape(r.body_vi)}</div>
+            ${conflictsHtml}
+          </div>
+        `;
+      }).join('');
+    } catch (err) {
+      if (body) body.innerHTML = `<div style="font-size:13px;color:var(--err,#dc2626)">Lỗi tải Ngân hàng Luật: ${rEscape(err?.message || err)}</div>`;
+    }
+  }
+
   window.mountRoboconRulesBank = mountRoboconRulesBank;
   window.onRoboconRulesSearch = onRoboconRulesSearch;
   window.setRoboconRulesQuickQuery = setRoboconRulesQuickQuery;
   window.setRoboconRulesFilter = setRoboconRulesFilter;
   window.jumpToRoboconRule = jumpToRoboconRule;
-  window._roboconRulesSearchEngine = { parseSectionQuery, searchRoboconRules, normalizeText };
+  window.extractRuleIdsFromRef = extractRuleIdsFromRef;
+  window.renderRoboconRuleChips = renderRoboconRuleChips;
+  window.openRoboconRuleModal = openRoboconRuleModal;
+  window.closeRoboconRuleModal = closeRoboconRuleModal;
+  window._roboconRulesSearchEngine = { parseSectionQuery, searchRoboconRules, normalizeText, extractRuleIdsFromRef };
 })();

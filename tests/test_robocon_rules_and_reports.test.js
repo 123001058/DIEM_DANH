@@ -152,18 +152,27 @@ check('admin.html & checkin.html wire Rules Bank + Question Reports + cache-bust
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   const checkinHtml = fs.readFileSync(path.join(root, 'checkin.html'), 'utf8');
   assert(adminHtml.includes('css/robocon.rules.css?v=1'), 'admin.html missing robocon.rules.css');
-  assert(adminHtml.includes('js/robocon.rules.js?v=2'), 'admin.html missing robocon.rules.js?v=2');
+  assert(adminHtml.includes('js/robocon.rules.js?v=3'), 'admin.html missing robocon.rules.js?v=3');
   assert(adminHtml.includes('id="quizTabRulesBtn"'), 'admin.html missing quizTabRulesBtn');
   assert(adminHtml.includes('id="quizTabReportsBtn"'), 'admin.html missing quizTabReportsBtn');
   assert(adminHtml.includes('id="adminRulesBankRoot"'), 'admin.html missing adminRulesBankRoot');
   assert(adminHtml.includes('id="adminQuizReportsList"'), 'admin.html missing adminQuizReportsList');
   assert(checkinHtml.includes('css/robocon.rules.css?v=1'), 'checkin.html missing robocon.rules.css');
-  assert(checkinHtml.includes('js/robocon.rules.js?v=2'), 'checkin.html missing robocon.rules.js?v=2');
-  assert(checkinHtml.includes('js/student.quiz.js?v=7'), 'checkin.html missing student.quiz.js?v=7');
-  assert(adminHtml.includes('js/student.quiz.js?v=7'), 'admin.html missing student.quiz.js?v=7');
+  assert(checkinHtml.includes('js/robocon.rules.js?v=3'), 'checkin.html missing robocon.rules.js?v=3');
+  assert(checkinHtml.includes('js/student.quiz.js?v=8'), 'checkin.html missing student.quiz.js?v=8');
+  assert(adminHtml.includes('js/student.quiz.js?v=8'), 'admin.html missing student.quiz.js?v=8');
   const studentQuizJs = fs.readFileSync(path.join(root, 'js', 'student.quiz.js'), 'utf8');
   assert(!studentQuizJs.includes('renderQuizImageBlock(q.image_url, false)'), 'Active quiz attempt must NOT render CAD diagrams (prevents leaking dimensions/rules)');
   assert(studentQuizJs.includes('renderQuizImageBlock(item.image_url, true)'), 'Post-submit quiz review must still render CAD diagrams');
+  assert(studentQuizJs.includes('renderRoboconRuleChips'), 'Post-submit quiz review must render clickable English PDF rule chips');
+  const validRuleIds = new Set(rulesBank.rules.map(r => String(r.id).toUpperCase()));
+  for (const q of quizBank) {
+    const ids = engine.extractRuleIdsFromRef(q.rule_reference);
+    assert(ids.length >= 1, `${q.code} rule_reference must contain clickable section ID`);
+    for (const id of ids) {
+      assert(validRuleIds.has(id), `${q.code} references unknown rule ID ${id} in robocon_2027_rules_bank.json`);
+    }
+  }
 });
 
 console.log(`\nSUMMARY: ${passed} checks passed.`);

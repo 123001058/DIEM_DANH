@@ -469,3 +469,41 @@
   color: #1e3a8a;
   line-height: 1.45;
 }
+
+/* Clickable English PDF rule reference chips inside Quiz Review */
+.rb-ref-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border, #cbd5e1);
+}
+.rb-ref-chip-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted, #475569);
+}
+.rb-ref-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.rb-ref-chip:hover {
+  background: #dbeafe;
+  border-color: #60a5fa;
+}
+.rb-ref-chip:active {
+  transform: scale(0.96);
+}

@@ -845,6 +845,7 @@
             ${item.image_url && /^(images\/[a-zA-Z0-9_.\-/]+|https:\/\/[^\s"'<>]+)$/i.test(item.image_url) ? `<div style="margin:6px 0"><img src="${aEscape(item.image_url)}" alt="Sơ đồ sân" style="max-width:100%;max-height:180px;border-radius:8px;border:1px solid var(--border);cursor:zoom-in" onclick="if(typeof openQuizImageLightbox==='function')openQuizImageLightbox('${aEscape(item.image_url)}')"></div>` : ''}
             <div style="font-size:12px;color:${item.is_correct ? '#15803d' : '#b91c1c'}">Người làm chọn: <b>${aEscape(chosenTxt)}</b></div>
             ${!item.is_correct ? `<div style="font-size:12px;color:#15803d">Đáp án đúng: <b>${aEscape(correctTxt)}</b></div>` : ''}
+            ${typeof window.renderRoboconRuleChips === 'function' ? window.renderRoboconRuleChips(item.rule_reference) : ''}
           </div>
         `;
       }).join('');

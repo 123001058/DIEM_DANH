@@ -3228,3 +3228,18 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   4. Bổ sung assertion chống lộ sơ đồ lúc đang làm bài vào `tests/test_robocon_rules_and_reports.test.js` và chạy toàn bộ 11 bộ test.
 - **Kết quả thực tế:** `TOTAL_FAILED=0` — **11/11** test suites PASS.
 - **Kết luận:** PASS
+
+---
+
+### [TLOG-099] Chuẩn hóa 60 câu sát câu chữ PDF tiếng Anh & Thêm nút chip bấm xem nguyên văn Luật Gốc PDF (EN/VI)
+
+- **Thời gian:** 2026-12-12 12:30:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity
+- **Hạng mục đã thực hiện:**
+  1. Dò lại toàn bộ 60 câu hỏi & đáp án trong `data/robocon_2027_quiz_bank.json`: siết câu chữ sát nguyên văn PDF tiếng Anh gốc (bỏ tốc ký `→`, `+`, bỏ viết HOA giật gân; làm rõ `RB27-Q46` và `RB27-Q52`), chuẩn hóa toàn bộ 60/60 `rule_reference` sang mã mục tiếng Anh chính xác (`Sec. 2.1`, `Sec. 3.5.8`, `Sec. APP-1.3`...) kèm số trang PDF, khớp 100% với `data/robocon_2027_rules_bank.json`.
+  2. Bổ sung `extractRuleIdsFromRef`, `renderRoboconRuleChips`, và `openRoboconRuleModal` trong `js/robocon.rules.js?v=3` + styling chip trong `css/robocon.rules.css`.
+  3. Tích hợp dãy chip `📖 Sec. X.Y.Z` bấm mở ngay popup đối chiếu **Nguyên văn Tiếng Anh PDF + Số trang + Bản dịch Tiếng Việt + Lưu ý ngoại lệ/xung đột** trong cả màn hình Xem lại bài (`js/student.quiz.js?v=8`) và Admin xem bài (`js/admin/admin.quiz.js?v=7`).
+  4. Áp migration `supabase/migrations/20261212123000_exact_en_rule_refs_and_wording.sql` lên Supabase Cloud (exit code 0).
+  5. Bổ sung assertion xác minh 60/60 câu có mã mục khớp 100% với `robocon_2027_rules_bank.json` vào `tests/test_robocon_rules_and_reports.test.js` và chạy toàn bộ 11 bộ test.
+- **Kết quả thực tế:** `TOTAL_FAILED=0` — **11/11** test suites PASS; Supabase Cloud synced.
+- **Kết luận:** PASS
