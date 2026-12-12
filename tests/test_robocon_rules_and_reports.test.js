@@ -159,7 +159,11 @@ check('admin.html & checkin.html wire Rules Bank + Question Reports + cache-bust
   assert(adminHtml.includes('id="adminQuizReportsList"'), 'admin.html missing adminQuizReportsList');
   assert(checkinHtml.includes('css/robocon.rules.css?v=1'), 'checkin.html missing robocon.rules.css');
   assert(checkinHtml.includes('js/robocon.rules.js?v=2'), 'checkin.html missing robocon.rules.js?v=2');
-  assert(checkinHtml.includes('js/student.quiz.js?v=6'), 'checkin.html missing student.quiz.js?v=6');
+  assert(checkinHtml.includes('js/student.quiz.js?v=7'), 'checkin.html missing student.quiz.js?v=7');
+  assert(adminHtml.includes('js/student.quiz.js?v=7'), 'admin.html missing student.quiz.js?v=7');
+  const studentQuizJs = fs.readFileSync(path.join(root, 'js', 'student.quiz.js'), 'utf8');
+  assert(!studentQuizJs.includes('renderQuizImageBlock(q.image_url, false)'), 'Active quiz attempt must NOT render CAD diagrams (prevents leaking dimensions/rules)');
+  assert(studentQuizJs.includes('renderQuizImageBlock(item.image_url, true)'), 'Post-submit quiz review must still render CAD diagrams');
 });
 
 console.log(`\nSUMMARY: ${passed} checks passed.`);

@@ -492,7 +492,7 @@
           </div>
         </div>
         <div class="quiz-question-text">${qEscape(q.question_text)}</div>
-        ${renderQuizImageBlock(q.image_url, false)}
+        <!-- Ẩn sơ đồ CAD trong lúc đang làm bài để tránh lộ số liệu kích thước / chữ luật; sơ đồ chỉ hiện sau khi nộp bài (Review) -->
         <div class="quiz-options-list">${optionsHtml}</div>
       </div>
 

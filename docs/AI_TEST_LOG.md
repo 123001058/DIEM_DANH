@@ -3214,3 +3214,17 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   3. Sinh & áp migration `supabase/migrations/20261212101500_doc_to_quiz_v11_60q_clean.sql` lên Supabase Cloud (exit code 0) + khóa thêm 2 assertion chống bẫy trong `tests/test_robocon_rules_and_reports.test.js`.
 - **Kết quả thực tế:** `TOTAL_FAILED=0` — **11/11** test suites PASS; Supabase Cloud synced & verified.
 - **Kết luận:** PASS (Skill cài đặt chuẩn disk; lưu ý tự động discover vào danh sách `<skills>` IDE cần xác minh lại ở phiên chat mới).
+
+---
+
+### [TLOG-098] Ẩn sơ đồ CAD trong lúc đang làm bài kiểm tra (chống lộ số liệu/luật) & Crop sạch text thừa trên fig3/fig4
+
+- **Thời gian:** 2026-12-12 10:32:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity
+- **Hạng mục đã thực hiện:**
+  1. Ẩn hoàn toàn sơ đồ CAD khỏi màn hình đang làm bài trong `js/student.quiz.js` (chống lộ kích thước/số liệu/luật khi bấm phóng to), chỉ hiển thị sơ đồ CAD ở màn hình **Xem lại bài sau khi đã nộp (Review)** để học viên đối chiếu cùng phần giải thích.
+  2. Bump cache-buster `js/student.quiz.js?v=7` trong `checkin.html` và `admin.html`.
+  3. Crop sạch các dòng text điều luật thừa dính ở đáy ảnh `images/robocon2027/fig3_labeled_areas.png` (`03 Game Outline`) và `images/robocon2027/fig4_sky_block_layout.png` (`4.2.3 The match will not end early...`).
+  4. Bổ sung assertion chống lộ sơ đồ lúc đang làm bài vào `tests/test_robocon_rules_and_reports.test.js` và chạy toàn bộ 11 bộ test.
+- **Kết quả thực tế:** `TOTAL_FAILED=0` — **11/11** test suites PASS.
+- **Kết luận:** PASS
