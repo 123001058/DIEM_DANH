@@ -3197,3 +3197,20 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   4. Cập nhật `tests/test_student_auto_checkout.js` (8/8 PASS) và chạy toàn bộ 11 bộ test trong `tests/*.js`.
 - **Kết quả thực tế:** `TOTAL_FAILED=0` — **11/11** test suites PASS, không có file đóng băng (FRZ-001..FRZ-005) nào bị chỉnh sửa.
 - **Kết luận:** PASS
+
+---
+
+### [TLOG-097] Cài đặt Skill `doc-to-quiz` & Đại tu sạch 60 câu hỏi luật ABU Robocon 2027 V1.1
+
+- **Thời gian:** 2026-12-12 10:12:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity + Skill `doc-to-quiz` (`https://github.com/shreyashkar-ml/doc-to-quiz`)
+- **Hạng mục đã thực hiện:**
+  1. Kiểm tra & cài đặt GitHub Skill `doc-to-quiz` vào đúng thư mục Global Skills chuẩn của Antigravity: `C:\Users\ACER\.gemini\config\skills\doc-to-quiz\` (gồm `SKILL.md`, `README.md`, `references/{question-design.md,gotchas.md,interactive-elements.md,quiz-template.html}`), không sửa bất kỳ file cấu hình IDE nào.
+  2. Áp dụng nguyên tắc `question-design.md` & `gotchas.md` của `doc-to-quiz`, đối chiếu trực tiếp `ABU_Robocon_2027_Rulebook_V1.1-1.pdf` (31 trang) & `ABU_Robocon_2027_Appendix_V1.1-1.pdf` (10 trang) để viết lại toàn bộ 60 câu trong `data/robocon_2027_quiz_bank.json`:
+     - Loại bỏ hoàn toàn bẫy ghi chú mua hàng (`RB27-Q05`: bỏ "màu sắc hơi khác nhẹ so với Earth Block") và dung sai phụ `±5% / ±20%` trong đáp án.
+     - Tách sạch các câu nhồi nhét 3–4 luật rời rạc (`Q09, Q10, Q14, Q15, Q16, Q20, Q26, Q39, Q50, Q59, Q60`) về chuẩn 1 câu = 1 luật/tình huống cốt lõi.
+     - Xử lý triệt để 3 cặp câu trùng chủ đề (`Q03/Q12`, `Q20/Q48`, `Q23/Q32`).
+     - Chỉ số chất lượng: `60/60` câu, `max_ratio = 1.38 <= 1.50`, `max_opt_len = 123`, `correct_index = [16, 20, 15, 9]`, giữ đủ 28 sơ đồ CAD.
+  3. Sinh & áp migration `supabase/migrations/20261212101500_doc_to_quiz_v11_60q_clean.sql` lên Supabase Cloud (exit code 0) + khóa thêm 2 assertion chống bẫy trong `tests/test_robocon_rules_and_reports.test.js`.
+- **Kết quả thực tế:** `TOTAL_FAILED=0` — **11/11** test suites PASS; Supabase Cloud synced & verified.
+- **Kết luận:** PASS (Skill cài đặt chuẩn disk; lưu ý tự động discover vào danh sách `<skills>` IDE cần xác minh lại ở phiên chat mới).

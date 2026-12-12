@@ -102,6 +102,8 @@ check('Quiz Bank V1.1 Quality Gate: 60 questions, ratio <= 1.50, balanced correc
     assert(!q.question_text.includes('9.4.3'), `${q.code} references deleted rule 9.4.3 in question_text`);
     assert(!q.rule_reference.includes('9.4.3'), `${q.code} references deleted rule 9.4.3 in rule_reference`);
     assert(!/móc\/ngàm gia cố/i.test(q.options.join(' ')), `${q.code} contains non-PDF claim about móc/ngàm`);
+    assert(!/hơi khác nhẹ/i.test(q.options.join(' ')), `${q.code} contains purchasing-note trap "hơi khác nhẹ"`);
+    assert(!/±\s*\d+%/.test(q.options.join(' ')), `${q.code} contains trivia tolerance ±% in options`);
     assert(Array.isArray(q.options) && q.options.length === 4, `${q.code} must have 4 options`);
     assert(Number.isInteger(q.correct_index) && q.correct_index >= 0 && q.correct_index <= 3, `${q.code} invalid correct_index`);
 
