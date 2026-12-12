@@ -417,53 +417,107 @@ body.student-menu-open { overflow: hidden; }
   color: var(--warn);
   border: 1px solid var(--warn-border);
 }
+/* Fullscreen Camera Scanner Overlay (Zalo / MoMo / iOS style) */
+body.scanner-open {
+  overflow: hidden;
+}
 .scanner {
-  margin-bottom: 16px;
-  background: var(--surface-2);
-  padding: 14px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border-strong);
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  z-index: 9999;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
 }
 .scanner-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 25;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
-  font-size: 12.5px;
+  gap: 10px;
+  padding: max(14px, env(safe-area-inset-top)) 16px 18px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0) 100%);
+  color: #fff;
+  font-size: 14px;
   font-weight: 700;
 }
+.scanner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .scanner-head button {
-  background: var(--err-bg);
-  border: 1px solid var(--err-border);
-  color: var(--err);
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
   font-weight: 700;
   cursor: pointer;
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 6px;
+  font-size: 13px;
+  padding: 8px 14px;
+  min-height: 36px;
+  border-radius: 999px;
   font-family: inherit;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.scanner-head button:active {
+  transform: scale(0.96);
+}
+.scanner-head button.torch-on {
+  background: rgba(250, 204, 21, 0.26);
+  border-color: #facc15;
+  color: #fef08a;
+}
+.scanner-head button.scanner-close-btn {
+  background: rgba(220, 38, 38, 0.82);
+  border-color: rgba(254, 202, 202, 0.45);
 }
 .scanner-viewport-wrap {
   position: relative;
   width: 100%;
-  max-width: 320px;
-  min-height: 280px;
-  margin: 0 auto;
-  border-radius: 14px;
+  height: 100%;
+  flex: 1;
   overflow: hidden;
   background: #000;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
 #qrReader {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  min-height: 280px;
-  margin: 0 auto;
+  height: 100%;
 }
+#qrReader > div,
 #qrReader video {
   width: 100% !important;
-  height: auto !important;
+  height: 100% !important;
+  object-fit: cover !important;
   display: block;
-  object-fit: cover;
+}
+.scanner-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
 }
 .ios-scanner-overlay {
   position: absolute;
@@ -476,50 +530,52 @@ body.student-menu-open { overflow: hidden; }
   z-index: 10;
 }
 .ios-reticle {
-  width: 72%;
-  aspect-ratio: 1;
+  width: min(74vw, 300px);
+  height: min(74vw, 300px);
   position: relative;
   box-sizing: border-box;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 18px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.46);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 /* 4 goc bo dac trung khung camera iOS */
 .ios-reticle .corner {
   position: absolute;
-  width: 24px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   border-color: #facc15;
   border-style: solid;
   border-width: 0;
   pointer-events: none;
-  filter: drop-shadow(0 0 5px rgba(250, 204, 21, 0.7));
+  filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.8));
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
-.ios-reticle .corner.tl { top: 0; left: 0; border-top-width: 3.5px; border-left-width: 3.5px; border-top-left-radius: 10px; }
-.ios-reticle .corner.tr { top: 0; right: 0; border-top-width: 3.5px; border-right-width: 3.5px; border-top-right-radius: 10px; }
-.ios-reticle .corner.bl { bottom: 0; left: 0; border-bottom-width: 3.5px; border-left-width: 3.5px; border-bottom-left-radius: 10px; }
-.ios-reticle .corner.br { bottom: 0; right: 0; border-bottom-width: 3.5px; border-right-width: 3.5px; border-bottom-right-radius: 10px; }
+.ios-reticle .corner.tl { top: -1px; left: -1px; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 16px; }
+.ios-reticle .corner.tr { top: -1px; right: -1px; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 16px; }
+.ios-reticle .corner.bl { bottom: -1px; left: -1px; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 16px; }
+.ios-reticle .corner.br { bottom: -1px; right: -1px; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 16px; }
 
 /* Tia laser quet song dong */
 .scan-laser {
   position: absolute;
-  left: 4px;
-  right: 4px;
-  height: 2px;
+  left: 8px;
+  right: 8px;
+  height: 2.5px;
   background: linear-gradient(90deg, rgba(250,204,21,0) 0%, #facc15 50%, rgba(250,204,21,0) 100%);
-  box-shadow: 0 0 10px 2px rgba(250, 204, 21, 0.75);
+  box-shadow: 0 0 12px 2px rgba(250, 204, 21, 0.8);
   animation: laserSweep 2s ease-in-out infinite;
   border-radius: 2px;
 }
 @keyframes laserSweep {
-  0% { top: 8%; opacity: 0.3; }
+  0% { top: 8%; opacity: 0.35; }
   50% { top: 92%; opacity: 1; }
-  100% { top: 8%; opacity: 0.3; }
+  100% { top: 8%; opacity: 0.35; }
 }
 
 /* Khi bat duoc ma QR - chop xanh bao thanh cong chuan iOS */
 .ios-reticle.detected .corner {
   border-color: #22c55e !important;
-  filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.9)) !important;
+  filter: drop-shadow(0 0 12px rgba(34, 197, 94, 0.95)) !important;
   transform: scale(0.97);
 }
 .ios-reticle.detected .scan-laser {
@@ -528,16 +584,18 @@ body.student-menu-open { overflow: hidden; }
 }
 
 .ios-scan-tip {
-  margin-top: 12px;
-  font-size: 11px;
+  margin-top: 22px;
+  font-size: 13px;
   font-weight: 600;
   color: #fff;
-  background: rgba(15, 23, 42, 0.68);
+  background: rgba(15, 23, 42, 0.72);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  padding: 4px 12px;
-  border-radius: 20px;
+  padding: 7px 16px;
+  border-radius: 999px;
   letter-spacing: 0.2px;
+  position: relative;
+  z-index: 12;
 }
 
 .field {
@@ -1126,11 +1184,18 @@ body.student-menu-open { overflow: hidden; }
 
         <div class="scanner" id="scannerWrapper" style="display:none">
           <div class="scanner-head">
-            <span>Đưa mã QR vào khung</span>
-            <button onclick="stopCameraScanner()">✕ Đóng</button>
+            <span>Quét mã QR điểm danh</span>
+            <div class="scanner-actions">
+              <button type="button" id="torchBtn" onclick="toggleCameraTorch()" style="display:none">🔦 Đèn pin</button>
+              <button type="button" class="scanner-close-btn" onclick="stopCameraScanner()">✕ Đóng</button>
+            </div>
           </div>
           <div class="scanner-viewport-wrap">
             <div id="qrReader"></div>
+            <div class="scanner-loading" id="scannerLoading" style="display:none">
+              <span class="spin"></span>
+              <span>Đang mở camera...</span>
+            </div>
             <div class="ios-scanner-overlay" id="scannerOverlay">
               <div class="ios-reticle" id="scannerReticle">
                 <div class="corner tl"></div>
@@ -1142,12 +1207,6 @@ body.student-menu-open { overflow: hidden; }
               <div class="ios-scan-tip" id="scannerTip">Đưa mã QR vào khung hình</div>
             </div>
           </div>
-        </div>
-
-        <div class="field" id="categoryField" style="margin-bottom:10px">
-          <label class="label">Lĩnh vực</label>
-          <div class="cat-chips" id="categoryChips"></div>
-          <select id="category" aria-label="Lĩnh vực" style="display:none"><option value="">-- Chọn lĩnh vực --</option></select>
         </div>
 
         <div class="field" id="noteField" style="margin-bottom:12px">
@@ -1265,7 +1324,7 @@ body.student-menu-open { overflow: hidden; }
 <script>
 let currentUser = null, currentProfile = null, currentUserIsAdmin = false;
 let currentSession = null, sessionToken = null, currentStudentView = 'checkin';
-let deviceId = '', scanner = null, isScanning = false, isProcessingScan = false, refreshTimer = null;
+let deviceId = '', scanner = null, isScanning = false, isStartingCamera = false, isTorchOn = false, isProcessingScan = false, refreshTimer = null;
 let isSubmittingCheckin = false, hasAutoSubmittedUrlCheckout = false;
 let chimeAudioCtx = null;
 let myLeaveCache = [];
@@ -1288,25 +1347,6 @@ function sameIsoTime(a, b) {
   const tb = new Date(b).getTime();
   if (Number.isNaN(ta) || Number.isNaN(tb)) return String(a) === String(b);
   return ta === tb;
-}
-function renderCategoryChips() {
-  const wrap = document.getElementById('categoryChips');
-  const sel = document.getElementById('category');
-  if (!wrap || !sel) return;
-  const cats = CONFIG.CATEGORIES || [];
-  const cur = sel.value || '';
-  wrap.innerHTML = cats.map(c => {
-    const active = c === cur ? ' active' : '';
-    const safeJs = String(c).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    return `<button type="button" class="cat-chip${active}" onclick="selectCategoryChip('${safeJs}')">${escapeHtml(c)}</button>`;
-  }).join('');
-}
-function selectCategoryChip(cat) {
-  const sel = document.getElementById('category');
-  if (!sel) return;
-  sel.value = cat;
-  try { localStorage.setItem('saved_category', cat); } catch (_) {}
-  renderCategoryChips();
 }
 function toggleNoteInput(forceShow) {
   const inp = document.getElementById('note');
@@ -1344,9 +1384,7 @@ function syncCheckoutPhaseUI(){
   if (actionArea) actionArea.style.display = hasSession ? '' : 'none';
   if (noSessBox) noSessBox.style.display = hasSession ? 'none' : 'block';
 
-  const catWrap = document.getElementById('categoryField') || document.getElementById('category')?.closest?.('.field');
   const noteWrap = document.getElementById('noteField') || document.getElementById('note')?.closest?.('.field');
-  if (catWrap) catWrap.style.display = isCheckout ? 'none' : '';
   if (noteWrap) noteWrap.style.display = isCheckout ? 'none' : '';
   const checkinBtn = document.getElementById('btnCheckin');
   if (checkinBtn) {
@@ -1357,21 +1395,54 @@ function fmtTime(sec){ return String(Math.floor(sec/60)).padStart(2,'0') + ':' +
 function showResult(type, html){ const b = document.getElementById('resultBox'); b.className = 'result ' + type + ' show'; b.innerHTML = html; }
 function hideResult(){ document.getElementById('resultBox').className = 'result'; }
 
-async function toggleCameraScanner(){ if (isScanning) stopCameraScanner(); else await startCameraScanner(); }
+async function toggleCameraScanner(){
+  if (isStartingCamera) return;
+  if (isScanning) await stopCameraScanner();
+  else await startCameraScanner();
+}
+
+async function toggleCameraTorch(){
+  if (!scanner || !isScanning) return;
+  try {
+    const next = !isTorchOn;
+    await scanner.applyVideoConstraints({ advanced: [{ torch: next }] });
+    isTorchOn = next;
+    const btn = document.getElementById('torchBtn');
+    if (btn) {
+      btn.classList.toggle('torch-on', isTorchOn);
+      btn.textContent = isTorchOn ? '🔦 Tắt đèn' : '🔦 Đèn pin';
+    }
+  } catch (_) {}
+}
 
 async function startCameraScanner(){
+  if (isStartingCamera || isScanning) return;
   if (!window.Html5Qrcode) return showResult('error', 'Không tải được thư viện quét QR.');
+  isStartingCamera = true;
   isProcessingScan = false;
-  document.getElementById('scannerWrapper').style.display = 'block';
-  document.getElementById('scanBtn').style.display = 'none';
+  isTorchOn = false;
+
+  const wrapper = document.getElementById('scannerWrapper');
+  const loadingEl = document.getElementById('scannerLoading');
+  const torchBtn = document.getElementById('torchBtn');
+  if (wrapper) wrapper.style.display = 'flex';
+  if (loadingEl) loadingEl.style.display = 'flex';
+  if (torchBtn) {
+    torchBtn.style.display = 'none';
+    torchBtn.classList.remove('torch-on');
+    torchBtn.textContent = '🔦 Đèn pin';
+  }
+  document.body?.classList?.add('scanner-open');
   const reticle = document.getElementById('scannerReticle');
   if (reticle) reticle.classList.remove('detected');
   const tip = document.getElementById('scannerTip');
   if (tip) tip.textContent = 'Đưa mã QR vào khung hình';
 
   if (!scanner) {
+    const qrOnly = window.Html5QrcodeSupportedFormats ? [window.Html5QrcodeSupportedFormats.QR_CODE] : undefined;
     try {
       scanner = new Html5Qrcode('qrReader', {
+        formatsToSupport: qrOnly,
         experimentalFeatures: { useBarCodeDetectorIfSupported: true },
         verbose: false
       });
@@ -1380,32 +1451,69 @@ async function startCameraScanner(){
     }
   }
 
-  // Quet toan bo khung hinh 20 FPS (khong crop cung qrbox de bat ma o bat ky goc do nao nhu iOS)
-  const cfg = { fps: 20, aspectRatio: 1.0 };
+  // Chỉ giải mã QR ở 14 FPS, không khóa aspectRatio 1:1 để video tràn toàn màn hình điện thoại
+  const hdCfg = {
+    fps: 14,
+    videoConstraints: {
+      facingMode: 'environment',
+      width: { ideal: 1280 },
+      height: { ideal: 720 }
+    }
+  };
+  const basicCfg = { fps: 14 };
 
   try {
+    await scanner.start({ facingMode: 'environment' }, hdCfg, onScanSuccess, () => {});
     isScanning = true;
-    await scanner.start({ facingMode: 'environment' }, cfg, onScanSuccess, () => {});
-  } catch(e){
+  } catch(e1){
     try {
-      await scanner.start({ facingMode: 'user' }, cfg, onScanSuccess, () => {});
+      await scanner.start({ facingMode: 'environment' }, basicCfg, onScanSuccess, () => {});
+      isScanning = true;
     } catch(e2){
-      isScanning = false;
-      stopCameraScanner();
-      showResult('error', 'Không mở được camera: ' + (e2?.message || e2 || 'Vui lòng cấp quyền truy cập camera.'));
+      try {
+        await scanner.start({ facingMode: 'user' }, basicCfg, onScanSuccess, () => {});
+        isScanning = true;
+      } catch(e3){
+        isScanning = false;
+        isStartingCamera = false;
+        await stopCameraScanner();
+        showResult('error', 'Không mở được camera: ' + (e3?.message || e3 || 'Vui lòng cấp quyền truy cập camera.'));
+        return;
+      }
     }
+  } finally {
+    isStartingCamera = false;
+    if (loadingEl) loadingEl.style.display = 'none';
   }
+
+  // Hiện nút đèn pin nếu camera thiết bị hỗ trợ torch
+  try {
+    const caps = typeof scanner.getRunningTrackCapabilities === 'function' ? scanner.getRunningTrackCapabilities() : null;
+    if (caps && caps.torch && torchBtn) {
+      torchBtn.style.display = 'inline-flex';
+    }
+  } catch (_) {}
 }
 
 async function stopCameraScanner(){
-  document.getElementById('scannerWrapper').style.display = 'none';
-  document.getElementById('scanBtn').style.display = 'flex';
+  const wrapper = document.getElementById('scannerWrapper');
+  const loadingEl = document.getElementById('scannerLoading');
+  const torchBtn = document.getElementById('torchBtn');
+  if (wrapper) wrapper.style.display = 'none';
+  if (loadingEl) loadingEl.style.display = 'none';
+  if (torchBtn) {
+    torchBtn.style.display = 'none';
+    torchBtn.classList.remove('torch-on');
+  }
+  document.body?.classList?.remove('scanner-open');
   const reticle = document.getElementById('scannerReticle');
   if (reticle) reticle.classList.remove('detected');
+  isTorchOn = false;
   if (scanner && isScanning){
     try { await scanner.stop(); } catch(e){}
     isScanning = false;
   }
+  isStartingCamera = false;
   isProcessingScan = false;
   updateScanBtn();
 }
@@ -1452,15 +1560,13 @@ async function onScanSuccess(decodedText){
   if (s) currentSession = { ...(currentSession || {}), id: s };
 
   playChime();
-  setTimeout(async () => {
-    await stopCameraScanner();
-    if (!currentSession || currentSession.phase === undefined) {
-      await loadSession();
-      sessionToken = t;
-      updateScanBtn();
-    }
-    await doCheckin();
-  }, 320);
+  const stopPromise = stopCameraScanner();
+  if (!currentSession || currentSession.phase === undefined) {
+    await loadSession();
+    sessionToken = t;
+    updateScanBtn();
+  }
+  await Promise.all([stopPromise, doCheckin()]);
 }
 function playChime(){
   try {
@@ -1658,9 +1764,7 @@ async function doCheckin(){
   if (!currentSession) return showResult('error', 'Chưa có phiên điểm danh nào mở.');
   if (!sessionToken) return showResult('warning', 'Vui lòng quét mã QR trước khi xác nhận.');
   const isCheckout = isCurrentSessionCheckout();
-  const catEl = document.getElementById('category');
-  const defaultCat = (CONFIG.CATEGORIES && CONFIG.CATEGORIES[0]) ? CONFIG.CATEGORIES[0] : 'Chung';
-  const category = (catEl && catEl.value) || (isCheckout ? 'Checkout' : defaultCat);
+  const category = isCheckout ? 'Checkout' : 'Chung';
   const note = isCheckout ? '' : document.getElementById('note').value.trim();
   isSubmittingCheckin = true;
   const btn = document.getElementById('btnCheckin');
@@ -1751,6 +1855,9 @@ const studentViewTitles = {
 };
 
 function switchStudentView(viewName) {
+  if (viewName !== 'checkin' && (isScanning || isStartingCamera)) {
+    stopCameraScanner();
+  }
   currentStudentView = viewName || 'checkin';
   document.querySelectorAll('.student-view').forEach(v => v.classList.remove('active'));
   const target = document.getElementById('view-' + viewName);
@@ -1784,9 +1891,23 @@ function switchStudentView(viewName) {
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
+    if (isScanning || isStartingCamera) {
+      stopCameraScanner();
+      return;
+    }
     if (document.getElementById('studentSidebar')?.classList.contains('open')) {
       closeStudentSidebar();
     }
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && (isScanning || isStartingCamera)) {
+    stopCameraScanner();
+  }
+});
+window.addEventListener('pagehide', () => {
+  if (isScanning || isStartingCamera) {
+    stopCameraScanner();
   }
 });
 async function loadHistory(){
@@ -2029,17 +2150,6 @@ async function init(){
   deviceId = getDeviceId();
   const leaveDateInput=document.getElementById('leaveDate');
   if(leaveDateInput){leaveDateInput.min = typeof getVnDateKey === 'function' ? getVnDateKey() : new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });}
-  const catSel = document.getElementById('category');
-  (CONFIG.CATEGORIES || []).forEach(c => {
-    const o = document.createElement('option'); o.value = c; o.textContent = c; catSel.appendChild(o);
-  });
-  const savedCat = localStorage.getItem('saved_category');
-  if (savedCat && (CONFIG.CATEGORIES || []).includes(savedCat)) {
-    catSel.value = savedCat;
-  } else if ((CONFIG.CATEGORIES || []).length && !catSel.value) {
-    catSel.value = CONFIG.CATEGORIES[0];
-  }
-  renderCategoryChips();
 
   if (!await loadProfile()) return;
 

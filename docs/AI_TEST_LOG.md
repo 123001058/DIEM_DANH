@@ -3183,3 +3183,17 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   4. Ánh xạ tường minh 28 sơ đồ CAD đúng ngữ cảnh (`fig4` chỉ còn trên `Q13` & `Q33`; bổ sung `fig1`/`fig5` cho `Q01, Q04, Q05, Q06` và `fig7` cho `Q19`).
   5. Bổ sung cổng kiểm định Quality Gate tự động vào `tests/test_robocon_rules_and_reports.test.js` và áp dụng migration `20261211184000_quiz_v11_quality_gate_polish.sql` lên Supabase Cloud.
 - **Kết luận:** PASS (11/11 test suites PASS + Supabase Cloud synced)
+
+---
+
+### [TLOG-096] Nâng cấp Camera quét QR Full-screen Overlay & Bỏ chọn đội/lĩnh vực khi điểm danh
+
+- **Thời gian:** 2026-12-12 07:53:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity
+- **Hạng mục đã thực hiện:**
+  1. Nâng cấp khung camera quét QR trong `checkin.html` từ hộp nhỏ (`max-width: 320px; min-height: 280px`) sang **Full-screen Camera Overlay** (`position: fixed; inset: 0; height: 100dvh; background: #000`), video phủ 100% khung hình (`object-fit: cover`), khung ngắm QR sáng nổi bật + nút **🔦 Đèn pin** (chỉ hiện khi thiết bị hỗ trợ) + trạng thái loading khi khởi động cam.
+  2. Tối ưu luồng quét QR: khóa giải mã chỉ `QR_CODE`, hạ `fps: 14`, bỏ `aspectRatio: 1.0` để tránh cắt vuông nhỏ khung hình, fallback 3 tầng (`environment` HD → `environment` cơ bản → `user`), bỏ delay 320ms trước `doCheckin()`, tự dừng cam khi `visibilitychange` / `pagehide` / `Escape` / chuyển tab.
+  3. Gỡ bỏ hoàn toàn cụm chọn đội/lĩnh vực (`#categoryField`, `renderCategoryChips`, `selectCategoryChip`) khỏi màn hình điểm danh `checkin.html`; giữ nguyên hợp đồng `submit_attendance(p_category)` với giá trị mặc định `'Checkout'` / `'Chung'`.
+  4. Cập nhật `tests/test_student_auto_checkout.js` (8/8 PASS) và chạy toàn bộ 11 bộ test trong `tests/*.js`.
+- **Kết quả thực tế:** `TOTAL_FAILED=0` — **11/11** test suites PASS, không có file đóng băng (FRZ-001..FRZ-005) nào bị chỉnh sửa.
+- **Kết luận:** PASS

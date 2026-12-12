@@ -299,9 +299,13 @@ async function test(name, fn) {
 }
 
 (async () => {
-  await test('Inline <script> in checkin.html has valid syntax and preserves penalty/device-lock/logout guards', async () => {
+  await test('Inline <script> in checkin.html has valid syntax, fullscreen QR camera CSS, no #categoryField, and preserves logout/penalty guards', async () => {
     const code = extractInlineScript(html);
     new Function(code);
+    assert.doesNotMatch(html, /id=["']categoryField["']/, '#categoryField team/category selector must be removed from checkin UI');
+    assert.match(html, /\.scanner\s*\{[\s\S]*?position:\s*fixed;[\s\S]*?inset:\s*0;/, 'QR scanner must use fullscreen fixed overlay');
+    assert.match(html, /#qrReader video\s*\{[\s\S]*?height:\s*100%\s*!important;/, 'QR camera video must fill 100% viewport height');
+    assert.match(code, /formatsToSupport:\s*qrOnly/, 'QR scanner should restrict decoding to QR_CODE');
     assert.match(code, /formatVnd\(totalFine\)/, 'Penalty summary display must remain intact');
     assert.match(code, /function logoutStudent/, 'logoutStudent must exist in checkin.html');
     assert.doesNotMatch(code, /Tài khoản sinh viên được khóa cố định trên thiết bị này và không thể đăng xuất/, 'Students must be allowed to log out now that login device lock is disabled');
@@ -325,7 +329,6 @@ async function test(name, fn) {
     });
     await h.flushMicrotasks();
 
-    assert.equal(h.catWrapper.style.display, 'none', '#category wrapper must be hidden in Checkout phase');
     assert.equal(h.noteWrapper.style.display, 'none', '#note wrapper must be hidden in Checkout phase');
     assert.equal(h.rpcCalls.filter(c => c.name === 'submit_attendance').length, 0, 'No auto-submit before scanning');
 
@@ -337,9 +340,10 @@ async function test(name, fn) {
     assert.equal(submits[0].params.p_token, 'tok_checkout_123');
     assert.equal(submits[0].params.p_session_id, 'sess-co-1');
     assert.equal(submits[0].params.p_mssv, '12345678');
+    assert.equal(submits[0].params.p_category, 'Checkout', 'Checkout must send default p_category = Checkout');
     assert.match(h.getEl('resultBox').innerHTML, /Checkout thành công/, 'Checkout result banner must be shown');
 
-    // Switching phase back to checkin restores the hidden fields
+    // Switching phase back to checkin restores the hidden note field
     h.setSession({
       id: 'sess-co-1',
       session_name: 'Ca Sáng',
@@ -351,11 +355,10 @@ async function test(name, fn) {
     });
     await h.ctx.loadSession();
     await h.flushMicrotasks();
-    assert.notEqual(h.catWrapper.style.display, 'none', '#category wrapper must be shown again in Check-in phase');
     assert.notEqual(h.noteWrapper.style.display, 'none', '#note wrapper must be shown again in Check-in phase');
   });
 
-  await test('(b) Check-in phase: fields stay visible, #btnCheckin stays hidden, and onScanSuccess auto-submits 0-tap', async () => {
+  await test('(b) Check-in phase: note stays visible, #btnCheckin stays hidden, and onScanSuccess auto-submits 0-tap with default category', async () => {
     const now = Date.now();
     const h = createHarness({
       url: 'https://example.com/checkin.html',
@@ -371,7 +374,6 @@ async function test(name, fn) {
     });
     await h.flushMicrotasks();
 
-    assert.notEqual(h.catWrapper.style.display, 'none', '#category wrapper must be visible in Check-in phase');
     assert.notEqual(h.noteWrapper.style.display, 'none', '#note wrapper must be visible in Check-in phase');
     assert.equal(h.getEl('btnCheckin').style.display, 'none', '#btnCheckin must remain hidden (0-tap scan)');
 
@@ -381,6 +383,7 @@ async function test(name, fn) {
     const submits = h.rpcCalls.filter(c => c.name === 'submit_attendance');
     assert.equal(submits.length, 1, 'Check-in phase must auto-submit 0-tap on scan');
     assert.equal(submits[0].params.p_token, 'tok_checkin_456');
+    assert.equal(submits[0].params.p_category, 'Chung', 'Check-in must send default p_category = Chung');
     assert.equal(h.getEl('btnCheckin').style.display, 'none', '#btnCheckin must stay hidden after scan');
   });
 
@@ -489,11 +492,11 @@ async function test(name, fn) {
     });
     await h.flushMicrotasks();
 
-    h.ctx.selectCategoryChip('Lập trình');
     await h.ctx.doCheckin();
     await h.flushMicrotasks();
 
     assert.equal(h.rpcCalls.filter(c => c.name === 'submit_attendance').length, 1);
+    assert.equal(h.rpcCalls.filter(c => c.name === 'submit_attendance')[0].params.p_category, 'Chung');
     assert.doesNotMatch(h.locationObj.href, /[?&]t=/, 'URL must clean ?t= after Check-in succeeds so reload does not resubmit old token');
   });
 
