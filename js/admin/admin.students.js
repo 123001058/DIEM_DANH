@@ -1096,23 +1096,23 @@ const SCHEDULED_SHIFT_PRESETS = {
   morning: {
     shift_code: 'morning',
     label: 'Ca Sáng',
-    openTime: '07:45',
+    openTime: '07:00',
     startTime: '08:00',
     checkoutTime: '11:00',
-    closeTime: '13:15'
+    closeTime: '12:15'
   },
   afternoon: {
     shift_code: 'afternoon',
     label: 'Ca Chiều',
-    openTime: '13:15',
+    openTime: '12:30',
     startTime: '13:30',
     checkoutTime: '16:30',
-    closeTime: '17:15'
+    closeTime: '16:55'
   },
   evening: {
     shift_code: 'evening',
     label: 'Ca Tối',
-    openTime: '17:15',
+    openTime: '17:00',
     startTime: '17:30',
     checkoutTime: '20:30',
     closeTime: '21:30'

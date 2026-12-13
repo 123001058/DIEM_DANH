@@ -3243,3 +3243,18 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   5. Bổ sung assertion xác minh 60/60 câu có mã mục khớp 100% với `robocon_2027_rules_bank.json` vào `tests/test_robocon_rules_and_reports.test.js` và chạy toàn bộ 11 bộ test.
 - **Kết quả thực tế:** `TOTAL_FAILED=0` — **11/11** test suites PASS; Supabase Cloud synced.
 - **Kết luận:** PASS
+
+---
+
+### [TLOG-100] Cập nhật khung giờ tạo nhanh 3 ca (Sáng / Chiều / Tối) không trùng mốc
+
+- **Thời gian:** 2026-12-13 22:55:00 (UTC+7)
+- **Người/Agent thực hiện:** Antigravity
+- **Hạng mục đã thực hiện:**
+  1. Cập nhật `SCHEDULED_SHIFT_PRESETS` trong `js/admin/admin.students.js?v=14` và giá trị mặc định trong `admin.html`:
+     - **Ca Sáng:** Mở `07:00` · Vào ca đúng giờ `08:00` · Bắt đầu Checkout `11:00` · Tự đóng & chốt phạt `12:15`
+     - **Ca Chiều:** Mở `12:30` · Vào ca đúng giờ `13:30` · Bắt đầu Checkout `16:30` · Tự đóng & chốt phạt `16:55`
+     - **Ca Tối:** Mở `17:00` · Vào ca đúng giờ `17:30` · Bắt đầu Checkout `20:30` · Tự đóng & chốt phạt `21:30`
+  2. Cập nhật `tests/test_admin_scheduled_checkout.js` (kèm assertion đảm bảo khoảng nghỉ tuyệt đối không trùng mốc giữa các ca liền kề) và chạy toàn bộ 11 bộ test trong `tests/*.js`.
+- **Kết quả thực tế:** `TOTAL_FAILED=0` — **11/11** test suites PASS.
+- **Kết luận:** PASS

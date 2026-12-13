@@ -159,27 +159,31 @@ assert.doesNotMatch(
 const testDate = '2026-12-10';
 const morning = schedCtx.buildScheduledPresetPayload(testDate, 'morning');
 assert.equal(morning.p_shift_code, 'morning');
-assert.equal(morning.p_open_at, '2026-12-10T07:45:00+07:00');
+assert.equal(morning.p_open_at, '2026-12-10T07:00:00+07:00');
 assert.equal(morning.p_shift_start_at, '2026-12-10T08:00:00+07:00');
 assert.equal(morning.p_checkout_start_at, '2026-12-10T11:00:00+07:00');
-assert.equal(morning.p_close_at, '2026-12-10T13:15:00+07:00');
+assert.equal(morning.p_close_at, '2026-12-10T12:15:00+07:00');
 assert.match(morning.p_name, /Sáng/);
 
 const afternoon = schedCtx.buildScheduledPresetPayload(testDate, 'afternoon');
 assert.equal(afternoon.p_shift_code, 'afternoon');
-assert.equal(afternoon.p_open_at, '2026-12-10T13:15:00+07:00');
+assert.equal(afternoon.p_open_at, '2026-12-10T12:30:00+07:00');
 assert.equal(afternoon.p_shift_start_at, '2026-12-10T13:30:00+07:00');
 assert.equal(afternoon.p_checkout_start_at, '2026-12-10T16:30:00+07:00');
-assert.equal(afternoon.p_close_at, '2026-12-10T17:15:00+07:00');
+assert.equal(afternoon.p_close_at, '2026-12-10T16:55:00+07:00');
 assert.match(afternoon.p_name, /Chiều/);
 
 const evening = schedCtx.buildScheduledPresetPayload(testDate, 'evening');
 assert.equal(evening.p_shift_code, 'evening');
-assert.equal(evening.p_open_at, '2026-12-10T17:15:00+07:00');
+assert.equal(evening.p_open_at, '2026-12-10T17:00:00+07:00');
 assert.equal(evening.p_shift_start_at, '2026-12-10T17:30:00+07:00');
 assert.equal(evening.p_checkout_start_at, '2026-12-10T20:30:00+07:00');
 assert.equal(evening.p_close_at, '2026-12-10T21:30:00+07:00');
 assert.match(evening.p_name, /Tối/);
+
+// Verify strict non-overlapping gaps between consecutive shifts
+assert.ok(new Date(morning.p_close_at).getTime() < new Date(afternoon.p_open_at).getTime(), 'Morning close must strictly precede Afternoon open');
+assert.ok(new Date(afternoon.p_close_at).getTime() < new Date(evening.p_open_at).getTime(), 'Afternoon close must strictly precede Evening open');
 
 for (const preset of [morning, afternoon, evening]) {
   const res = schedCtx.validateScheduledSessionTimes({
