@@ -160,10 +160,10 @@ check('admin.html & checkin.html wire Rules Bank + Question Reports + cache-bust
   assert(adminHtml.includes('id="adminQuizReportsList"'), 'admin.html missing adminQuizReportsList');
   assert(checkinHtml.includes('css/robocon.rules.css?v=1'), 'checkin.html missing robocon.rules.css');
   assert(checkinHtml.includes('js/robocon.rules.js?v=3'), 'checkin.html missing robocon.rules.js?v=3');
-  assert(checkinHtml.includes('js/student.quiz.js?v=9'), 'checkin.html missing student.quiz.js?v=9');
-  assert(adminHtml.includes('js/student.quiz.js?v=9'), 'admin.html missing student.quiz.js?v=9');
+  assert(checkinHtml.includes('js/student.quiz.js?v=10'), 'checkin.html missing student.quiz.js?v=10');
+  assert(adminHtml.includes('js/student.quiz.js?v=10'), 'admin.html missing student.quiz.js?v=10');
   assert(adminHtml.includes('js/admin/robocon.essay.js?v=1'), 'admin.html missing robocon.essay.js?v=1');
-  assert(adminHtml.includes('js/admin/admin.quiz.js?v=8'), 'admin.html missing admin.quiz.js?v=8');
+  assert(adminHtml.includes('js/admin/admin.quiz.js?v=9'), 'admin.html missing admin.quiz.js?v=9');
   const studentQuizJs = fs.readFileSync(path.join(root, 'js', 'student.quiz.js'), 'utf8');
   assert(!studentQuizJs.includes('renderQuizImageBlock(q.image_url, false)'), 'Active quiz attempt must NOT render CAD diagrams (prevents leaking dimensions/rules)');
   assert(studentQuizJs.includes('renderQuizImageBlock(item.image_url, true)'), 'Post-submit quiz review must still render CAD diagrams');

@@ -12,6 +12,8 @@
     rounds: [],
     results: [],
     questions: [],
+    students: [],
+    selectedTargetMssvs: new Set(),
     historyRounds: [],
     historyAttempts: [],
     historySearch: '',
@@ -81,6 +83,7 @@
       adminQuizState.rounds = data.rounds || [];
       adminQuizState.results = data.results || [];
       adminQuizState.questions = data.questions || [];
+      adminQuizState.students = data.students || [];
 
       renderAdminQuizDashboard();
       loadAdminQuizReports(true);
@@ -198,7 +201,11 @@
           const modeTag = r.mode === 'manual' ? '[Admin mở]' : '[Lưu trữ]';
           const openTag = r.is_open ? '🟢' : '🔒';
           const catSuffix = r.category_filter ? ` · ${r.category_filter}` : '';
-          return `<option value="${aEscape(r.id)}" ${r.id === adminQuizState.selectedRoundId ? 'selected' : ''}>${openTag} ${modeTag} ${aEscape(r.title)}${aEscape(catSuffix)}</option>`;
+          const targets = Array.isArray(r.target_mssvs) ? r.target_mssvs : [];
+          const targetSuffix = targets.length > 0
+            ? ` [👤 ${targets.length === 1 ? 'Cá nhân' : targets.length + ' người'}]`
+            : '';
+          return `<option value="${aEscape(r.id)}" ${r.id === adminQuizState.selectedRoundId ? 'selected' : ''}>${openTag} ${modeTag} ${aEscape(r.title)}${aEscape(catSuffix)}${aEscape(targetSuffix)}</option>`;
         }).join('')
       : '<option value="">Chưa có đợt kiểm tra</option>';
 
@@ -206,8 +213,18 @@
     if (current) {
       if (infoEl) {
         const catLabel = current.category_filter ? current.category_filter : 'Tất cả chủ đề';
+        const targets = Array.isArray(current.target_mssvs) ? current.target_mssvs : [];
+        let targetBadge = `<span class="badge" style="background:#f1f5f9;color:#475569;font-weight:700">👥 Đối tượng: Cả nhóm</span>`;
+        if (targets.length > 0) {
+          const nameMap = new Map((adminQuizState.students || []).map(s => [s.mssv, s.name]));
+          const label = targets.length === 1
+            ? `Cá nhân (${nameMap.get(targets[0]) || targets[0]})`
+            : `${targets.length} thành viên (${targets.slice(0, 2).map(m => nameMap.get(m) || m).join(', ')}${targets.length > 2 ? '…' : ''})`;
+          targetBadge = `<span class="badge" style="background:#f3e8ff;color:#6b21a8;font-weight:700">👤 Đối tượng: ${aEscape(label)}</span>`;
+        }
         infoEl.innerHTML = `
           <span class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:700">🏷️ Chủ đề: ${aEscape(catLabel)}</span>
+          ${targetBadge}
           <span>⏱ <b>${Number(current.duration_minutes)}</b> phút · <b>${Number(current.question_count)}</b> câu ngẫu nhiên</span>
           <span>Mở: ${fmtDateVN(current.opens_at)} → Đóng: ${fmtDateVN(current.closes_at)}</span>
           <span>Trạng thái: <b>${current.is_open ? 'Đang mở' : 'Đã đóng'}</b></span>
@@ -242,7 +259,7 @@
     const avgPct = finished.length
       ? (finished.reduce((acc, r) => acc + Number(r.percentage || 0), 0) / finished.length).toFixed(1)
       : '0';
-    const passCount = finished.filter(r => Number(r.percentage || 0) >= 70).length;
+    const passCount = finished.filter(r => !r.knockout_failed && Number(r.percentage || 0) >= 70).length;
     const passRate = finished.length ? Math.round((passCount * 100) / finished.length) : 0;
 
     const kpiDone = document.getElementById('quizKpiDone');
@@ -659,12 +676,88 @@
     renderQuizBankTable();
   }
 
+  function getQuizNewRoundScope() {
+    const checked = document.querySelector('input[name="quizNewRoundScope"]:checked');
+    return checked ? checked.value : 'all';
+  }
+
+  function onQuizRoundScopeChanged() {
+    const scope = getQuizNewRoundScope();
+    const wrap = document.getElementById('quizNewRoundTargetsWrap');
+    if (wrap) wrap.style.display = scope === 'targeted' ? 'block' : 'none';
+    if (scope === 'targeted') renderQuizRoundTargetList();
+  }
+
+  function renderQuizRoundTargetList() {
+    const listEl = document.getElementById('quizNewRoundTargetList');
+    const countEl = document.getElementById('quizNewRoundTargetCount');
+    if (countEl) countEl.textContent = `Đã chọn: ${adminQuizState.selectedTargetMssvs.size}`;
+    if (!listEl) return;
+
+    const query = (document.getElementById('quizNewRoundTargetSearch')?.value || '').trim().toLowerCase();
+    const students = adminQuizState.students || [];
+    const filtered = students.filter(s => {
+      if (!query) return true;
+      return `${s.name || ''} ${s.mssv || ''}`.toLowerCase().includes(query);
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<div style="padding:10px;text-align:center;font-size:12px;color:var(--muted);">Không có thành viên phù hợp.</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(s => {
+      const checked = adminQuizState.selectedTargetMssvs.has(s.mssv) ? 'checked' : '';
+      return `
+        <label style="display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12.5px;">
+          <input type="checkbox" value="${aEscape(s.mssv)}" ${checked} onchange="toggleQuizRoundTarget('${aEscape(s.mssv)}', this.checked)">
+          <span style="font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${aEscape(s.name || s.mssv)}</span>
+          <code style="font-size:11.5px;color:var(--muted);">${aEscape(s.mssv)}</code>
+        </label>
+      `;
+    }).join('');
+  }
+
+  function toggleQuizRoundTarget(mssv, checked) {
+    if (!mssv) return;
+    if (checked) {
+      adminQuizState.selectedTargetMssvs.add(mssv);
+    } else {
+      adminQuizState.selectedTargetMssvs.delete(mssv);
+    }
+    const countEl = document.getElementById('quizNewRoundTargetCount');
+    if (countEl) countEl.textContent = `Đã chọn: ${adminQuizState.selectedTargetMssvs.size}`;
+  }
+
+  function selectAllQuizRoundTargets(selectAll) {
+    const query = (document.getElementById('quizNewRoundTargetSearch')?.value || '').trim().toLowerCase();
+    const students = adminQuizState.students || [];
+    const targetList = students.filter(s => !query || `${s.name || ''} ${s.mssv || ''}`.toLowerCase().includes(query));
+    if (selectAll) {
+      for (const s of targetList) adminQuizState.selectedTargetMssvs.add(s.mssv);
+    } else {
+      if (!query) {
+        adminQuizState.selectedTargetMssvs.clear();
+      } else {
+        for (const s of targetList) adminQuizState.selectedTargetMssvs.delete(s.mssv);
+      }
+    }
+    renderQuizRoundTargetList();
+  }
+
   function openOpenQuizRoundModal() {
     const m = document.getElementById('quizOpenRoundModal');
     const titleEl = document.getElementById('quizNewRoundTitle');
     const catEl = document.getElementById('quizNewRoundCategory');
+    const searchEl = document.getElementById('quizNewRoundTargetSearch');
+    const allRadio = document.querySelector('input[name="quizNewRoundScope"][value="all"]');
     if (titleEl) titleEl.value = '';
     if (catEl) catEl.value = 'all';
+    if (searchEl) searchEl.value = '';
+    if (allRadio) allRadio.checked = true;
+    adminQuizState.selectedTargetMssvs = new Set();
+    onQuizRoundScopeChanged();
+    renderQuizRoundTargetList();
     if (m) m.classList.add('show');
   }
 
@@ -679,6 +772,13 @@
     const qcount = parseInt(document.getElementById('quizNewRoundCount')?.value || '10', 10);
     const dur = parseInt(document.getElementById('quizNewRoundDuration')?.value || '10', 10);
     const hours = parseInt(document.getElementById('quizNewRoundHours')?.value || '48', 10);
+    const scope = getQuizNewRoundScope();
+    const targetMssvs = scope === 'targeted' ? Array.from(adminQuizState.selectedTargetMssvs) : null;
+
+    if (scope === 'targeted' && (!targetMssvs || !targetMssvs.length)) {
+      aToast('Chưa chọn thành viên', 'Vui lòng chọn ít nhất 1 thành viên để mở đợt kiểm tra cá nhân.', 'warning');
+      return;
+    }
 
     try {
       const { data, error } = await supabase.rpc('admin_open_quiz_round', {
@@ -686,7 +786,8 @@
         p_question_count: qcount,
         p_duration_minutes: dur,
         p_hours_open: hours,
-        p_category_filter: categoryFilter
+        p_category_filter: categoryFilter,
+        p_target_mssvs: targetMssvs
       });
       if (error) throw error;
       if (!data?.ok) throw new Error(data?.message || 'Không mở được đợt mới.');
@@ -1051,6 +1152,10 @@
   window.deleteAdminQuizRound = deleteAdminQuizRound;
   window.deleteAdminQuizAttempt = deleteAdminQuizAttempt;
   window.filterAdminQuizBank = filterAdminQuizBank;
+  window.onQuizRoundScopeChanged = onQuizRoundScopeChanged;
+  window.renderQuizRoundTargetList = renderQuizRoundTargetList;
+  window.toggleQuizRoundTarget = toggleQuizRoundTarget;
+  window.selectAllQuizRoundTargets = selectAllQuizRoundTargets;
   window.openOpenQuizRoundModal = openOpenQuizRoundModal;
   window.closeOpenQuizRoundModal = closeOpenQuizRoundModal;
   window.submitOpenQuizRound = submitOpenQuizRound;

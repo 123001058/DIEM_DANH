@@ -184,6 +184,10 @@
           const modeLabel = r.mode === 'manual' ? '🔥 Đợt kiểm tra' : '📁 Đợt lưu trữ';
           const modeClass = r.mode === 'manual' ? 'quiz-badge-manual' : 'quiz-badge-auto';
           const catLabel = r.category_filter ? r.category_filter : 'Tất cả chủ đề';
+          const isTargeted = Array.isArray(r.target_mssvs) && r.target_mssvs.length > 0;
+          const targetBadge = isTargeted
+            ? `<span class="quiz-badge" style="background:#f3e8ff;color:#6b21a8">🎯 Giao riêng</span>`
+            : '';
 
           let statusHtml = '';
           let actionHtml = '';
@@ -211,6 +215,7 @@
                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
                   <span class="quiz-badge ${modeClass}">${modeLabel}</span>
                   <span class="quiz-badge" style="background:#e0f2fe;color:#0369a1">🏷️ ${qEscape(catLabel)}</span>
+                  ${targetBadge}
                 </div>
                 ${statusHtml}
               </div>

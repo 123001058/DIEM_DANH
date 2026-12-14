@@ -73,10 +73,10 @@
     "difficulty": "easy",
     "question_text": "Số lượng, kích thước và màu sắc của Khối Trời (Sky Block) trên sân thi đấu được quy định như thế nào?",
     "options": [
-      "12 khối mỗi đội, kích thước 200 mm × 200 mm × 200 mm, một màu riêng theo đội",
-      "12 khối dùng chung, kích thước 200 mm × 200 mm × 200 mm, một phía đỏ và một phía xanh",
-      "20 khối dùng chung, kích thước 200 mm × 200 mm × 200 mm, một phía đỏ và một phía xanh",
-      "12 khối dùng chung, kích thước 250 mm × 250 mm × 250 mm, một phía đỏ và một phía xanh"
+      "12 khối riêng mỗi đội, kích thước 200 × 200 × 200 mm, sơn một màu đồng nhất theo đội",
+      "12 khối dùng chung, kích thước 200 × 200 × 200 mm, một nửa màu đỏ và nửa đối diện màu xanh",
+      "20 khối dùng chung, kích thước 250 × 250 × 250 mm, một nửa màu đỏ và nửa đối diện màu xanh",
+      "20 khối riêng mỗi đội, kích thước 250 × 250 × 250 mm, sơn hai mặt đỏ và xanh đối diện"
     ],
     "correct_index": 1,
     "explanation": "Toàn sân có 12 Sky Block dùng chung đặt tại Ground Shared Area, kích thước 200 mm × 200 mm × 200 mm (nặng ~220 g), có một phía màu đỏ và phía đối diện màu xanh để hai đội có thể lật đổi điểm.",
@@ -312,7 +312,7 @@
     "question_text": "Để đặt một Khối Trời (Sky Block) lên tháp tại Khu vực Chung Tầng 2 (L2 Shared Area), BR phải đáp ứng yêu cầu vị trí nào?",
     "options": [
       "BR có thể đứng hoàn toàn trên L1 và vươn tay máy lên L2 để đặt",
-      "BR bắt buộc phải hiện diện trực tiếp (physically present) trên Tầng 2 (L2)",
+      "BR bắt buộc phải hiện diện trực tiếp bằng toàn bộ thân xe trên Tầng 2 (L2)",
       "BR chỉ cần có hình chiếu đứng chạm vào mép ngoài của L2",
       "TR và BR phải cùng đứng trên L1 để phối hợp nâng khối lên L2"
     ],
@@ -369,7 +369,7 @@
     ],
     "correct_index": 2,
     "explanation": "Khi trọng tài gọi lỗi vi phạm (Forced Retry), thành viên đội phải dừng ngay robot vi phạm và đưa robot đó về Retry Zone tương ứng theo đúng quy trình Retry.",
-    "rule_reference": "Rulebook V1.1 · Sec. 5.1.2 Forced Retry (p. 17) & Sec. 6.6.1 (p. 20)",
+    "rule_reference": "Rulebook V1.1 · Sec. 5.1.2 Forced Retry & Sec. 5.3.1 (p. 17)",
     "image_url": null,
     "is_knockout": true
   },
@@ -515,7 +515,7 @@
     "difficulty": "easy",
     "question_text": "Trọng tài xác định lỗi Vi phạm Khu vực (Area Violation) của robot dựa trên tiêu chí nào?",
     "options": [
-      "Xét theo hình chiếu thẳng đứng của bất kỳ bộ phận nào của robot vượt vào khu vực cấm (dẫn đến Forced Retry)",
+      "Xét theo hình chiếu thẳng đứng của bất kỳ bộ phận nào của robot vượt vào khu vực cấm",
       "Chỉ tính lỗi khi toàn bộ khung gầm và bánh xe của robot chạm hẳn xuống mặt sàn khu vực cấm",
       "Chỉ tính lỗi khi robot chạm vào vật phẩm đối phương; vươn tay máy qua không khí vẫn hợp lệ",
       "Chỉ nhắc nhở ở lần đầu tiên và chỉ tuyên bố Forced Retry từ lần vi phạm thứ hai trở đi"
@@ -524,7 +524,7 @@
     "explanation": "Theo Mục 4.3.3 và 6.1, vi phạm khu vực được xét theo hình chiếu đứng của bất kỳ bộ phận nào của robot vượt vào khu vực cấm (TR vào L1 ngoài Transfer Area/L2, hoặc robot sang sân riêng đối phương), dẫn đến Forced Retry.",
     "rule_reference": "Rulebook V1.1 · Sec. 4.3.3 (p. 15) & Sec. 6.1.1, 6.1.2 Area Violation (p. 19)",
     "image_url": "images/robocon2027/fig3_labeled_areas.png",
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q32",
@@ -581,12 +581,12 @@
     "code": "RB27-Q35",
     "category": "Vi phạm & Truất quyền",
     "difficulty": "medium",
-    "question_text": "Nếu TR mang 4 khối cùng lúc, hoặc một robot đang mang Mustika lại cầm thêm 1 khối nữa, trọng tài xử lý thế nào?",
+    "question_text": "Nếu một robot đang cầm Mustika lại cầm thêm một Khối (hoặc TR đang mang 3 khối lại lấy thêm khối thứ 4), trọng tài xử lý thế nào?",
     "options": [
-      "Forced Retry; khối vượt giới hạn (hoặc khối mang kèm Mustika) bị hủy, riêng Mustika cũng bị loại khỏi sân",
-      "Toàn bộ số khối đang cầm trên robot đều bị hủy và robot phải khởi động lại với tay không",
-      "Robot bị Forced Retry nhưng vẫn được giữ nguyên toàn bộ số khối đang cầm để chạy tiếp",
-      "Đội vi phạm bị trừ trực tiếp 20 điểm và không phải thực hiện Retry"
+      "Forced Retry; khối vượt mức hoặc mang kèm Mustika bị loại, riêng Mustika bị thu hồi thay quả mới",
+      "Toàn bộ các khối và quả Mustika đang cầm đều bị loại, robot khởi động lại từ đầu tay không",
+      "Robot bị Forced Retry nhưng được giữ toàn bộ số khối và Mustika đang cầm để thi đấu tiếp",
+      "Chỉ bị cảnh cáo và trừ 20 điểm, robot tự thả bớt khối hoặc Mustika ra sàn để chạy tiếp"
     ],
     "correct_index": 0,
     "explanation": "Theo Mục 6.4, vi phạm Carry Limit bị Forced Retry; các khối nhặt sau cùng vượt giới hạn (hoặc khối mang kèm Mustika) bị hủy, robot chạy lại với số khối hợp lệ. Kết hợp Mục 5.1.3 & 6.2: vì bị Forced Retry khi đang mang Mustika nên quả Mustika đó cũng bị loại khỏi sân và Trụ Mustika được nạp quả mới.",
@@ -834,14 +834,14 @@
   },
   {
     "code": "RB27-Q50",
-    "category": "Tính điểm & Thắng thua",
+    "category": "Đội tuyển, Robot & An toàn",
     "difficulty": "medium",
     "question_text": "Nếu phát sinh sự khác biệt về thông số giữa Appendix V1.1 và Rulebook V1.1, tài liệu nào được ưu tiên áp dụng?",
     "options": [
-      "Appendix luôn được ưu tiên vì chứa bản vẽ CAD chi tiết mới nhất",
-      "Đội thi được quyền chọn áp dụng số liệu nào có lợi hơn cho thiết kế robot",
-      "Rulebook được ưu tiên áp dụng, trừ khi Ban Tổ chức có thông báo khác",
-      "Lấy giá trị trung bình cộng giữa số liệu của Rulebook và Appendix"
+      "Ưu tiên áp dụng Phụ lục (Appendix V1.1) vì đây là bản vẽ kỹ thuật chi tiết hơn",
+      "Ưu tiên áp dụng tài liệu có ngày phát hành gần hơn do Ban Tổ chức công bố",
+      "Ưu tiên áp dụng tài liệu Luật thi đấu chính (Rulebook V1.1)",
+      "Phụ lục ưu tiên cho kích thước vật phẩm, còn Rulebook chỉ ưu tiên cho cách tính điểm"
     ],
     "correct_index": 2,
     "explanation": "Theo Appendix V1.1 Mục 1.3 (trang 2), nếu có bất kỳ sự khác biệt nào giữa Appendix và Rulebook, Rulebook sẽ được ưu tiên áp dụng trừ khi Ban Tổ chức công bố khác.",
@@ -864,7 +864,7 @@
     "explanation": "Theo Mục 10.1, mỗi quốc gia/vùng lãnh thổ tham gia được đại diện bởi 1 đội; riêng nước đăng cai Indonesia được cử 2 đội.",
     "rule_reference": "Rulebook V1.1 · Sec. 10.1 Country Representation (p. 25)",
     "image_url": null,
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q52",
@@ -940,10 +940,10 @@
     "difficulty": "medium",
     "question_text": "Các đội CHỈ được phép sử dụng những chuẩn giao tiếp vô tuyến (RF) nào cho điều khiển tay TR, công tắc khởi động BR và Freeze/Resume?",
     "options": [
-      "Wi-Fi (IEEE 802.11), LoRa và Bluetooth; Ban tổ chức đảm bảo không có nhiễu sóng",
-      "Wi-Fi (IEEE 802.11), Zigbee (IEEE 802.15.4) và Bluetooth; Ban tổ chức không đảm bảo môi trường tín hiệu",
-      "Chỉ sóng RF 2.4 GHz tùy chỉnh và Zigbee; nghiêm cấm Wi-Fi và Bluetooth",
-      "Wi-Fi, Zigbee và mạng 4G/5G; Ban tổ chức cấp phát kênh tần số riêng cho mỗi đội"
+      "Wi-Fi, LoRa và Bluetooth; Ban Tổ chức cấp kênh tần số riêng cho từng đội",
+      "Wi-Fi, Zigbee và Bluetooth; Ban Tổ chức không đảm bảo chất lượng sóng sân",
+      "Sóng RF 2.4 GHz tùy chỉnh và Zigbee; nghiêm cấm Wi-Fi và Bluetooth",
+      "Wi-Fi, Zigbee và mạng di động 4G/5G; dùng chung băng tần do đội tự chọn"
     ],
     "correct_index": 1,
     "explanation": "Theo Mục 11.9–11.10, chỉ cho phép Wi-Fi (IEEE 802.11), Zigbee (IEEE 802.15.4) và Bluetooth; Ban tổ chức không kiểm soát hay đảm bảo chất lượng môi trường sóng tại nhà thi đấu.",
@@ -992,9 +992,9 @@
     "question_text": "Quy định về áp suất khí nén và tiêu chuẩn laser sử dụng trên robot (Mục 11.15–11.16) là gì?",
     "options": [
       "Áp suất khí nén ≤ 600 kPa; nghiêm cấm sử dụng mọi loại laser trên robot",
-      "Áp suất khí nén ≤ 800 kPa; cho phép dùng laser Class 3R nếu đeo kính bảo hộ",
-      "Áp suất khí nén ≤ 600 kPa; chỉ được dùng laser Class 1 hoặc Class 2 chuẩn IEC 60825-1",
-      "Áp suất khí nén ≤ 500 kPa; được dùng tự do mọi loại laser dưới 5 mW không cần tiêu chuẩn"
+      "Áp suất khí nén ≤ 800 kPa; cho phép dùng laser Class 3R nếu có kính bảo hộ",
+      "Áp suất khí nén ≤ 600 kPa; chỉ dùng laser Class 1 hoặc Class 2 đạt chuẩn an toàn",
+      "Áp suất khí nén ≤ 500 kPa; tự do dùng mọi loại laser dưới 5 mW không phân loại"
     ],
     "correct_index": 2,
     "explanation": "Theo Mục 11.15, hệ thống khí nén tối đa 600 kPa (dùng bình chuyên dụng hoặc chai nhựa nguyên vẹn an toàn). Theo Mục 11.16.2, nếu dùng laser thì bắt buộc phải là sản phẩm Class 1 hoặc Class 2 đạt chuẩn IEC 60825-1.",
@@ -1032,7 +1032,7 @@
     ],
     "correct_index": 0,
     "explanation": "Theo Điều 10.2, 10.3 và 4.1.6 (Rulebook V1.1), mỗi đội có đúng 3 thành viên sinh viên chính thức (cùng 1 giảng viên hướng dẫn) trực tiếp thi đấu trong trận. Trong 1 phút setup trước trận, tối đa 3 thành viên chính thức và tối đa 3 Pit Crew (tổng 6 sinh viên) được phép vào sân hỗ trợ chuẩn bị.",
-    "rule_reference": "Rulebook V1.1 · Điều 4.1.6, tr. 18 & Điều 10.2–10.3, tr. 28",
+    "rule_reference": "Rulebook V1.1 · Sec. 4.1.6 (p. 14) & Sec. 10.2–10.3 (p. 25)",
     "image_url": null,
     "is_knockout": true
   },
@@ -1049,41 +1049,41 @@
     ],
     "correct_index": 2,
     "explanation": "Theo Điều 10.3 (cập nhật V1.1), Pit Crew được hỗ trợ setup trên sân trước trận nhưng trong suốt thời gian trận đấu diễn ra bắt buộc phải ở lại khu vực Pit Area.",
-    "rule_reference": "Rulebook V1.1 · Điều 10.3, tr. 28",
+    "rule_reference": "Rulebook V1.1 · Sec. 10.3 (p. 25)",
     "image_url": null,
     "is_knockout": true
   },
   {
     "code": "RB27-Q63",
-    "category": "Đội tuyển, Robot & An toàn",
-    "difficulty": "medium",
-    "question_text": "Chức năng Freeze/Resume từ xa trên Builder Robot (BR) theo Điều 11.4 được phép sử dụng khi nào?",
+    "category": "Quy trình trận đấu",
+    "difficulty": "easy",
+    "question_text": "Khi hết 1 phút chuẩn bị (Setup), quy định về vị trí đặt hai robot TR và BR trong hai ô Start/Retry Zone là gì?",
     "options": [
-      "Đội được bấm tự do bất cứ lúc nào để chỉnh sửa lộ trình di chuyển cho BR",
-      "Chỉ bấm khi trọng tài yêu cầu hoặc cho phép (như lúc có người vào Shared Area)",
-      "Dùng để truyền tín hiệu phối hợp giữa robot TR và robot BR khi giao khối",
-      "Dùng thay thế cho nút dừng khẩn cấp vật lý đi dây cứng (E-Stop) trên xe"
+      "TR bắt buộc ở ô gần Transfer Area, BR ở ô còn lại, được thò tay gắp ra ngoài",
+      "Mỗi robot đặt trong một ô Start/Retry Zone tự chọn, không bộ phận nào vượt ranh giới",
+      "Đội có thể đặt cả hai robot chồng vào cùng một ô Start/Retry Zone nếu đủ chỗ",
+      "Chỉ cần bánh xe nằm trong ô Start/Retry Zone, kết cấu trên cao được phép nhô ra"
     ],
     "correct_index": 1,
-    "explanation": "Điều 11.4 (mới ở V1.1) quy định BR bắt buộc có nút Freeze/Resume từ xa để tạm dừng toàn bộ cơ cấu khi trọng tài yêu cầu/cho phép (nhất là khi có người vào Shared Area). Dùng đúng mục đích này không bị coi là can thiệp tay hay giao tiếp trái phép, nhưng không được thay thế E-Stop vật lý.",
-    "rule_reference": "Rulebook V1.1 · Điều 11.4, tr. 29 & Điều 12.2, tr. 31",
+    "explanation": "Theo Sec. 4.1.2 (p. 14), trước khi kết thúc 1 phút chuẩn bị, TR và BR phải nằm hoàn toàn bên trong 2 ô Start/Retry Zone (đội tự chọn ô cho từng robot); không bộ phận nào được vượt ranh giới theo hình chiếu đứng.",
+    "rule_reference": "Rulebook V1.1 · Sec. 4.1.2 (p. 14)",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q64",
-    "category": "Retry",
+    "category": "Quy trình trận đấu",
     "difficulty": "easy",
-    "question_text": "Khi đội muốn chủ động xin Retry trong trận đấu, ai là người thực hiện tín hiệu và theo cách nào?",
+    "question_text": "Khi di chuyển các Khối Đất hoặc Khối Trời tới Transfer Area hay Building Spot, robot phải thao tác như thế nào theo Mục 4.4.1?",
     "options": [
-      "Bất kỳ thành viên Pit Crew nào chạy vào sân nhấc ngay robot ra ngoài",
-      "Người lái TR bấm giữ nút Freeze trên BR rồi tự động đưa robot về góc",
-      "Giảng viên hướng dẫn đứng ngoài đường biên gọi trọng tài dừng đồng hồ trận",
-      "Đội trưởng giơ tay hô \"Retry!\" và chỉ chạm robot sau khi trọng tài xác nhận"
+      "Được phép đẩy hoặc trượt khối dọc mặt sàn miễn không làm nghiêng đổ tháp khác",
+      "TR được phép đẩy khối dưới Ground Area, nhưng BR trên L1 bắt buộc phải nhấc hẳn khối",
+      "Robot phải nhấc và mang khối lên, nghiêm cấm đẩy, kéo lê hoặc trượt khối trên sàn",
+      "Chỉ các Khối Trời mới phải nhấc lên, còn Khối Đất được đẩy trên sàn cho nhanh"
     ],
-    "correct_index": 3,
-    "explanation": "Theo Điều 5.2.2 và 5.2.3, Đội trưởng phải giơ tay và hô \"Retry!\", và quá trình Retry chỉ bắt đầu sau khi trọng tài xác nhận yêu cầu.",
-    "rule_reference": "Rulebook V1.1 · Điều 5.2.2–5.2.3, tr. 21",
+    "correct_index": 2,
+    "explanation": "Theo Sec. 4.4.1 (p. 16), robot bắt buộc phải nhấc và mang các khối để di chuyển; mọi hành vi đẩy, kéo lê hoặc làm trượt khối dọc mặt sàn tới Transfer Area hoặc Building Spot đều bị cấm.",
+    "rule_reference": "Rulebook V1.1 · Sec. 4.4.1 (p. 16)",
     "image_url": null,
     "is_knockout": true
   },
@@ -1100,7 +1100,7 @@
     ],
     "correct_index": 0,
     "explanation": "Theo Điều 11.19, BR chỉ được khởi động bởi thành viên vận hành công tắc Start (trên thân robot hoặc thiết bị kích hoạt rời thuộc danh mục loại trừ cân nặng) khi có còi bắt đầu hoặc sau khi Retry được xác nhận; sau đó cấm mọi can thiệp tay.",
-    "rule_reference": "Rulebook V1.1 · Điều 11.19, tr. 30 & Điều 11.11, tr. 29",
+    "rule_reference": "Rulebook V1.1 · Sec. 11.19 (p. 27) & Sec. 11.11 (p. 26)",
     "image_url": null,
     "is_knockout": false
   },
@@ -1219,7 +1219,7 @@
     ],
     "correct_index": 3,
     "explanation": "Điều 3.4.5 quy định rõ: \"While touching the Ground Area, TR cannot place objects on the Transfer Area.\" TR phải leo lên khỏi Ground Area (ví dụ lên đường dốc/Transfer Area) mới được đặt khối.",
-    "rule_reference": "Rulebook V1.1 · Điều 3.4.5, tr. 16",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.4.5 (p. 12)",
     "image_url": null,
     "is_knockout": true
   },
@@ -1236,7 +1236,7 @@
     ],
     "correct_index": 0,
     "explanation": "Theo Điều 4.4.3 (Transfer Protocol), tiếp xúc vật lý giữa TR và BR trong quá trình chuyển giao là hợp lệ nếu phần tiếp xúc nằm trong ranh giới Transfer Area.",
-    "rule_reference": "Rulebook V1.1 · Điều 4.4.3, tr. 20",
+    "rule_reference": "Rulebook V1.1 · Sec. 4.4.3 (p. 16)",
     "image_url": null,
     "is_knockout": false
   },
@@ -1253,7 +1253,7 @@
     ],
     "correct_index": 2,
     "explanation": "Theo Điều 3.6.6–3.6.8 (V1.1), ban tổ chức chuẩn bị nhiều quả Mustika giống nhau và giữ Trụ Mustika luôn có 1 quả cho tới khi quả đầu tiên được an vị trên Central Pillar; mỗi đội chỉ được sở hữu tối đa 1 quả tại cùng thời điểm.",
-    "rule_reference": "Rulebook V1.1 · Điều 3.6.6–3.6.8, tr. 17",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.6.6 & Sec. 3.6.8 (p. 13)",
     "image_url": null,
     "is_knockout": true
   },
@@ -1270,7 +1270,7 @@
     ],
     "correct_index": 1,
     "explanation": "Điều 3.6.8 và 8.5.2 quy định chỉ quả Mustika đầu tiên an vị là hợp lệ; từ thời điểm đó mọi quả Mustika khác trở thành không hợp lệ và sẽ được thu hồi khi an toàn (trận đấu vẫn tiếp tục chạy đủ 3 phút).",
-    "rule_reference": "Rulebook V1.1 · Điều 3.6.8, tr. 17 & Điều 4.2.3, tr. 18 & Điều 8.5.2, tr. 26",
+    "rule_reference": "Rulebook V1.1 · Sec. 3.6.8 (p. 13), Sec. 4.2.3 (p. 15) & Sec. 8.5.2 (p. 23)",
     "image_url": null,
     "is_knockout": false
   },
@@ -1287,41 +1287,41 @@
     ],
     "correct_index": 3,
     "explanation": "Khác với Khối Đất (Failure không gây Forced Retry theo Điều 5.1.4), Khối Trời bị rơi, chạm sàn ngoài Ground Shared Area / Transfer Area / Building Spot (kể cả khi đang cầm), hoặc đặt sai thứ tự sẽ bị loại khỏi sân VÀ robot bị Forced Retry (Điều 6.3). Điểm Transfer đã ghi trước đó vẫn giữ nguyên.",
-    "rule_reference": "Rulebook V1.1 · Điều 6.3, tr. 23",
+    "rule_reference": "Rulebook V1.1 · Sec. 6.3 (p. 19)",
     "image_url": null,
     "is_knockout": true
   },
   {
     "code": "RB27-Q77",
-    "category": "Vi phạm & Truất quyền",
-    "difficulty": "hard",
-    "question_text": "Nếu một robot vô tình đẩy/va làm 3 Khối Trời (Sky Block) cùng lúc trượt ra khỏi Ground Shared Area trong cùng một sự cố, trọng tài xử lý số khối đó như thế nào?",
+    "category": "Đội tuyển, Robot & An toàn",
+    "difficulty": "easy",
+    "question_text": "Theo Mục 11.12 và 11.16.1, nguồn năng lượng nào được phép dùng và loại pin nào bị NGHIÊM CẤM trên robot?",
     "options": [
-      "Loại 1 khối + Forced Retry; 2 khối kia đặt trả vào ô trống Ground Shared Area",
-      "Cả 3 khối đều bị loại bỏ vĩnh viễn khỏi sân và robot nhận Forced Retry",
-      "Không khối nào bị loại; trọng tài đặt lại cả 3 khối và chỉ nhắc nhở đội",
-      "Đội phạm lỗi bị xử thua 0 điểm ngay lập tức vì làm hỏng 3 khối dùng chung"
+      "Chỉ dùng pin, khí nén, lực đàn hồi; cấm ắc-quy chì-axit và pin dán keo cố định",
+      "Được dùng pin hoặc động cơ đốt trong cỡ nhỏ; cấm dùng bình khí nén trên robot",
+      "Cho phép dùng ắc-quy chì-axit miễn bọc cách điện kín và đặt thấp dưới khung gầm",
+      "Chỉ cho phép pin LiPo, nghiêm cấm mọi cơ cấu dùng khí nén hoặc dây thun đàn hồi"
     ],
     "correct_index": 0,
-    "explanation": "Điều 6.3 quy định rõ ngoại lệ nhân văn cho va chạm tập thể: nếu nhiều Sky Block rời khỏi Ground Shared Area trong cùng 1 sự cố, chỉ 1 khối bị loại, các khối khác được đặt trả về vị trí trống trong Ground Shared Area khi an toàn (robot vẫn nhận Forced Retry).",
-    "rule_reference": "Rulebook V1.1 · Điều 6.3, tr. 23",
+    "explanation": "Theo Sec. 11.12 & 11.16.1 (p. 27), robot chỉ được dùng pin, khí nén và lực đàn hồi; nghiêm cấm ắc-quy chì-axit (lead-acid), pin dán keo không tháo kiểm tra được, vật liệu nổ hoặc nguồn nhiệt cao.",
+    "rule_reference": "Rulebook V1.1 · Sec. 11.12 & Sec. 11.16.1 (p. 27)",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q78",
-    "category": "Vi phạm & Truất quyền",
+    "category": "Đội tuyển, Robot & An toàn",
     "difficulty": "medium",
-    "question_text": "Nếu TR cầm cùng lúc 4 khối (vượt giới hạn 3 khối), hình phạt và cách xử lý khối theo Điều 6.4 là gì?",
+    "question_text": "Quy định của Ban Tổ chức đối với việc lắp đặt cơ cấu giác hút chân không (suction) để gắp khối trên robot (Mục 11.18) là gì?",
     "options": [
-      "TR bị Forced Retry; toàn bộ 4 khối đang cầm bị loại bỏ hết khỏi sân",
-      "Chỉ bị cảnh cáo miệng, robot thả bớt 1 khối xuống sàn rồi tiếp tục chạy",
-      "TR bị Forced Retry; khối lấy sau cùng (thứ 4) bị loại, giữ 3 khối hợp lệ",
-      "TR bị Forced Retry nhưng vẫn được giữ nguyên đủ 4 khối khi khởi động lại"
+      "Cấm tuyệt đối mọi bơm hút chân không vì có thể làm rách thùng carton Khối Đất",
+      "Chỉ cho phép TR dùng giác hút để lấy khối, nghiêm cấm trang bị giác hút trên BR",
+      "Được phép dùng miễn không để lại vết chất bám hoặc làm hư hại sân và vật thể",
+      "Chỉ được phép dùng với Khối Trời (220 g), không được dùng để nhấc Khối Đất"
     ],
     "correct_index": 2,
-    "explanation": "Điều 6.4 quy định: vượt giới hạn mang khối (TR > 3, BR > 2) hoặc cầm khối kèm Mustika sẽ bị Forced Retry; khối lấy sau cùng vượt mức (hoặc khối cầm kèm Mustika) bị loại, robot khởi động lại với số khối hợp lệ.",
-    "rule_reference": "Rulebook V1.1 · Điều 6.4, tr. 23",
+    "explanation": "Theo Sec. 11.18 (p. 27), đội được phép sử dụng cơ cấu hút chân không miễn là không để lại dấu vết/chất bám dính hoặc gây hư hại cho mặt sân thi đấu và các vật phẩm.",
+    "rule_reference": "Rulebook V1.1 · Sec. 11.18 (p. 27)",
     "image_url": null,
     "is_knockout": false
   },
@@ -1329,16 +1329,16 @@
     "code": "RB27-Q79",
     "category": "Vi phạm & Truất quyền",
     "difficulty": "medium",
-    "question_text": "Nếu một đội cố tình làm hỏng hoặc cố ý vô hiệu hóa các Khối Trời (Sky Block) dùng chung để triệt tiêu nguồn điểm của đối phương, hành vi này bị xử lý ra sao?",
+    "question_text": "Đối với các tình huống phát sinh trên sân chưa được nêu rõ trong Rulebook, ai là người đưa ra quyết định cuối cùng và kênh giải đáp thắc mắc chính thức nằm ở đâu?",
     "options": [
-      "Chỉ bị Forced Retry một lần tương tự như các lỗi vô tình làm rơi khối",
-      "Bị tính là Hành vi phi thể thao (Điều 7.3) và có thể bị Truất quyền 0 điểm",
-      "Được chấp nhận nếu áp dụng làm chiến thuật phòng thủ giữ tỉ số cuối trận",
-      "Chỉ bị trọng tài trừ 40 điểm trực tiếp cho mỗi Khối Trời bị vô hiệu hóa"
+      "Các đội trưởng hai bên tự thương lượng hòa giải trước khi trọng tài bấm còi",
+      "Ban Giám khảo và Ban Tổ chức quyết định cuối cùng; câu hỏi gửi qua website chính thức",
+      "Tổ trọng tài phụ trách chấm sân tự biểu quyết theo đa số ngay tại khu vực kỹ thuật",
+      "Áp dụng lại nguyên văn điều lệ của mùa giải ABU Robocon năm trước đó làm căn cứ"
     ],
     "correct_index": 1,
-    "explanation": "Cả Điều 6.3 và Điều 7.3 đều nhấn mạnh: cố ý làm mất hiệu lực Khối Trời (intentional invalidation of Sky Blocks) là hành vi phi thể thao (Unsportsmanlike Conduct) và có thể dẫn tới Truất quyền (0 điểm).",
-    "rule_reference": "Rulebook V1.1 · Điều 6.3, tr. 23 & Điều 7.3, tr. 24",
+    "explanation": "Theo Sec. 13.1 & Sec. 13.3 (p. 29), mọi tình huống chưa được đề cập rõ trong Rulebook thuộc quyền quyết định cuối cùng của Ban Giám khảo và Ban Tổ chức; thắc mắc chính thức gửi qua website ABU Robocon 2027 (mục FAQ).",
+    "rule_reference": "Rulebook V1.1 · Sec. 13.1 & Sec. 13.3 (p. 29)",
     "image_url": null,
     "is_knockout": false
   },
@@ -1355,7 +1355,7 @@
     ],
     "correct_index": 3,
     "explanation": "Theo Điều 10.4, thành viên đội và Pit Crew chỉ giới hạn ở sinh viên bậc đại học hoặc cao đẳng (cấm học viên sau đại học). Theo Điều 11.17, mỗi đội chuẩn bị tối đa 1 hộp vận chuyển 1500 × 800 × 900 mm (D × R × C) với tổng trọng lượng cả hộp ≤ 180 kg.",
-    "rule_reference": "Rulebook V1.1 · Điều 10.4, tr. 28 & Điều 11.17, tr. 30",
+    "rule_reference": "Rulebook V1.1 · Sec. 10.4 (p. 25) & Sec. 11.17 (p. 27)",
     "image_url": null,
     "is_knockout": false
   }

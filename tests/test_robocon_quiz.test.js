@@ -219,8 +219,23 @@ check('Knockout & 80Q migration 20261214173000 secures client payload and update
   assert(adminQuizJs.includes('mountRoboconEssayBank') && adminQuizJs.includes('p_is_knockout'), 'admin.quiz.js missing essay mount or p_is_knockout');
   assert(studentQuizJs.includes('quiz-knockout-flag') && studentQuizJs.includes('knockout_failed'), 'student.quiz.js missing knockout UI handling');
   const essayJs = fs.readFileSync(path.join(root, 'js/admin/robocon.essay.js'), 'utf8');
-  const tlMatches = essayJs.match(/id:\s*'TL-\d+'/g) || [];
-  assert(tlMatches.length >= 20, `Expected >= 20 essay questions, got ${tlMatches.length}`);
+  assert(essayJs.includes("id: 'TL-25'"), 'Missing TL-25 in robocon.essay.js');
+});
+
+check('Audit cleanup & targeted individual rounds migration 20261214190000 and UI wiring', () => {
+  const mig6 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261214190000_robocon_quiz_audit_fixes_and_targeted_rounds.sql'), 'utf8');
+  assert(mig6.includes('ADD COLUMN IF NOT EXISTS target_mssvs text[] DEFAULT NULL'), 'Missing target_mssvs column');
+  assert(mig6.includes('p_target_mssvs text[] DEFAULT NULL'), 'Missing p_target_mssvs parameter in admin_open_quiz_round');
+  const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const adminQuizJs = fs.readFileSync(path.join(root, 'js/admin/admin.quiz.js'), 'utf8');
+  const studentQuizJs = fs.readFileSync(path.join(root, 'js/student.quiz.js'), 'utf8');
+  assert(adminHtml.includes('id="quizNewRoundTargetsWrap"') && adminHtml.includes('name="quizNewRoundScope"'), 'Missing targeted round UI controls in admin.html');
+  assert(adminQuizJs.includes('p_target_mssvs') && adminQuizJs.includes('onQuizRoundScopeChanged'), 'admin.quiz.js missing targeted round handlers');
+  assert(studentQuizJs.includes('target_mssvs') && studentQuizJs.includes('Giao riêng'), 'student.quiz.js missing targeted badge');
+  const q53 = bank.find(q => q.code === 'RB27-Q53');
+  const q22 = bank.find(q => q.code === 'RB27-Q22');
+  assert(q53 && q53.options[3].includes('lái tay hoặc tự động') && !q53.options[3].includes('bán tự động'), 'RB27-Q53 must use "tự động" wording');
+  assert(q22 && !q22.rule_reference.includes('6.6.1'), 'RB27-Q22 must not reference unrelated Sec. 6.6.1');
 });
 
 // 4. Frozen features guard
