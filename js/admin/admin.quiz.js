@@ -7,7 +7,7 @@
 
 (function () {
   const adminQuizState = {
-    tab: 'results', // 'results' | 'history' | 'take' | 'bank' | 'rules' | 'reports'
+    tab: 'results', // 'results' | 'history' | 'take' | 'bank' | 'rules' | 'essay' | 'reports'
     selectedRoundId: null,
     rounds: [],
     results: [],
@@ -90,6 +90,8 @@
         mountAdminSelfQuiz();
       } else if (adminQuizState.tab === 'rules') {
         if (typeof mountRoboconRulesBank === 'function') mountRoboconRulesBank('adminRulesBankRoot');
+      } else if (adminQuizState.tab === 'essay') {
+        if (typeof mountRoboconEssayBank === 'function') mountRoboconEssayBank('adminEssayBankRoot');
       } else if (adminQuizState.tab === 'reports') {
         await loadAdminQuizReports(false);
       }
@@ -110,7 +112,7 @@
   }
 
   function switchAdminQuizTab(tabName) {
-    const allowed = ['results', 'history', 'take', 'bank', 'rules', 'reports'];
+    const allowed = ['results', 'history', 'take', 'bank', 'rules', 'essay', 'reports'];
     adminQuizState.tab = allowed.includes(tabName) ? tabName : 'results';
 
     const btnMap = {
@@ -119,6 +121,7 @@
       take: 'quizTabTakeBtn',
       bank: 'quizTabBankBtn',
       rules: 'quizTabRulesBtn',
+      essay: 'quizTabEssayBtn',
       reports: 'quizTabReportsBtn'
     };
     const panelMap = {
@@ -127,6 +130,7 @@
       take: 'quizTakePanel',
       bank: 'quizBankPanel',
       rules: 'quizRulesPanel',
+      essay: 'quizEssayPanel',
       reports: 'quizReportsPanel'
     };
 
@@ -143,19 +147,22 @@
       mountAdminSelfQuiz();
     } else if (adminQuizState.tab === 'rules') {
       if (typeof mountRoboconRulesBank === 'function') mountRoboconRulesBank('adminRulesBankRoot');
+    } else if (adminQuizState.tab === 'essay') {
+      if (typeof mountRoboconEssayBank === 'function') mountRoboconEssayBank('adminEssayBankRoot');
     } else if (adminQuizState.tab === 'reports') {
       loadAdminQuizReports(false);
     }
   }
 
   function renderAdminQuizDashboard() {
-    const allowed = ['results', 'history', 'take', 'bank', 'rules', 'reports'];
+    const allowed = ['results', 'history', 'take', 'bank', 'rules', 'essay', 'reports'];
     const btnMap = {
       results: 'quizTabResultsBtn',
       history: 'quizTabHistoryBtn',
       take: 'quizTabTakeBtn',
       bank: 'quizTabBankBtn',
       rules: 'quizTabRulesBtn',
+      essay: 'quizTabEssayBtn',
       reports: 'quizTabReportsBtn'
     };
     const panelMap = {
@@ -164,6 +171,7 @@
       take: 'quizTakePanel',
       bank: 'quizBankPanel',
       rules: 'quizRulesPanel',
+      essay: 'quizEssayPanel',
       reports: 'quizReportsPanel'
     };
     for (const key of allowed) {
@@ -272,9 +280,13 @@
         statusBadge = '<span class="badge" style="background:#fef3c7;color:#b45309">Đang làm dở</span>';
       } else if (r.status === 'submitted' || r.status === 'expired') {
         const pct = Number(r.percentage || 0);
-        const bg = pct >= 70 ? '#dcfce7' : '#fee2e2';
-        const col = pct >= 70 ? '#15803d' : '#b91c1c';
-        statusBadge = `<span class="badge" style="background:${bg};color:${col}">${r.status === 'expired' ? 'Hết giờ' : 'Đã nộp'} (${pct}%)</span>`;
+        const koFailed = Boolean(r.knockout_failed);
+        const bg = (!koFailed && pct >= 70) ? '#dcfce7' : '#fee2e2';
+        const col = (!koFailed && pct >= 70) ? '#15803d' : '#b91c1c';
+        const statusTxt = koFailed
+          ? `🚩 LIỆT (${pct}%)`
+          : `${r.status === 'expired' ? 'Hết giờ' : 'Đã nộp'} (${pct}%)`;
+        statusBadge = `<span class="badge" style="background:${bg};color:${col}">${statusTxt}</span>`;
       }
 
       const adminTag = r.is_admin
@@ -347,13 +359,16 @@
         ['BẢNG ĐIỂM KIỂM TRA LUẬT ABU ROBOCON 2027'],
         [`Đợt: ${current.title}`, `Chủ đề: ${catLabel}`, `Ngày xuất: ${new Date().toLocaleString('vi-VN')}`],
         [],
-        ['STT', 'MSSV', 'Họ tên', 'Vai trò', 'Trạng thái', 'Điểm', 'Tổng câu', 'Tỉ lệ %', 'Thời gian nộp']
+        ['STT', 'MSSV', 'Họ tên', 'Vai trò', 'Trạng thái', 'Điểm', 'Tổng câu', 'Tỉ lệ %', 'Điểm liệt', 'Thời gian nộp']
       ];
 
       results.forEach((r, idx) => {
         const hasAttempt = Boolean(r.attempt_id && r.total_questions > 0);
         const pctVal = hasAttempt && r.percentage !== null && r.percentage !== undefined
           ? `${r.percentage}%`
+          : '';
+        const koExcel = hasAttempt
+          ? (r.knockout_failed ? `LIỆT (sai ${Number(r.knockout_wrong_count || 1)} câu)` : 'Không sai câu liệt')
           : '';
         sheetData.push([
           idx + 1,
@@ -364,6 +379,7 @@
           hasAttempt ? Number(r.score ?? 0) : '',
           hasAttempt ? Number(r.total_questions) : '',
           pctVal,
+          koExcel,
           r.submitted_at || r.started_at ? fmtDateVN(r.submitted_at || r.started_at) : '—'
         ]);
       });
@@ -378,6 +394,7 @@
         { wch: 8 },   // Điểm
         { wch: 10 },  // Tổng câu
         { wch: 10 },  // Tỉ lệ %
+        { wch: 22 },  // Điểm liệt
         { wch: 20 }   // Thời gian nộp
       ];
 
@@ -483,9 +500,10 @@
       const pct = Number(a.percentage || 0);
       let badge = '<span class="badge" style="background:#fef3c7;color:#b45309">Đang làm</span>';
       if (a.status === 'submitted' || a.status === 'expired') {
-        const bg = pct >= 70 ? '#dcfce7' : '#fee2e2';
-        const col = pct >= 70 ? '#15803d' : '#b91c1c';
-        badge = `<span class="badge" style="background:${bg};color:${col}">${a.status === 'expired' ? 'Hết giờ' : 'Đã nộp'} (${pct}%)</span>`;
+        const koFailed = Boolean(a.knockout_failed);
+        const bg = (!koFailed && pct >= 70) ? '#dcfce7' : '#fee2e2';
+        const col = (!koFailed && pct >= 70) ? '#15803d' : '#b91c1c';
+        badge = `<span class="badge" style="background:${bg};color:${col}">${koFailed ? `🚩 LIỆT (${pct}%)` : `${a.status === 'expired' ? 'Hết giờ' : 'Đã nộp'} (${pct}%)`}</span>`;
       }
       const adminTag = a.is_admin
         ? ' <span class="badge" style="background:#ede9fe;color:#6d28d9;font-size:10.5px">Admin</span>'
@@ -579,8 +597,9 @@
   function renderQuizBankTable() {
     const questions = adminQuizState.questions || [];
     const activeCount = questions.filter(q => q.is_active).length;
+    const koCount = questions.filter(q => q.is_knockout).length;
     const countLabel = document.getElementById('quizBankCountLabel');
-    if (countLabel) countLabel.textContent = `${activeCount}/${questions.length} câu đang bật`;
+    if (countLabel) countLabel.textContent = `${activeCount}/${questions.length} câu đang bật · 🚩 ${koCount} câu điểm liệt`;
 
     const catSel = document.getElementById('quizBankCategoryFilter');
     if (catSel) {
@@ -614,10 +633,11 @@
       const opts = Array.isArray(q.options) ? q.options : [];
       const correctTxt = opts[q.correct_index] || '';
       const imgBadge = q.image_url ? ' <span class="badge" style="background:#e0f2fe;color:#0369a1;font-size:10.5px">🖼️ Có sơ đồ</span>' : '';
+      const koBadge = q.is_knockout ? ' <span class="badge" style="background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;font-size:10.5px;font-weight:800">🚩 Điểm liệt</span>' : '';
       return `
         <tr style="${q.is_active ? '' : 'opacity:0.55'}">
           <td><code>${aEscape(q.code)}</code></td>
-          <td><span class="badge" style="background:var(--surface-2);color:var(--text)">${aEscape(q.category)}</span>${imgBadge}</td>
+          <td><span class="badge" style="background:var(--surface-2);color:var(--text)">${aEscape(q.category)}</span>${koBadge}${imgBadge}</td>
           <td>
             <div style="font-weight:700;color:var(--text);margin-bottom:4px">${aEscape(q.question_text)}</div>
             <div style="font-size:11.5px;color:#15803d">✓ <b>${letters[q.correct_index] || 'A'}:</b> ${aEscape(correctTxt)}</div>
@@ -716,6 +736,8 @@
     if (imgEl) imgEl.value = q ? (q.image_url || '') : '';
     document.getElementById('quizQExpInput').value = q ? (q.explanation || '') : '';
     document.getElementById('quizQActiveInput').checked = q ? Boolean(q.is_active) : true;
+    const koEl = document.getElementById('quizQKnockoutInput');
+    if (koEl) koEl.checked = q ? Boolean(q.is_knockout) : false;
     document.getElementById('quizQuestionModalTitle').textContent = q ? `Sửa câu hỏi ${q.code}` : 'Thêm câu hỏi luật mới';
     document.getElementById('quizQuestionModal')?.classList.add('show');
   }
@@ -741,6 +763,7 @@
     const imageUrl = (document.getElementById('quizQImageInput')?.value || '').trim();
     const explanation = document.getElementById('quizQExpInput').value.trim();
     const isActive = document.getElementById('quizQActiveInput').checked;
+    const isKnockout = Boolean(document.getElementById('quizQKnockoutInput')?.checked);
 
     if (!questionText || options.some(o => !o)) {
       aToast('Thiếu dữ liệu', 'Cần nhập đầy đủ câu hỏi và cả 4 đáp án.', 'warning');
@@ -759,7 +782,8 @@
         p_explanation: explanation,
         p_rule_reference: ruleRef,
         p_is_active: isActive,
-        p_image_url: imageUrl || null
+        p_image_url: imageUrl || null,
+        p_is_knockout: isKnockout
       });
       if (error) throw error;
       if (!data?.ok) throw new Error(data?.message || 'Không lưu được câu hỏi.');
@@ -835,13 +859,16 @@
         const correctTxt = item.correct_display_index !== null && item.correct_display_index !== undefined
           ? `${letters[item.correct_display_index]}: ${item.options?.[item.correct_display_index] || ''}`
           : '—';
+        const koTag = item.is_knockout
+          ? ` <span class="badge" style="background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5;font-size:10.5px;font-weight:800">${item.is_correct ? '🚩 Câu điểm liệt' : '🚩 SAI CÂU LIỆT'}</span>`
+          : '';
         return `
           <div style="padding:10px 12px;border:1px solid var(--border);border-left:4px solid ${item.is_correct ? 'var(--ok)' : 'var(--err)'};border-radius:8px;margin-bottom:8px;background:var(--surface)">
-            <div style="font-size:12px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between">
-              <span>Câu ${idx + 1} · ${item.is_correct ? '✅ Đúng' : '❌ Sai'}</span>
+            <div style="font-size:12px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+              <span>Câu ${idx + 1} · ${item.is_correct ? '✅ Đúng' : '❌ Sai'}${koTag}</span>
               <span>${aEscape(item.rule_reference || '')}</span>
             </div>
-            <div style="font-size:13px;font-weight:700;margin:4px 0">${aEscape(item.question_text)}</div>
+            <div style="font-size:13px;font-weight:700;margin:4px 0;line-height:1.5">${aEscape(item.question_text)}</div>
             ${item.image_url && /^(images\/[a-zA-Z0-9_.\-/]+|https:\/\/[^\s"'<>]+)$/i.test(item.image_url) ? `<div style="margin:6px 0"><img src="${aEscape(item.image_url)}" alt="Sơ đồ sân" style="max-width:100%;max-height:180px;border-radius:8px;border:1px solid var(--border);cursor:zoom-in" onclick="if(typeof openQuizImageLightbox==='function')openQuizImageLightbox('${aEscape(item.image_url)}')"></div>` : ''}
             <div style="font-size:12px;color:${item.is_correct ? '#15803d' : '#b91c1c'}">Người làm chọn: <b>${aEscape(chosenTxt)}</b></div>
             ${!item.is_correct ? `<div style="font-size:12px;color:#15803d">Đáp án đúng: <b>${aEscape(correctTxt)}</b></div>` : ''}
@@ -850,13 +877,18 @@
         `;
       }).join('');
 
+      const koBanner = data.knockout_failed
+        ? `<div style="font-size:12.5px;font-weight:800;color:#b91c1c;margin-top:3px">🚩 LIỆT (sai ${Number(data.knockout_wrong_count || 1)} câu điểm liệt)</div>`
+        : '';
+
       body.innerHTML = `
-        <div style="padding:10px 12px;background:var(--surface-2);border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div style="padding:10px 12px;background:${data.knockout_failed ? '#fef2f2' : 'var(--surface-2)'};border:1px solid ${data.knockout_failed ? '#fca5a5' : 'transparent'};border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
           <div>
             <div style="font-weight:800;font-size:14px">${aEscape(data.student_name)} (${aEscape(data.mssv)})</div>
             <div style="font-size:12px;color:var(--muted)">${aEscape(data.round_title)}</div>
+            ${koBanner}
           </div>
-          <div style="font-size:18px;font-weight:800;color:var(--primary)">${data.score}/${data.total_questions} (${data.percentage}%)</div>
+          <div style="font-size:18px;font-weight:800;color:${data.knockout_failed ? '#b91c1c' : 'var(--primary)'}">${data.score}/${data.total_questions} (${data.percentage}%)</div>
         </div>
         ${itemsHtml}
       `;

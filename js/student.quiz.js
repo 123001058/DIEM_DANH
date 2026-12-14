@@ -196,8 +196,12 @@
             actionHtml = `<button type="button" class="btn-main quiz-btn-start" onclick="startOrResumeQuiz('${qEscape(r.id)}')">▶ Tiếp tục làm bài</button>`;
           } else {
             const pct = att.total_questions > 0 ? Math.round((att.score * 100) / att.total_questions) : 0;
-            const passCls = pct >= 70 ? 'quiz-chip-ok' : 'quiz-chip-warn';
-            statusHtml = `<span class="quiz-chip ${passCls}">Đã xong: ${att.score}/${att.total_questions} (${pct}%)</span>`;
+            const koFailed = Boolean(att.knockout_failed);
+            const passCls = koFailed ? 'quiz-chip-bad' : (pct >= 70 ? 'quiz-chip-ok' : 'quiz-chip-warn');
+            const labelTxt = koFailed
+              ? `🚩 LIỆT (${att.score}/${att.total_questions} · ${pct}%)`
+              : `Đã xong: ${att.score}/${att.total_questions} (${pct}%)`;
+            statusHtml = `<span class="quiz-chip ${passCls}">${labelTxt}</span>`;
             actionHtml = `<button type="button" class="quiz-btn-outline" onclick="openQuizReviewById('${qEscape(att.id)}')">📖 Xem lại bài &amp; Giải thích</button>`;
           }
 
@@ -224,12 +228,13 @@
     const historyHtml = history.length
       ? history.map(h => {
           const pct = Number(h.percentage || 0);
+          const koFailed = Boolean(h.knockout_failed);
           const chipCls = h.status === 'in_progress'
             ? 'quiz-chip-warn'
-            : (pct >= 70 ? 'quiz-chip-ok' : 'quiz-chip-bad');
+            : ((koFailed || pct < 70) ? 'quiz-chip-bad' : 'quiz-chip-ok');
           const statusLabel = h.status === 'in_progress'
             ? 'Đang làm'
-            : `${h.score}/${h.total_questions} (${pct}%)`;
+            : (koFailed ? `🚩 LIỆT · ${h.score}/${h.total_questions} (${pct}%)` : `${h.score}/${h.total_questions} (${pct}%)`);
           const actionBtn = h.status === 'in_progress'
             ? `<button type="button" class="quiz-link-btn" onclick="startOrResumeQuiz('${qEscape(h.round_id)}')">Làm tiếp →</button>`
             : `<button type="button" class="quiz-link-btn" onclick="openQuizReviewById('${qEscape(h.attempt_id)}')">Xem đáp án</button>`;
@@ -459,8 +464,12 @@
     const navDotsHtml = questions.map((item, i) => {
       const isAnswered = att.answers[item.question_id] !== undefined && att.answers[item.question_id] !== null;
       const isCurrent = i === idx;
-      return `<button type="button" class="quiz-dot ${isCurrent ? 'current' : ''} ${isAnswered ? 'answered' : ''}" onclick="jumpToQuizQuestion(${i})" aria-label="Câu ${i + 1}">${i + 1}</button>`;
+      const isKoDot = Boolean(item.is_knockout);
+      return `<button type="button" class="quiz-dot ${isCurrent ? 'current' : ''} ${isAnswered ? 'answered' : ''} ${isKoDot ? 'knockout' : ''}" onclick="jumpToQuizQuestion(${i})" aria-label="Câu ${i + 1}${isKoDot ? ' (Điểm liệt)' : ''}">${i + 1}</button>`;
     }).join('');
+
+    const isKoQuestion = Boolean(q.is_knockout);
+    const koCountInExam = questions.filter(item => item.is_knockout).length;
 
     const optionsHtml = (q.options || []).map((optText, optIdx) => {
       const isSelected = Number(chosen) === optIdx;
@@ -476,21 +485,25 @@
       <div class="quiz-active-bar">
         <div style="min-width:0">
           <div class="quiz-active-title">${qEscape(att.round_title)}</div>
-          <div class="quiz-active-progress">Đã chọn ${answeredCount}/${questions.length} câu${att.category_filter ? ` · 🏷️ ${qEscape(att.category_filter)}` : ''}</div>
+          <div class="quiz-active-progress">Đã chọn ${answeredCount}/${questions.length} câu${koCountInExam > 0 ? ` · 🚩 ${koCountInExam} câu điểm liệt` : ''}${att.category_filter ? ` · ${qEscape(att.category_filter)}` : ''}</div>
         </div>
         <div class="quiz-timer-pill" id="quizTimerValue">--:--</div>
       </div>
 
       <div class="quiz-dots-wrap" aria-label="Danh sách câu hỏi">${navDotsHtml}</div>
 
-      <div class="quiz-question-card">
+      <div class="quiz-question-card ${isKoQuestion ? 'is-knockout' : ''}">
         <div class="quiz-question-meta">
-          <span>Câu ${idx + 1}/${questions.length} · ${qEscape(q.code || '')}</span>
+          <span class="quiz-question-meta-left">
+            <span>Câu ${idx + 1}/${questions.length} · ${qEscape(q.code || '')}</span>
+            ${isKoQuestion ? '<span class="quiz-knockout-flag" title="Chọn sai câu này sẽ tính LIỆT cả bài">🚩 Câu điểm liệt</span>' : ''}
+          </span>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <span>${qEscape(q.category || 'Luật Robocon')}</span>
             <button type="button" class="quiz-report-trigger-btn" onclick="openActiveQuestionReport()">🚩 Báo cáo câu sai</button>
           </div>
         </div>
+        ${isKoQuestion ? '<div class="quiz-knockout-note">Lưu ý: Đây là câu hỏi nền tảng bắt buộc (Cờ đỏ). Trả lời sai câu này bài thi sẽ tính LIỆT dù tổng điểm cao.</div>' : ''}
         <div class="quiz-question-text">${qEscape(q.question_text)}</div>
         <!-- Ẩn sơ đồ CAD trong lúc đang làm bài để tránh lộ số liệu kích thước / chữ luật; sơ đồ chỉ hiện sau khi nộp bài (Review) -->
         <div class="quiz-options-list">${optionsHtml}</div>
@@ -505,7 +518,7 @@
       </div>
 
       ${idx < questions.length - 1 ? `
-        <div style="margin-top:10px">
+        <div class="quiz-submit-secondary-wrap">
           <button type="button" class="quiz-btn-outline" style="width:100%" id="quizSubmitBtn" onclick="submitActiveQuiz(false)">Nộp bài ngay (${answeredCount}/${questions.length} câu)</button>
         </div>
       ` : ''}
@@ -614,7 +627,10 @@
     const score = Number(data.score || 0);
     const total = Number(data.total_questions || 0);
     const pct = Number(data.percentage || (total > 0 ? Math.round((score * 100) / total) : 0));
-    const isGood = pct >= 70;
+    const knockoutFailed = Boolean(data.knockout_failed);
+    const knockoutWrong = Number(data.knockout_wrong_count || 0);
+    const isGood = !knockoutFailed && pct >= 70;
+    const bannerCls = knockoutFailed ? 'knockout' : (isGood ? 'pass' : 'fail');
     const letters = ['A', 'B', 'C', 'D'];
     const review = data.review || [];
 
@@ -623,6 +639,7 @@
       const chosen = item.chosen_index;
       const correctIdx = item.correct_display_index;
       const isOk = Boolean(item.is_correct);
+      const isKo = Boolean(item.is_knockout);
 
       const optsHtml = opts.map((optText, i) => {
         let cls = 'quiz-review-opt';
@@ -640,21 +657,28 @@
         return `
           <div class="${cls}">
             <span class="quiz-option-letter">${letters[i] || i + 1}</span>
-            <span style="flex:1">${qEscape(optText)}</span>
+            <span class="quiz-option-text">${qEscape(optText)}</span>
             ${tag ? `<span class="quiz-review-tag">${tag}</span>` : ''}
           </div>
         `;
       }).join('');
 
+      const koTag = isKo
+        ? `<span class="quiz-knockout-flag">${isOk ? '🚩 Câu điểm liệt' : '🚩 SAI CÂU LIỆT'}</span>`
+        : '';
+
       return `
         <div class="quiz-review-card ${isOk ? 'ok' : 'bad'}">
           <div class="quiz-question-meta">
-            <span>Câu ${idx + 1} · ${isOk ? '✅ Đúng' : '❌ Sai'}</span>
+            <span class="quiz-question-meta-left">
+              <span>Câu ${idx + 1} · ${isOk ? '✅ Đúng' : '❌ Sai'}</span>
+              ${koTag}
+            </span>
             <span>${qEscape(item.rule_reference || item.category || '')}</span>
           </div>
-          <div class="quiz-question-text" style="font-size:13.5px;margin-bottom:10px">${qEscape(item.question_text)}</div>
+          <div class="quiz-question-text" style="font-size:14.5px;margin-bottom:12px">${qEscape(item.question_text)}</div>
           ${renderQuizImageBlock(item.image_url, true)}
-          <div style="display:flex;flex-direction:column;gap:6px">${optsHtml}</div>
+          <div style="display:flex;flex-direction:column;gap:7px">${optsHtml}</div>
           ${item.explanation ? `<div class="quiz-explanation">💡 <b>Giải thích:</b> ${qEscape(item.explanation)}${typeof window.renderRoboconRuleChips === 'function' ? window.renderRoboconRuleChips(item.rule_reference) : ''}</div>` : (typeof window.renderRoboconRuleChips === 'function' ? window.renderRoboconRuleChips(item.rule_reference) : '')}
           <div style="display:flex;justify-content:flex-end;margin-top:8px">
             <button type="button" class="quiz-report-trigger-btn" onclick="openReviewQuestionReport(${idx})">🚩 Báo cáo câu này sai / mâu thuẫn luật</button>
@@ -663,16 +687,24 @@
       `;
     }).join('');
 
+    const subMessage = knockoutFailed
+      ? `🚩 KHÔNG ĐẠT (LIỆT): Bạn trả lời sai ${knockoutWrong} câu điểm liệt bắt buộc nên bài thi bị đánh rớt bất kể tỷ lệ phần trăm.`
+      : (isGood
+          ? '🎉 Nắm luật tốt! Không sai câu điểm liệt nào.'
+          : '📘 Cần xem lại các điều luật bên dưới để tránh mất điểm oan trên sân.');
+
     root.innerHTML = `
-      <div class="quiz-score-banner ${isGood ? 'pass' : 'fail'}">
+      <div class="quiz-score-banner ${bannerCls}">
         <div style="font-size:12px;font-weight:700;opacity:0.9">${qEscape(data.round_title || 'Kết quả kiểm tra luật')}</div>
-        <div class="quiz-score-big">${score} / ${total} câu đúng (${pct}%)</div>
-        <div style="font-size:12px;margin-top:4px">${isGood ? '🎉 Nắm luật tốt! Tiếp tục duy trì.' : '📘 Cần xem lại các điều luật bên dưới để tránh mất điểm oan trên sân.'}</div>
+        <div class="quiz-score-big">${knockoutFailed ? `🚩 LIỆT · ` : ''}${score} / ${total} câu đúng (${pct}%)</div>
+        <div style="font-size:12.5px;margin-top:6px;line-height:1.45">${subMessage}</div>
       </div>
 
-      <button type="button" class="btn-main" style="margin-bottom:14px;padding:11px" onclick="backToQuizOverview()">← Quay lại danh sách đợt kiểm tra</button>
+      <div class="quiz-review-back-wrap">
+        <button type="button" class="btn-main" style="width:100%;padding:11px" onclick="backToQuizOverview()">← Quay lại danh sách đợt kiểm tra</button>
+      </div>
 
-      <div style="display:flex;flex-direction:column;gap:12px">${itemsHtml}</div>
+      <div class="quiz-review-list">${itemsHtml}</div>
     `;
   }
 

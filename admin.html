@@ -1793,6 +1793,7 @@
             <button type="button" class="btn btn-secondary btn-sm" id="quizTabTakeBtn" onclick="switchAdminQuizTab('take')">📝 Làm bài kiểm tra</button>
             <button type="button" class="btn btn-secondary btn-sm" id="quizTabBankBtn" onclick="switchAdminQuizTab('bank')">📚 Ngân hàng câu hỏi</button>
             <button type="button" class="btn btn-secondary btn-sm" id="quizTabRulesBtn" onclick="switchAdminQuizTab('rules')">📖 Ngân hàng luật</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="quizTabEssayBtn" onclick="switchAdminQuizTab('essay')">🎤 Tự luận &amp; Vấn đáp</button>
             <button type="button" class="btn btn-secondary btn-sm" id="quizTabReportsBtn" onclick="switchAdminQuizTab('reports')">🚩 Báo cáo câu sai <span id="quizReportsOpenBadge" style="display:none;margin-left:4px;background:#dc2626;color:#fff;border-radius:999px;padding:1px 6px;font-size:11px;font-weight:800;">0</span></button>
             <button type="button" class="btn btn-primary" id="btnOpenNewQuizRound" onclick="openOpenQuizRoundModal()" style="background:#16a34a;">+ Mở đợt kiểm tra ngay</button>
           </div>
@@ -2012,7 +2013,14 @@
         </div>
       </div>
 
-      <!-- TAB 6: BÁO CÁO CÂU HỎI SAI & PHẢN HỒI -->
+      <!-- TAB 6: BỘ CÂU HỎI TỰ LUẬN & VẤN ĐÁP (CHỈ ADMIN XEM ĐÁP ÁN) -->
+      <div id="quizEssayPanel" style="display:none;">
+        <div class="card" style="padding:18px 22px;">
+          <div id="adminEssayBankRoot"></div>
+        </div>
+      </div>
+
+      <!-- TAB 7: BÁO CÁO CÂU HỎI SAI & PHẢN HỒI -->
       <div id="quizReportsPanel" style="display:none;">
         <div class="card" style="padding:18px 22px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
@@ -2876,9 +2884,14 @@
       <label for="quizQExpInput">Giải thích sau khi nộp bài</label>
       <textarea id="quizQExpInput" rows="2" style="width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font:inherit;box-sizing:border-box"></textarea>
     </div>
-    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:14px;cursor:pointer">
-      <input type="checkbox" id="quizQActiveInput" checked> Bật câu hỏi này trong đề thi
-    </label>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer">
+        <input type="checkbox" id="quizQActiveInput" checked> Bật câu hỏi này trong đề thi
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#b91c1c;cursor:pointer">
+        <input type="checkbox" id="quizQKnockoutInput"> 🚩 Câu điểm liệt (cờ đỏ — chọn sai câu này sẽ bị LIỆT cả bài)
+      </label>
+    </div>
     <div class="modal-actions" style="display:flex;justify-content:flex-end;gap:8px;">
       <button type="button" class="btn btn-secondary" onclick="closeQuizQuestionModal()">Huỷ</button>
       <button type="button" class="btn btn-primary" onclick="saveAdminQuizQuestion()">💾 Lưu câu hỏi</button>
@@ -2924,7 +2937,8 @@
 <script src="js/admin/admin.performance.calc.js?v=1"></script>
 <script src="js/admin/admin.performance.js?v=4"></script>
 <script src="js/robocon.rules.js?v=3"></script>
-<script src="js/student.quiz.js?v=8"></script>
-<script src="js/admin/admin.quiz.js?v=7"></script>
+<script src="js/student.quiz.js?v=9"></script>
+<script src="js/admin/robocon.essay.js?v=1"></script>
+<script src="js/admin/admin.quiz.js?v=8"></script>
 </body>
 </html>

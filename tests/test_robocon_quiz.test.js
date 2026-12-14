@@ -21,9 +21,13 @@ function check(name, fn) {
 const bankPath = path.join(root, 'data', 'robocon_2027_quiz_bank.json');
 const bank = JSON.parse(fs.readFileSync(bankPath, 'utf8'));
 
-check('Quiz bank has >= 50 questions', () => {
+check('Quiz bank has 80 V1.1 questions and >= 25 red-flag knockout questions', () => {
   assert(Array.isArray(bank), 'Bank must be an array');
-  assert(bank.length >= 50, `Expected >= 50 questions, got ${bank.length}`);
+  assert.strictEqual(bank.length, 80, `Expected 80 questions, got ${bank.length}`);
+  const koCount = bank.filter(q => q.is_knockout === true).length;
+  assert(koCount >= 25, `Expected >= 25 knockout questions, got ${koCount}`);
+  const teamQ = bank.find(q => q.code === 'RB27-Q61');
+  assert(teamQ && teamQ.is_knockout === true && /3 sinh viên chính thức/i.test(teamQ.question_text + ' ' + teamQ.options.join(' ')), 'Missing RB27-Q61 on-field member count question');
 });
 
 check('Every question has unique code, unique text, 4 distinct non-positional options, valid correct_index, rule_reference & explanation', () => {
@@ -98,15 +102,16 @@ check('Client question sanitizer strips correct_index and option_order', () => {
   assert(!body.includes('explanation'), 'Client payload must NOT include explanation before submit');
 });
 
-check('Seed SQL contains all question codes from JSON bank', () => {
+check('Seed SQL & 80q migration contain all 80 question codes from JSON bank', () => {
+  const mig80 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261214173000_robocon_quiz_v11_80q_and_knockout.sql'), 'utf8');
   for (const q of bank) {
-    assert(seedSql.includes(`'${q.code}'`), `Seed SQL missing ${q.code}`);
+    assert(seedSql.includes(`'${q.code}'`) || mig80.includes(`'${q.code}'`), `SQL migrations missing ${q.code}`);
   }
 });
 
 // 3. JS Syntax & HTML DOM / Routing
 check('JS files pass node --check', () => {
-  for (const rel of ['js/student.quiz.js', 'js/admin/admin.quiz.js', 'js/admin/admin.core.js']) {
+  for (const rel of ['js/student.quiz.js', 'js/admin/admin.quiz.js', 'js/admin/robocon.essay.js', 'js/admin/admin.core.js']) {
     execSync(`node --check "${path.join(root, rel)}"`, { stdio: 'pipe' });
   }
 });
@@ -123,6 +128,7 @@ check('checkin.html inline scripts are syntactically valid and quiz view/nav int
   assert(checkinHtml.includes('id="view-quiz"'), 'Missing #view-quiz in checkin.html');
   assert(checkinHtml.includes('id="studentQuizRoot"'), 'Missing #studentQuizRoot in checkin.html');
   assert(/src="js\/student\.quiz\.js\?v=\d+"/.test(checkinHtml), 'Missing student.quiz.js?v=... script tag');
+  assert(!checkinHtml.includes('robocon.essay.js'), 'Student checkin.html must NOT load admin-only robocon.essay.js');
   assert(checkinHtml.includes('initStudentQuizView'), 'Missing initStudentQuizView hook in switchStudentView');
   assert(!/2 đợt cố định|Thứ 2\s*[–-]\s*4|Thứ 5\s*[–-]\s*CN/i.test(checkinHtml), 'checkin.html must not contain legacy weekly fixed round copy');
 });
@@ -196,6 +202,25 @@ check('Field diagram images exist on disk for all image_url entries (>= 15 quest
   const clientFn = mig4.match(/CREATE OR REPLACE FUNCTION public\._robocon_quiz_build_client_questions[\s\S]*?\$\$;/);
   assert(clientFn && clientFn[0].includes("'image_url'"), '_robocon_quiz_build_client_questions must include image_url');
   assert(!clientFn[0].includes('correct_index') && !clientFn[0].includes('option_order'), '_robocon_quiz_build_client_questions must NOT expose correct_index or option_order');
+});
+
+check('Knockout & 80Q migration 20261214173000 secures client payload and updates admin/student UI', () => {
+  const mig5 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261214173000_robocon_quiz_v11_80q_and_knockout.sql'), 'utf8');
+  assert(mig5.includes('ADD COLUMN IF NOT EXISTS is_knockout boolean'), 'Missing is_knockout column');
+  assert(mig5.includes('ADD COLUMN IF NOT EXISTS knockout_failed boolean'), 'Missing knockout_failed column');
+  const clientFn = mig5.match(/CREATE OR REPLACE FUNCTION public\._robocon_quiz_build_client_questions[\s\S]*?\$\$;/);
+  assert(clientFn && clientFn[0].includes("'is_knockout'"), '_robocon_quiz_build_client_questions must include is_knockout');
+  assert(!clientFn[0].includes('correct_index') && !clientFn[0].includes('option_order') && !clientFn[0].includes('explanation'), 'Client payload must NOT leak answers');
+  const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const adminQuizJs = fs.readFileSync(path.join(root, 'js/admin/admin.quiz.js'), 'utf8');
+  const studentQuizJs = fs.readFileSync(path.join(root, 'js/student.quiz.js'), 'utf8');
+  assert(adminHtml.includes('id="quizTabEssayBtn"') && adminHtml.includes('id="quizQKnockoutInput"'), 'Missing essay tab or knockout checkbox in admin.html');
+  assert(adminHtml.includes('robocon.essay.js'), 'admin.html must load robocon.essay.js');
+  assert(adminQuizJs.includes('mountRoboconEssayBank') && adminQuizJs.includes('p_is_knockout'), 'admin.quiz.js missing essay mount or p_is_knockout');
+  assert(studentQuizJs.includes('quiz-knockout-flag') && studentQuizJs.includes('knockout_failed'), 'student.quiz.js missing knockout UI handling');
+  const essayJs = fs.readFileSync(path.join(root, 'js/admin/robocon.essay.js'), 'utf8');
+  const tlMatches = essayJs.match(/id:\s*'TL-\d+'/g) || [];
+  assert(tlMatches.length >= 20, `Expected >= 20 essay questions, got ${tlMatches.length}`);
 });
 
 // 4. Frozen features guard

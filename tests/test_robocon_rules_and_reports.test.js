@@ -90,8 +90,9 @@ check('Search engine: filter "conflicts" only returns rules with conflicts/excep
 
 // 4. Quiz Bank V1.1 audit assertions
 const quizBank = JSON.parse(fs.readFileSync(path.join(root, 'data', 'robocon_2027_quiz_bank.json'), 'utf8'));
-check('Quiz Bank V1.1 Quality Gate: 60 questions, ratio <= 1.50, balanced correct_index, explicit CAD diagrams, Q35 Mustika exception', () => {
-  assert.strictEqual(quizBank.length, 60, `Expected 60 questions, got ${quizBank.length}`);
+check('Quiz Bank V1.1 Quality Gate: 80 questions, knockout flags, ratio <= 1.50, balanced correct_index, explicit CAD diagrams, Q35 Mustika exception', () => {
+  assert.strictEqual(quizBank.length, 80, `Expected 80 questions, got ${quizBank.length}`);
+  assert(quizBank.filter(q => q.is_knockout === true).length >= 25, 'Expected >= 25 knockout questions');
   const cats = {};
   let diagramCount = 0;
   let streak = 1;
@@ -159,8 +160,10 @@ check('admin.html & checkin.html wire Rules Bank + Question Reports + cache-bust
   assert(adminHtml.includes('id="adminQuizReportsList"'), 'admin.html missing adminQuizReportsList');
   assert(checkinHtml.includes('css/robocon.rules.css?v=1'), 'checkin.html missing robocon.rules.css');
   assert(checkinHtml.includes('js/robocon.rules.js?v=3'), 'checkin.html missing robocon.rules.js?v=3');
-  assert(checkinHtml.includes('js/student.quiz.js?v=8'), 'checkin.html missing student.quiz.js?v=8');
-  assert(adminHtml.includes('js/student.quiz.js?v=8'), 'admin.html missing student.quiz.js?v=8');
+  assert(checkinHtml.includes('js/student.quiz.js?v=9'), 'checkin.html missing student.quiz.js?v=9');
+  assert(adminHtml.includes('js/student.quiz.js?v=9'), 'admin.html missing student.quiz.js?v=9');
+  assert(adminHtml.includes('js/admin/robocon.essay.js?v=1'), 'admin.html missing robocon.essay.js?v=1');
+  assert(adminHtml.includes('js/admin/admin.quiz.js?v=8'), 'admin.html missing admin.quiz.js?v=8');
   const studentQuizJs = fs.readFileSync(path.join(root, 'js', 'student.quiz.js'), 'utf8');
   assert(!studentQuizJs.includes('renderQuizImageBlock(q.image_url, false)'), 'Active quiz attempt must NOT render CAD diagrams (prevents leaking dimensions/rules)');
   assert(studentQuizJs.includes('renderQuizImageBlock(item.image_url, true)'), 'Post-submit quiz review must still render CAD diagrams');
