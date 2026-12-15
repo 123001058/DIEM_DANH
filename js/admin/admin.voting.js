@@ -10,6 +10,8 @@
     selectedRoundId: null,
     rounds: [],
     selectedRound: null,
+    students: [],
+    selectedCandMssvs: new Set(),
     leaderboard: [],
     voters: [],
     diligence: [],
@@ -72,6 +74,7 @@
       voteAdminState.selectedRoundId = data.selected_round_id || null;
       voteAdminState.selectedRound = data.selected_round || null;
       voteAdminState.rounds = data.rounds || [];
+      voteAdminState.students = data.students || [];
       voteAdminState.leaderboard = data.leaderboard || [];
       voteAdminState.voters = data.voters || [];
       voteAdminState.diligence = data.diligence || [];
@@ -124,8 +127,11 @@
     const cur = voteAdminState.selectedRound;
     if (cur) {
       if (metaEl) {
+        const candCount = Array.isArray(cur.candidate_mssvs) && cur.candidate_mssvs.length
+          ? `${cur.candidate_mssvs.length} ứng viên`
+          : 'Tất cả thành viên';
         metaEl.innerHTML = `
-          <span class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:700">🏆 Top ${Number(cur.top_n)} ra sân</span>
+          <span class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:700">🏆 Lấy Top ${Number(cur.top_n)} / ${candCount}</span>
           <span class="badge" style="background:${cur.allow_self_vote ? '#dcfce7' : '#f1f5f9'};color:${cur.allow_self_vote ? '#15803d' : '#475569'};font-weight:700">${cur.allow_self_vote ? '✅ Được tự bầu' : '🚫 Không tự bầu'}</span>
           <span>Mở: ${vaFmtDate(cur.opens_at)} → Hạn: ${vaFmtDate(cur.closes_at)}</span>
           <span>Trạng thái: <b>${cur.is_open ? 'Đang mở' : 'Đã đóng'}</b> · <b>${cur.is_published ? 'Đã công bố SV' : 'Đang ẩn với SV'}</b></span>
@@ -333,6 +339,60 @@
     initAdminVotingView(voteAdminState.selectedRoundId, f, t);
   }
 
+  function getVoteCandScope() {
+    const el = document.querySelector('input[name="voteCandScope"]:checked');
+    return el ? el.value : 'all';
+  }
+
+  function onVoteCandidateScopeChanged() {
+    const scope = getVoteCandScope();
+    const wrap = document.getElementById('voteCandPickerWrap');
+    if (wrap) wrap.style.display = scope === 'custom' ? 'block' : 'none';
+    if (scope === 'custom') renderVoteCandPickerList();
+  }
+
+  function renderVoteCandPickerList() {
+    const listEl = document.getElementById('voteCandPickerList');
+    const countEl = document.getElementById('voteCandCount');
+    if (countEl) countEl.textContent = `Đã chọn: ${voteAdminState.selectedCandMssvs.size} ứng viên`;
+    if (!listEl) return;
+
+    const q = (document.getElementById('voteCandSearch')?.value || '').trim().toLowerCase();
+    const list = (voteAdminState.students || []).filter(s => !q || `${s.name} ${s.mssv}`.toLowerCase().includes(q));
+    if (!list.length) {
+      listEl.innerHTML = '<div style="padding:10px;text-align:center;font-size:12px;color:var(--muted)">Không có thành viên phù hợp.</div>';
+      return;
+    }
+
+    listEl.innerHTML = list.map(s => {
+      const checked = voteAdminState.selectedCandMssvs.has(s.mssv) ? 'checked' : '';
+      return `
+        <label style="display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:12.5px;">
+          <input type="checkbox" value="${vaEscape(s.mssv)}" ${checked} onchange="toggleVoteCand('${vaEscape(s.mssv)}', this.checked)">
+          <span style="font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${vaEscape(s.name)}</span>
+          <code style="font-size:11.5px;color:var(--muted);">${vaEscape(s.mssv)}</code>
+        </label>
+      `;
+    }).join('');
+  }
+
+  function toggleVoteCand(mssv, checked) {
+    if (!mssv) return;
+    if (checked) voteAdminState.selectedCandMssvs.add(mssv);
+    else voteAdminState.selectedCandMssvs.delete(mssv);
+    const countEl = document.getElementById('voteCandCount');
+    if (countEl) countEl.textContent = `Đã chọn: ${voteAdminState.selectedCandMssvs.size} ứng viên`;
+  }
+
+  function selectAllVoteCandidates(selectAll) {
+    if (selectAll) {
+      for (const s of (voteAdminState.students || [])) voteAdminState.selectedCandMssvs.add(s.mssv);
+    } else {
+      voteAdminState.selectedCandMssvs.clear();
+    }
+    renderVoteCandPickerList();
+  }
+
   function openCreateVoteRoundModal() {
     const m = document.getElementById('votingCreateModal');
     const titleEl = document.getElementById('voteNewTitle');
@@ -340,16 +400,19 @@
     const topNEl = document.getElementById('voteNewTopN');
     const hoursEl = document.getElementById('voteNewHours');
     const selfEl = document.getElementById('voteNewAllowSelf');
-    const fromEl = document.getElementById('voteNewDilFrom');
-    const toEl = document.getElementById('voteNewDilTo');
+    const searchEl = document.getElementById('voteCandSearch');
+    const allRadio = document.querySelector('input[name="voteCandScope"][value="all"]');
 
     if (titleEl) titleEl.value = '';
-    if (descEl) descEl.value = 'Mỗi thành viên bầu chọn 1 người xứng đáng ra sân thi đấu (được tự bầu cho bản thân). Chốt Top 8 cao phiếu nhất.';
+    if (descEl) descEl.value = 'Mỗi thành viên bầu chọn 1 người (được tự bầu cho bản thân). Lấy Top 8 người có số phiếu bầu cao nhất từ #1 đổ xuống.';
     if (topNEl) topNEl.value = '8';
     if (hoursEl) hoursEl.value = '24';
     if (selfEl) selfEl.checked = true;
-    if (fromEl && voteAdminState.diligenceFrom) fromEl.value = voteAdminState.diligenceFrom;
-    if (toEl && voteAdminState.diligenceTo) toEl.value = voteAdminState.diligenceTo;
+    if (searchEl) searchEl.value = '';
+    if (allRadio) allRadio.checked = true;
+    voteAdminState.selectedCandMssvs = new Set();
+    onVoteCandidateScopeChanged();
+    renderVoteCandPickerList();
     if (m) m.classList.add('show');
   }
 
@@ -363,8 +426,13 @@
     const topN = parseInt(document.getElementById('voteNewTopN')?.value || '8', 10);
     const hours = parseInt(document.getElementById('voteNewHours')?.value || '24', 10);
     const allowSelf = Boolean(document.getElementById('voteNewAllowSelf')?.checked);
-    const dilFrom = document.getElementById('voteNewDilFrom')?.value || null;
-    const dilTo = document.getElementById('voteNewDilTo')?.value || null;
+    const scope = getVoteCandScope();
+    const candMssvs = scope === 'custom' ? Array.from(voteAdminState.selectedCandMssvs) : null;
+
+    if (scope === 'custom' && (!candMssvs || candMssvs.length < 2)) {
+      vaToast('Chưa đủ ứng viên', 'Vui lòng chọn ít nhất 2 ứng viên (VD: 10 người để bầu lấy 8).', 'warning');
+      return;
+    }
 
     try {
       const { data, error } = await supabase.rpc('admin_create_vote_round', {
@@ -373,8 +441,7 @@
         p_top_n: topN,
         p_hours_open: hours,
         p_allow_self_vote: allowSelf,
-        p_diligence_from: dilFrom,
-        p_diligence_to: dilTo
+        p_candidate_mssvs: candMssvs
       });
       if (error) throw error;
       if (!data?.ok) throw new Error(data?.message || 'Không mở được đợt bầu chọn.');
@@ -472,6 +539,10 @@
   window.onAdminVoteRoundChanged = onAdminVoteRoundChanged;
   window.filterAdminVoters = filterAdminVoters;
   window.reloadAdminDiligenceRange = reloadAdminDiligenceRange;
+  window.onVoteCandidateScopeChanged = onVoteCandidateScopeChanged;
+  window.renderVoteCandPickerList = renderVoteCandPickerList;
+  window.toggleVoteCand = toggleVoteCand;
+  window.selectAllVoteCandidates = selectAllVoteCandidates;
   window.openCreateVoteRoundModal = openCreateVoteRoundModal;
   window.closeCreateVoteRoundModal = closeCreateVoteRoundModal;
   window.submitCreateVoteRound = submitCreateVoteRound;

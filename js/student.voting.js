@@ -81,49 +81,28 @@
 
   function renderPublishedSection(r) {
     const lb = Array.isArray(r.leaderboard) ? r.leaderboard : [];
-    const dil = Array.isArray(r.diligence) ? r.diligence : [];
-    const topList = lb.filter(x => x.is_top_n);
     const hasTie = lb.some(x => x.is_tie_at_cutoff);
-    const mostDiligent = dil[0] || null;
 
-    const topHtml = topList.length
-      ? topList.map(item => `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid ${item.is_tie_at_cutoff ? '#f59e0b' : 'var(--border)'};">
+    const rowsHtml = lb.length
+      ? lb.map(item => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:${item.is_top_n ? 'rgba(22,163,74,0.06)' : 'var(--surface)'};border:1px solid ${item.is_tie_at_cutoff ? '#f59e0b' : (item.is_top_n ? '#86efac' : 'var(--border)')};">
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;font-size:12px;font-weight:800;background:${item.rank <= 3 ? '#fef3c7' : '#e0f2fe'};color:${item.rank <= 3 ? '#b45309' : '#0369a1'};flex:none;">#${item.rank}</span>
+              <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;font-size:12px;font-weight:800;background:${item.is_top_n ? (item.rank <= 3 ? '#fef3c7' : '#dcfce7') : '#f1f5f9'};color:${item.is_top_n ? (item.rank <= 3 ? '#b45309' : '#15803d') : '#64748b'};flex:none;">#${item.rank}</span>
               <div style="min-width:0;">
-                <div style="font-weight:800;font-size:13.5px;color:var(--text);">${vEscape(item.name)}</div>
+                <div style="font-weight:800;font-size:13.5px;color:var(--text);">${vEscape(item.name)}${item.is_top_n ? ' <span style="font-size:11px;color:#15803d;font-weight:800;">🏆 Top ' + Number(r.top_n) + '</span>' : ''}</div>
                 <div style="font-size:11.5px;color:var(--muted);"><code>${vEscape(item.mssv)}</code></div>
               </div>
             </div>
-            <span style="font-size:13px;font-weight:800;color:#15803d;background:#dcfce7;padding:4px 10px;border-radius:999px;white-space:nowrap;">${item.vote_count} phiếu</span>
+            <span style="font-size:13px;font-weight:800;color:${item.is_top_n ? '#15803d' : '#475569'};background:${item.is_top_n ? '#dcfce7' : '#f1f5f9'};padding:4px 10px;border-radius:999px;white-space:nowrap;">${item.vote_count} phiếu</span>
           </div>
         `).join('')
       : '<div style="font-size:12.5px;color:var(--muted);">Chưa có phiếu bầu nào.</div>';
 
-    const diligenceHtml = mostDiligent
-      ? `
-        <div style="margin-top:14px;padding:14px;border-radius:12px;background:linear-gradient(135deg,rgba(245,158,11,0.12),rgba(16,185,129,0.08));border:1px solid rgba(245,158,11,0.35);">
-          <div style="font-size:12px;font-weight:800;color:#b45309;margin-bottom:6px;">🌟 THÀNH VIÊN CHUYÊN CẦN NHẤT (TÍNH TỰ ĐỘNG TỪ ĐIỂM DANH)</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <div>
-              <div style="font-size:16px;font-weight:900;color:var(--text);">${vEscape(mostDiligent.name)} <code style="font-size:12px;font-weight:700;color:var(--muted);">${vEscape(mostDiligent.mssv)}</code></div>
-              <div style="font-size:12px;color:var(--muted);margin-top:3px;">
-                Có mặt: <b>${mostDiligent.present_count}</b> · Đi muộn: <b>${mostDiligent.late_count}</b> · Vắng K.phép: <b>${mostDiligent.unexcused_count}</b> · Phạt: <b>${vFmtVnd(mostDiligent.total_fine_vnd)}</b>
-              </div>
-            </div>
-            <span style="padding:4px 10px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:800;">🏆 Hạng #1 Chuyên cần</span>
-          </div>
-        </div>
-      `
-      : '';
-
     return `
       <div style="margin-top:14px;padding:14px;border-radius:12px;background:var(--surface-2, #f8fafc);border:1px solid var(--border);">
-        <div style="font-size:13px;font-weight:800;color:var(--primary);margin-bottom:10px;">🏆 KẾT QUẢ CÔNG BỐ — TOP ${Number(r.top_n)} THÀNH VIÊN RA SÂN THI ĐẤU</div>
-        ${hasTie ? '<div style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:700;">⚠️ Có tình huống hòa phiếu ngay mốc Top ' + Number(r.top_n) + ' — Admin sẽ quyết định theo tiêu chí phụ.</div>' : ''}
-        <div style="display:grid;gap:8px;">${topHtml}</div>
-        ${diligenceHtml}
+        <div style="font-size:13px;font-weight:800;color:var(--primary);margin-bottom:10px;">🏆 KẾT QUẢ BẦU CHỌN — LẤY TOP ${Number(r.top_n)} PHIẾU CAO NHẤT</div>
+        ${hasTie ? '<div style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:700;">⚠️ Có tình huống hòa phiếu ngay mốc Top ' + Number(r.top_n) + ' — Admin sẽ quyết định.</div>' : ''}
+        <div style="display:grid;gap:8px;">${rowsHtml}</div>
       </div>
     `;
   }
@@ -155,7 +134,8 @@
     root.innerHTML = rounds.map(r => {
       const searchVal = (voteState.searchByRound[r.id] || '').trim().toLowerCase();
       const selectedMssv = voteState.selectedByRound[r.id] || (r.my_vote ? r.my_vote.candidate_mssv : '');
-      const eligibleCandidates = candidates.filter(c => {
+      const roundCandidates = Array.isArray(r.candidates) && r.candidates.length ? r.candidates : candidates;
+      const eligibleCandidates = roundCandidates.filter(c => {
         if (!r.allow_self_vote && c.mssv === myMssv) return false;
         if (searchVal) {
           return `${c.name} ${c.mssv}`.toLowerCase().includes(searchVal);
@@ -221,7 +201,7 @@
           </div>
           <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px;">
             <span>👥 Đã bầu: <b>${Number(r.voted_count || 0)}/${Number(r.eligible_count || 0)}</b></span>
-            <span>🏆 Chọn: <b>Top ${Number(r.top_n)}</b></span>
+            <span>🏆 Lấy: <b>Top ${Number(r.top_n)}</b> / <b>${roundCandidates.length} ứng viên</b></span>
             <span>⏰ Hạn chốt: <b>${vFmtDate(r.closes_at)}</b></span>
           </div>
           ${myVoteBanner}

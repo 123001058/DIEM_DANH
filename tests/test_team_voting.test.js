@@ -50,19 +50,21 @@ check('checkin.html integrates student voting view cleanly without loading admin
   assert(checkinHtml.includes('id="snav-voting"'), 'Missing #snav-voting');
   assert(checkinHtml.includes('id="view-voting"'), 'Missing #view-voting');
   assert(checkinHtml.includes('id="studentVotingRoot"'), 'Missing #studentVotingRoot');
-  assert(checkinHtml.includes('js/student.voting.js?v=1'), 'Missing student.voting.js?v=1');
+  assert(checkinHtml.includes('js/student.voting.js?v=2'), 'Missing student.voting.js?v=2');
   assert(!checkinHtml.includes('admin.voting.js'), 'checkin.html must NOT load admin.voting.js');
 });
 
-check('admin.html & admin.core.js integrate admin voting & diligence view', () => {
+check('admin.html & admin.core.js integrate admin voting & candidate picker', () => {
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   const adminCore = fs.readFileSync(path.join(root, 'js/admin/admin.core.js'), 'utf8');
+  const mig2 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261215185500_voting_candidate_list_pure_votes.sql'), 'utf8');
   assert(adminHtml.includes('id="nav-voting"'), 'Missing #nav-voting');
   assert(adminHtml.includes('id="view-voting"'), 'Missing #view-voting');
   assert(adminHtml.includes('id="votingCreateModal"'), 'Missing #votingCreateModal');
-  assert(adminHtml.includes('id="voteDiligenceSpotlight"'), 'Missing #voteDiligenceSpotlight');
-  assert(adminHtml.includes('js/admin/admin.voting.js?v=1'), 'Missing admin.voting.js?v=1');
+  assert(adminHtml.includes('id="voteCandPickerWrap"'), 'Missing #voteCandPickerWrap');
+  assert(adminHtml.includes('js/admin/admin.voting.js?v=2'), 'Missing admin.voting.js?v=2');
   assert(adminCore.includes('initAdminVotingView'), 'Missing initAdminVotingView in admin.core.js');
+  assert(mig2.includes('ADD COLUMN IF NOT EXISTS candidate_mssvs text[] DEFAULT NULL'), 'Missing candidate_mssvs column');
 });
 
 console.log(`\nTotal voting checks passed: ${passed}`);

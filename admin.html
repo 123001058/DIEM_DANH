@@ -3181,9 +3181,9 @@
       <label for="voteNewDesc">Mô tả / Hướng dẫn ngắn</label>
       <textarea id="voteNewDesc" rows="2" style="width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font:inherit;box-sizing:border-box"></textarea>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
       <div class="form-field">
-        <label for="voteNewTopN">Số suất lấy (Top N)</label>
+        <label for="voteNewTopN">Số người lấy (Top N cao phiếu nhất)</label>
         <input type="number" id="voteNewTopN" value="8" min="1" max="30">
       </div>
       <div class="form-field">
@@ -3191,14 +3191,28 @@
         <input type="number" id="voteNewHours" value="24" min="1" max="720">
       </div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
-      <div class="form-field">
-        <label for="voteNewDilFrom">Tính chuyên cần từ ngày</label>
-        <input type="date" id="voteNewDilFrom">
+    <div class="form-field" style="margin-bottom:12px">
+      <label style="display:block;margin-bottom:6px;">Danh sách ứng viên để sinh viên bầu</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;font-weight:600;padding:6px 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);">
+          <input type="radio" name="voteCandScope" value="all" checked onchange="onVoteCandidateScopeChanged()">
+          <span>👥 Tất cả thành viên</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;font-weight:600;padding:6px 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);">
+          <input type="radio" name="voteCandScope" value="custom" onchange="onVoteCandidateScopeChanged()">
+          <span>🎯 Chọn danh sách ứng viên (VD: 10 người)</span>
+        </label>
       </div>
-      <div class="form-field">
-        <label for="voteNewDilTo">Đến ngày</label>
-        <input type="date" id="voteNewDilTo">
+      <div id="voteCandPickerWrap" style="display:none;padding:10px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-2, #f8fafc);">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+          <input type="text" id="voteCandSearch" placeholder="Tìm tên hoặc MSSV..." oninput="renderVoteCandPickerList()" style="flex:1;min-width:150px;padding:6px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;background:var(--surface);color:var(--text);">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="selectAllVoteCandidates(false)">Bỏ chọn hết</button>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">
+          <span>Sinh viên sẽ chỉ bầu trong nhóm ứng viên được tick này.</span>
+          <span id="voteCandCount" style="font-weight:800;color:var(--primary);">Đã chọn: 0 ứng viên</span>
+        </div>
+        <div id="voteCandPickerList" style="max-height:180px;overflow-y:auto;border:1px solid var(--border-strong);border-radius:8px;padding:6px 8px;background:var(--surface);display:grid;gap:4px;"></div>
       </div>
     </div>
     <div style="margin-bottom:14px">
@@ -3230,6 +3244,6 @@
 <script src="js/student.quiz.js?v=10"></script>
 <script src="js/admin/robocon.essay.js?v=3"></script>
 <script src="js/admin/admin.quiz.js?v=10"></script>
-<script src="js/admin/admin.voting.js?v=1"></script>
+<script src="js/admin/admin.voting.js?v=2"></script>
 </body>
 </html>
