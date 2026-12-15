@@ -2924,6 +2924,64 @@
   </div>
 </div>
 
+<!-- Modal Thêm / Sửa Câu Hỏi Tự Luận & Vấn Đáp -->
+<div class="modal-bg" id="quizEssayModal" onclick="if(event.target===this)closeEssayQuestionModal()">
+  <div class="modal" style="max-width:600px;text-align:left;max-height:90vh;overflow-y:auto;">
+    <h3 id="quizEssayModalTitle" style="margin:0 0 12px;font-size:16px">Thêm câu hỏi tự luận / vấn đáp</h3>
+    <input type="hidden" id="quizEditEssayId" value="">
+    <div style="display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:8px;margin-bottom:10px">
+      <div class="form-field">
+        <label for="quizEssayCodeInput">Mã câu</label>
+        <input type="text" id="quizEssayCodeInput" placeholder="Tự sinh TL-26 nếu trống">
+      </div>
+      <div class="form-field">
+        <label for="quizEssayCatInput">Chủ đề</label>
+        <select id="quizEssayCatInput" style="width:100%;padding:8px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);">
+          <option value="Nhân sự &amp; Setup">Nhân sự &amp; Setup</option>
+          <option value="Sân &amp; Cấu kiện">Sân &amp; Cấu kiện</option>
+          <option value="Chuyển giao &amp; Mandate">Chuyển giao &amp; Mandate</option>
+          <option value="Vi phạm &amp; Retry">Vi phạm &amp; Retry</option>
+          <option value="Tính điểm &amp; Hòa">Tính điểm &amp; Hòa</option>
+          <option value="Kỹ thuật &amp; An toàn">Kỹ thuật &amp; An toàn</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="quizEssayLevelInput">Mức độ</label>
+        <select id="quizEssayLevelInput" style="width:100%;padding:8px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);color:var(--text);">
+          <option value="Cơ bản — Nên hỏi trước">Cơ bản — Nên hỏi trước</option>
+          <option value="Tình huống thực chiến" selected>Tình huống thực chiến</option>
+          <option value="Nâng cao">Nâng cao</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-field" style="margin-bottom:10px">
+      <label for="quizEssayQuestionInput">Nội dung câu hỏi tự luận / vấn đáp *</label>
+      <textarea id="quizEssayQuestionInput" rows="2" placeholder="VD: Khi BR bị Forced Retry trên L2 thì đặt về vùng Retry nào?" style="width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font:inherit;box-sizing:border-box"></textarea>
+    </div>
+    <div class="form-field" style="margin-bottom:10px">
+      <label for="quizEssayKeyPointsInput">Ý chấm điểm nhanh (mỗi dòng 1 ý)</label>
+      <textarea id="quizEssayKeyPointsInput" rows="4" placeholder="- Ý 1...&#10;- Ý 2..." style="width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font:inherit;box-sizing:border-box"></textarea>
+    </div>
+    <div class="form-field" style="margin-bottom:10px">
+      <label for="quizEssayModelAnswerInput">Đáp án mẫu đầy đủ *</label>
+      <textarea id="quizEssayModelAnswerInput" rows="3" placeholder="Trình bày câu trả lời chuẩn đối chiếu Rulebook V1.1..." style="width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font:inherit;box-sizing:border-box"></textarea>
+    </div>
+    <div class="form-field" style="margin-bottom:10px">
+      <label for="quizEssayRuleRefInput">Căn cứ điều luật</label>
+      <input type="text" id="quizEssayRuleRefInput" placeholder="VD: Rulebook V1.1 · Điều 5.3.1, tr. 17">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer">
+        <input type="checkbox" id="quizEssayActiveInput" checked> Đang bật (dùng khi bốc ngẫu nhiên vấn đáp)
+      </label>
+    </div>
+    <div class="modal-actions" style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-secondary" onclick="closeEssayQuestionModal()">Huỷ</button>
+      <button type="button" class="btn btn-primary" onclick="saveAdminEssayQuestion()">💾 Lưu câu hỏi</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Nhập JSON Câu Hỏi -->
 <div class="modal-bg" id="quizImportModal" onclick="if(event.target===this)closeQuizImportModal()">
   <div class="modal" style="max-width:560px;text-align:left">
@@ -2963,7 +3021,7 @@
 <script src="js/admin/admin.performance.js?v=4"></script>
 <script src="js/robocon.rules.js?v=3"></script>
 <script src="js/student.quiz.js?v=10"></script>
-<script src="js/admin/robocon.essay.js?v=1"></script>
-<script src="js/admin/admin.quiz.js?v=9"></script>
+<script src="js/admin/robocon.essay.js?v=2"></script>
+<script src="js/admin/admin.quiz.js?v=10"></script>
 </body>
 </html>

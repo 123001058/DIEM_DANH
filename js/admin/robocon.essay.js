@@ -365,6 +365,9 @@
 
   const essayState = {
     rootId: 'adminEssayBankRoot',
+    items: [],
+    loadedFromDb: false,
+    loading: false,
     category: 'all',
     search: '',
     showAllAnswers: false,
@@ -372,6 +375,36 @@
     spotlightId: 'TL-01',
     spotlightShowAnswer: false
   };
+
+  function normalizeEssayRow(row) {
+    const pts = Array.isArray(row.key_points) ? row.key_points : [];
+    const code = row.code || row.id || '';
+    return {
+      id: code,
+      db_id: row.id && row.code ? row.id : (row.db_id || null),
+      code: code,
+      category: row.category || 'Nhân sự & Setup',
+      level: row.level || 'Tình huống thực chiến',
+      question: row.question || '',
+      key_points: pts,
+      model_answer: row.model_answer || '',
+      rule_ref: row.rule_ref || '',
+      is_active: row.is_active !== false
+    };
+  }
+
+  function getEssayList() {
+    return essayState.items.length ? essayState.items : ESSAY_BANK.map(normalizeEssayRow);
+  }
+
+  function eToast(title, text, type) {
+    const map = { success: 'ok', ok: 'ok', error: 'err', err: 'err', warning: 'warn', warn: 'warn', info: 'info' };
+    if (typeof toast === 'function') {
+      toast(map[type] || 'info', title, text);
+    } else {
+      alert(`${title}: ${text}`);
+    }
+  }
 
   function eEscape(str) {
     if (typeof escapeHtml === 'function') return escapeHtml(str);
@@ -385,7 +418,7 @@
 
   function getFilteredEssays() {
     const q = (essayState.search || '').trim().toLowerCase();
-    return ESSAY_BANK.filter(item => {
+    return getEssayList().filter(item => {
       if (essayState.category !== 'all' && item.category !== essayState.category) return false;
       if (q) {
         const hay = `${item.id} ${item.category} ${item.level} ${item.question} ${item.model_answer} ${item.rule_ref}`.toLowerCase();
@@ -403,21 +436,34 @@
       ? 'background:#dcfce7;color:#15803d'
       : (item.level.startsWith('Nâng cao') ? 'background:#ede9fe;color:#6d28d9' : 'background:#fef3c7;color:#b45309');
 
+    const inactiveTag = item.is_active === false
+      ? '<span class="badge" style="background:#f1f5f9;color:#64748b;">Đang ẩn</span>'
+      : '';
+
     const pointsHtml = (item.key_points || []).map(pt =>
       `<li style="margin-bottom:4px;line-height:1.5">${eEscape(pt)}</li>`
     ).join('');
 
+    const crudBtns = !isSpotlight && essayState.loadedFromDb && item.db_id
+      ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openEssayQuestionModal('${eEscape(item.id)}')">✏️ Sửa</button>
+         <button type="button" class="btn btn-secondary btn-sm" style="color:var(--err)" onclick="deleteAdminEssayQuestion('${eEscape(item.db_id)}', '${eEscape(item.code)}')">🗑️ Xóa</button>`
+      : '';
+
     return `
-      <article style="padding:16px 18px;border:1px solid ${isSpotlight ? '#2563eb' : 'var(--border)'};border-left:4px solid ${isSpotlight ? '#2563eb' : 'var(--primary)'};border-radius:12px;background:${isSpotlight ? 'var(--surface)' : 'var(--surface)'};text-align:left;">
+      <article style="padding:16px 18px;border:1px solid ${isSpotlight ? '#2563eb' : 'var(--border)'};border-left:4px solid ${isSpotlight ? '#2563eb' : 'var(--primary)'};border-radius:12px;background:var(--surface);text-align:left;${item.is_active === false ? 'opacity:0.75;' : ''}">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border);">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <code style="font-weight:800;font-size:12px;padding:2px 7px;border-radius:6px;background:var(--surface-2);color:var(--text);">${eEscape(item.id)}</code>
             <span class="badge" style="background:var(--surface-2);color:var(--text);">${eEscape(item.category)}</span>
             <span class="badge" style="${levelColor}">${eEscape(item.level)}</span>
+            ${inactiveTag}
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="${isSpotlight ? 'toggleSpotlightEssayAnswer()' : `toggleEssayAnswer('${eEscape(item.id)}')`}">
-            ${isShown ? '🙈 Ẩn đáp án' : '👁️ Xem đáp án chuẩn'}
-          </button>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="${isSpotlight ? 'toggleSpotlightEssayAnswer()' : `toggleEssayAnswer('${eEscape(item.id)}')`}">
+              ${isShown ? '🙈 Ẩn đáp án' : '👁️ Xem đáp án chuẩn'}
+            </button>
+            ${crudBtns}
+          </div>
         </div>
 
         <div style="font-size:15px;font-weight:700;color:var(--text);line-height:1.58;overflow-wrap:break-word;margin-bottom:${isShown ? '12px' : '0'};">
@@ -443,41 +489,45 @@
     const root = document.getElementById(essayState.rootId);
     if (!root) return;
 
-    const cats = Array.from(new Set(ESSAY_BANK.map(x => x.category)));
+    const list = getEssayList();
+    const cats = Array.from(new Set(list.map(x => x.category).filter(Boolean)));
     const filtered = getFilteredEssays();
-    const spotlightItem = ESSAY_BANK.find(x => x.id === essayState.spotlightId) || ESSAY_BANK[0];
+    const spotlightItem = list.find(x => x.id === essayState.spotlightId) || list[0];
 
     root.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
         <div>
-          <h3 style="font-size:15px;font-weight:800;margin:0;color:var(--text);">🎤 Bộ ${ESSAY_BANK.length} câu hỏi Tự luận &amp; Vấn đáp (kèm Đáp án chuẩn V1.1)</h3>
-          <div style="font-size:12px;color:var(--muted);margin-top:3px;">Chỉ hiển thị trong giao diện Admin để đội trưởng bốc câu hỏi miệng trực tiếp hoặc ôn tập nhóm.</div>
+          <h3 style="font-size:15px;font-weight:800;margin:0;color:var(--text);">🎤 Bộ ${list.length} câu hỏi Tự luận &amp; Vấn đáp (kèm Đáp án chuẩn V1.1)</h3>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">Chỉ hiển thị trong giao diện Admin để đội trưởng bốc câu hỏi miệng trực tiếp hoặc thêm/sửa/xóa bộ câu vấn đáp.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="pickRandomEssayQuestion()">🎲 Bốc ngẫu nhiên 1 câu để hỏi</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openEssayQuestionModal()">+ Thêm câu tự luận</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="pickRandomEssayQuestion()">🎲 Bốc ngẫu nhiên 1 câu để hỏi</button>
           <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAllEssayAnswers()">
             ${essayState.showAllAnswers ? '🙈 Ẩn tất cả đáp án' : '👁️ Hiện tất cả đáp án'}
           </button>
         </div>
       </div>
 
-      <div style="margin-bottom:16px;padding:12px;border-radius:12px;background:rgba(37,99,235,0.05);border:1px dashed rgba(37,99,235,0.35);">
-        <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-          <span>🎯 CÂU HỎI ĐANG CHỌN ĐỂ HỎI VẤN ĐÁP</span>
-          <span style="font-weight:600;color:var(--muted);">Bấm "Bốc ngẫu nhiên" để đổi câu khác</span>
+      ${spotlightItem ? `
+        <div style="margin-bottom:16px;padding:12px;border-radius:12px;background:rgba(37,99,235,0.05);border:1px dashed rgba(37,99,235,0.35);">
+          <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <span>🎯 CÂU HỎI ĐANG CHỌN ĐỂ HỎI VẤN ĐÁP</span>
+            <span style="font-weight:600;color:var(--muted);">Bấm "Bốc ngẫu nhiên" để đổi câu khác</span>
+          </div>
+          ${renderEssayCardHtml(spotlightItem, true)}
         </div>
-        ${renderEssayCardHtml(spotlightItem, true)}
-      </div>
+      ` : ''}
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
         <select id="essayCategorySelect" onchange="filterRoboconEssayBank()" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;font-weight:600;background:var(--surface);color:var(--text);">
-          <option value="all" ${essayState.category === 'all' ? 'selected' : ''}>Tất cả chủ đề (${ESSAY_BANK.length})</option>
+          <option value="all" ${essayState.category === 'all' ? 'selected' : ''}>Tất cả chủ đề (${list.length})</option>
           ${cats.map(c => `<option value="${eEscape(c)}" ${essayState.category === c ? 'selected' : ''}>${eEscape(c)}</option>`).join('')}
         </select>
         <div class="search-wrap" style="flex:1;min-width:200px;">
           <input type="text" id="essaySearchInput" value="${eEscape(essayState.search)}" placeholder="Tìm nhanh từ khóa (vd: Pit Crew, Mustika, Failure, 60 kg...)" oninput="filterRoboconEssayBank()">
         </div>
-        <span style="font-size:12px;color:var(--muted);font-weight:600;">Hiển thị ${filtered.length}/${ESSAY_BANK.length} câu</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:600;">Hiển thị ${filtered.length}/${list.length} câu</span>
       </div>
 
       <div style="display:flex;flex-direction:column;gap:12px;">
@@ -486,9 +536,124 @@
     `;
   }
 
+  async function loadEssayBankFromDb(force) {
+    if (essayState.loading) return;
+    if (essayState.loadedFromDb && !force) {
+      renderEssayBank();
+      return;
+    }
+    essayState.loading = true;
+    try {
+      if (typeof supabase !== 'undefined' && supabase?.rpc) {
+        const { data, error } = await supabase.rpc('admin_list_essay_questions');
+        if (error) throw error;
+        if (!data?.ok) throw new Error(data?.message || 'Không tải được ngân hàng tự luận.');
+        essayState.items = (data.items || []).map(normalizeEssayRow);
+        essayState.loadedFromDb = true;
+      } else {
+        essayState.items = ESSAY_BANK.map(normalizeEssayRow);
+      }
+    } catch (err) {
+      if (!essayState.items.length) {
+        essayState.items = ESSAY_BANK.map(normalizeEssayRow);
+      }
+      eToast('Lưu ý ngân hàng tự luận', err.message || 'Đang dùng dữ liệu mặc định.', 'warning');
+    } finally {
+      essayState.loading = false;
+      renderEssayBank();
+    }
+  }
+
   function mountRoboconEssayBank(rootId) {
     if (rootId) essayState.rootId = rootId;
     renderEssayBank();
+    loadEssayBankFromDb(false);
+  }
+
+  function openEssayQuestionModal(idOrCode) {
+    const list = getEssayList();
+    const item = idOrCode ? list.find(x => x.id === idOrCode || x.db_id === idOrCode) : null;
+    const modal = document.getElementById('quizEssayModal');
+    if (!modal) return;
+
+    document.getElementById('quizEditEssayId').value = item && item.db_id ? item.db_id : '';
+    document.getElementById('quizEssayCodeInput').value = item ? item.code : '';
+    document.getElementById('quizEssayCatInput').value = item ? item.category : 'Nhân sự & Setup';
+    document.getElementById('quizEssayLevelInput').value = item ? item.level : 'Tình huống thực chiến';
+    document.getElementById('quizEssayQuestionInput').value = item ? item.question : '';
+    document.getElementById('quizEssayKeyPointsInput').value = item && Array.isArray(item.key_points) ? item.key_points.join('\n') : '';
+    document.getElementById('quizEssayModelAnswerInput').value = item ? item.model_answer : '';
+    document.getElementById('quizEssayRuleRefInput').value = item ? item.rule_ref : '';
+    document.getElementById('quizEssayActiveInput').checked = item ? item.is_active !== false : true;
+    document.getElementById('quizEssayModalTitle').textContent = item
+      ? `Sửa câu hỏi tự luận ${item.code}`
+      : 'Thêm câu hỏi tự luận / vấn đáp mới';
+    modal.classList.add('show');
+  }
+
+  function closeEssayQuestionModal() {
+    document.getElementById('quizEssayModal')?.classList.remove('show');
+  }
+
+  async function saveAdminEssayQuestion() {
+    const dbId = (document.getElementById('quizEditEssayId')?.value || '').trim() || null;
+    const code = (document.getElementById('quizEssayCodeInput')?.value || '').trim();
+    const category = (document.getElementById('quizEssayCatInput')?.value || '').trim();
+    const level = (document.getElementById('quizEssayLevelInput')?.value || '').trim();
+    const question = (document.getElementById('quizEssayQuestionInput')?.value || '').trim();
+    const rawPoints = document.getElementById('quizEssayKeyPointsInput')?.value || '';
+    const keyPoints = rawPoints.split(/\r?\n/).map(s => s.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
+    const modelAnswer = (document.getElementById('quizEssayModelAnswerInput')?.value || '').trim();
+    const ruleRef = (document.getElementById('quizEssayRuleRefInput')?.value || '').trim();
+    const isActive = Boolean(document.getElementById('quizEssayActiveInput')?.checked);
+
+    if (!question || !modelAnswer) {
+      eToast('Thiếu thông tin', 'Cần nhập đầy đủ nội dung câu hỏi và đáp án mẫu.', 'warning');
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase.rpc('admin_upsert_essay_question', {
+        p_id: dbId,
+        p_code: code || null,
+        p_category: category || 'Nhân sự & Setup',
+        p_level: level || 'Tình huống thực chiến',
+        p_question: question,
+        p_key_points: keyPoints,
+        p_model_answer: modelAnswer,
+        p_rule_ref: ruleRef,
+        p_is_active: isActive
+      });
+      if (error) throw error;
+      if (!data?.ok) throw new Error(data?.message || 'Không lưu được câu hỏi tự luận.');
+
+      closeEssayQuestionModal();
+      eToast('Đã lưu câu tự luận', `Câu hỏi ${data.item?.code || ''} đã được cập nhật.`, 'success');
+      if (data.item?.code) essayState.spotlightId = data.item.code;
+      await loadEssayBankFromDb(true);
+    } catch (err) {
+      eToast('Lỗi lưu câu tự luận', err.message || 'Thao tác thất bại.', 'error');
+    }
+  }
+
+  async function deleteAdminEssayQuestion(dbId, code) {
+    if (!dbId) return;
+    if (!confirm(`Xóa câu hỏi tự luận "${code}"? Thao tác này không thể hoàn tác.`)) return;
+
+    try {
+      const { data, error } = await supabase.rpc('admin_delete_essay_question', { p_id: dbId });
+      if (error) throw error;
+      if (!data?.ok) throw new Error(data?.message || 'Không xóa được câu hỏi tự luận.');
+
+      eToast('Đã xóa câu tự luận', `Đã xóa ${data.deleted_code || code}.`, 'success');
+      if (essayState.spotlightId === code) {
+        essayState.spotlightId = '';
+        essayState.spotlightShowAnswer = false;
+      }
+      await loadEssayBankFromDb(true);
+    } catch (err) {
+      eToast('Lỗi xóa câu tự luận', err.message || 'Thao tác thất bại.', 'error');
+    }
   }
 
   function filterRoboconEssayBank() {
@@ -520,8 +685,9 @@
   }
 
   function pickRandomEssayQuestion() {
-    const pool = getFilteredEssays();
-    const list = pool.length ? pool : ESSAY_BANK;
+    const activePool = getFilteredEssays().filter(x => x.is_active !== false);
+    const fallbackPool = getEssayList().filter(x => x.is_active !== false);
+    const list = activePool.length ? activePool : (fallbackPool.length ? fallbackPool : getEssayList());
     const candidates = list.length > 1 ? list.filter(x => x.id !== essayState.spotlightId) : list;
     const chosen = candidates[Math.floor(Math.random() * candidates.length)] || list[0];
     if (chosen) {
@@ -533,6 +699,10 @@
 
   window.ROBOCON_ESSAY_BANK = ESSAY_BANK;
   window.mountRoboconEssayBank = mountRoboconEssayBank;
+  window.openEssayQuestionModal = openEssayQuestionModal;
+  window.closeEssayQuestionModal = closeEssayQuestionModal;
+  window.saveAdminEssayQuestion = saveAdminEssayQuestion;
+  window.deleteAdminEssayQuestion = deleteAdminEssayQuestion;
   window.filterRoboconEssayBank = filterRoboconEssayBank;
   window.toggleEssayAnswer = toggleEssayAnswer;
   window.toggleSpotlightEssayAnswer = toggleSpotlightEssayAnswer;

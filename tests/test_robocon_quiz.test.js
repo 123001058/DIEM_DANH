@@ -238,6 +238,21 @@ check('Audit cleanup & targeted individual rounds migration 20261214190000 and U
   assert(q22 && !q22.rule_reference.includes('6.6.1'), 'RB27-Q22 must not reference unrelated Sec. 6.6.1');
 });
 
+check('Essay Q&A CRUD migration 20261215100000, modal UI, and removal of Admin badge', () => {
+  const mig7 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261215100000_robocon_essay_questions_crud.sql'), 'utf8');
+  assert(mig7.includes('CREATE TABLE IF NOT EXISTS public.robocon_essay_questions'), 'Missing robocon_essay_questions table');
+  assert(mig7.includes('USING (public.is_admin())'), 'Missing is_admin RLS policy on robocon_essay_questions');
+  for (const fn of ['admin_list_essay_questions', 'admin_upsert_essay_question', 'admin_delete_essay_question']) {
+    assert(mig7.includes(`FUNCTION public.${fn}(`), `Missing essay CRUD RPC ${fn}`);
+  }
+  const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const essayJs = fs.readFileSync(path.join(root, 'js/admin/robocon.essay.js'), 'utf8');
+  const adminQuizJs = fs.readFileSync(path.join(root, 'js/admin/admin.quiz.js'), 'utf8');
+  assert(adminHtml.includes('id="quizEssayModal"') && adminHtml.includes('id="quizEditEssayId"'), 'Missing #quizEssayModal in admin.html');
+  assert(essayJs.includes('saveAdminEssayQuestion') && essayJs.includes('deleteAdminEssayQuestion'), 'robocon.essay.js missing CRUD handlers');
+  assert(!adminQuizJs.includes('adminTag'), 'admin.quiz.js must not render Admin badge next to member names');
+});
+
 // 4. Frozen features guard
 check('No frozen files (FRZ-001..FRZ-005) were modified', () => {
   const diffOut = execSync('git diff --name-only', { cwd: root, encoding: 'utf8' });

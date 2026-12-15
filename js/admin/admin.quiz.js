@@ -306,9 +306,6 @@
         statusBadge = `<span class="badge" style="background:${bg};color:${col}">${statusTxt}</span>`;
       }
 
-      const adminTag = r.is_admin
-        ? ' <span class="badge" style="background:#ede9fe;color:#6d28d9;font-size:10.5px">Admin</span>'
-        : '';
       const scoreText = r.attempt_id && r.total_questions > 0
         ? `<b>${r.score}/${r.total_questions}</b>`
         : '—';
@@ -327,7 +324,7 @@
         <tr>
           <td style="text-align:center">${i + 1}</td>
           <td><code>${aEscape(r.mssv)}</code></td>
-          <td style="font-weight:700">${aEscape(r.name)}${adminTag}</td>
+          <td style="font-weight:700">${aEscape(r.name)}</td>
           <td style="text-align:center">${statusBadge}</td>
           <td style="text-align:center">${scoreText}</td>
           <td style="text-align:center">${fmtDateVN(r.submitted_at || r.started_at)}</td>
@@ -522,9 +519,6 @@
         const col = (!koFailed && pct >= 70) ? '#15803d' : '#b91c1c';
         badge = `<span class="badge" style="background:${bg};color:${col}">${koFailed ? `🚩 LIỆT (${pct}%)` : `${a.status === 'expired' ? 'Hết giờ' : 'Đã nộp'} (${pct}%)`}</span>`;
       }
-      const adminTag = a.is_admin
-        ? ' <span class="badge" style="background:#ede9fe;color:#6d28d9;font-size:10.5px">Admin</span>'
-        : '';
       const viewBtn = (a.status === 'submitted' || a.status === 'expired')
         ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openAdminQuizReview('${aEscape(a.attempt_id)}')">Xem bài</button>`
         : '';
@@ -533,7 +527,7 @@
         <tr>
           <td style="text-align:center">${i + 1}</td>
           <td>
-            <div style="font-weight:700">${aEscape(a.full_name)}${adminTag}</div>
+            <div style="font-weight:700">${aEscape(a.full_name)}</div>
             <div style="font-size:11.5px;color:var(--muted)"><code>${aEscape(a.mssv)}</code></div>
           </td>
           <td style="font-size:12.5px">${aEscape(a.round_title)}</td>
