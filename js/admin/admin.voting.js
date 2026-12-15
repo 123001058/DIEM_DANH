@@ -150,7 +150,7 @@
           : 'Tất cả thành viên';
         metaEl.innerHTML = `
           <span class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:700">🏆 Lấy Top ${Number(cur.top_n)} / ${candCount}</span>
-          <span class="badge" style="background:#f3e8ff;color:#6b21a8;font-weight:700">☑️ Mỗi bạn bầu tối đa ${Number(cur.max_choices || 10)} người</span>
+          <span class="badge" style="background:#f3e8ff;color:#6b21a8;font-weight:700">☑️ Mỗi bạn bầu đủ ${Number(cur.max_choices || 10)} người</span>
           <span class="badge" style="background:${cur.allow_self_vote ? '#dcfce7' : '#f1f5f9'};color:${cur.allow_self_vote ? '#15803d' : '#475569'};font-weight:700">${cur.allow_self_vote ? '✅ Được tự bầu' : '🚫 Không tự bầu'}</span>
           <span>Mở: ${vaFmtDate(cur.opens_at)} → Hạn: ${vaFmtDate(cur.closes_at)}</span>
           <span>Trạng thái: <b>${cur.is_open ? 'Đang mở' : 'Đã đóng'}</b> · <b>${cur.is_published ? 'Đã công bố SV' : 'Đang ẩn với SV'}</b></span>
