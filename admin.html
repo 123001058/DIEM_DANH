@@ -110,6 +110,7 @@
     </button>
     <button class="sidebar-nav-item" id="nav-performance" onclick="navTo('performance')"><span class="nav-icon">📊</span><span class="nav-label">Đánh giá hiệu suất</span></button>
     <button class="sidebar-nav-item" id="nav-quiz" onclick="navTo('quiz')"><span class="nav-icon">🧠</span><span class="nav-label">Kiểm tra luật Robocon</span></button>
+    <button class="sidebar-nav-item" id="nav-voting" onclick="navTo('voting')"><span class="nav-icon">🗳️</span><span class="nav-label">Bầu chọn &amp; Chuyên cần</span></button>
   </nav>
 
   <div class="sidebar-footer">
@@ -2044,6 +2045,169 @@
       </div>
     </section>
 
+    <!-- ==========================================================
+         VIEW 11: BẦU CHỌN TOP 8 RA SÂN & THÀNH VIÊN CHUYÊN CẦN NHẤT
+         ========================================================== -->
+    <section class="app-view" id="view-voting">
+      <div class="card" style="padding:18px 22px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2 style="font-size:18px;font-weight:800;margin:0;color:var(--text);">🗳️ Bầu chọn ra sân thi đấu &amp; Thành viên chuyên cần nhất</h2>
+            <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">Mỗi thành viên bầu 1 người (được tự bầu cho bản thân) để chốt Top 8 ra sân; bảng Thành viên chuyên cần nhất tính tự động tách riêng từ dữ liệu điểm danh &amp; tiền phạt.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-primary btn-sm" id="voteTabVotingBtn" onclick="switchAdminVotingTab('voting')">🏆 Bầu chọn Top 8 ra sân</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="voteTabDiligenceBtn" onclick="switchAdminVotingTab('diligence')">🌟 Thành viên chuyên cần nhất</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportAdminVotingExcel()">📥 Xuất Excel</button>
+            <button type="button" class="btn btn-primary" onclick="openCreateVoteRoundModal()" style="background:#16a34a;">+ Mở đợt bầu chọn mới</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: BẦU CHỌN TOP 8 RA SÂN -->
+      <div id="votePanelVoting">
+        <div class="card" style="padding:16px 20px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:260px;">
+              <label for="voteRoundSelect" style="font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;">CHỌN ĐỢT:</label>
+              <select id="voteRoundSelect" onchange="onAdminVoteRoundChanged()" style="flex:1;min-width:220px;max-width:460px;padding:8px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;font-weight:700;background:var(--surface);color:var(--text);">
+                <option value="">Đang tải...</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnToggleVoteRoundOpen" onclick="toggleVoteRoundOpen()" style="display:none;">🔒 Đóng bầu chọn</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnToggleVoteRoundPublish" onclick="toggleVoteRoundPublish()" style="display:none;">📢 Công bố kết quả cho SV</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnDeleteVoteRound" onclick="deleteCurrentVoteRound()" style="display:none;color:var(--err);">🗑️ Xóa</button>
+            </div>
+            <div id="voteRoundMetaInfo" style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center;"></div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:16px;">
+          <div class="card kpi-card" style="padding:14px 16px;">
+            <div class="kpi-top"><span class="kpi-label" style="font-size:11px;">ĐÃ BỎ PHIẾU</span></div>
+            <div class="kpi-val" id="voteKpiDone" style="font-size:24px;margin:6px 0 2px;color:var(--primary);">0/0</div>
+            <div class="kpi-sub" style="font-size:11px;">Thành viên đã bầu chọn</div>
+          </div>
+          <div class="card kpi-card" style="padding:14px 16px;">
+            <div class="kpi-top"><span class="kpi-label" style="font-size:11px;">CHƯA BỎ PHIẾU</span></div>
+            <div class="kpi-val" id="voteKpiTodo" style="font-size:24px;margin:6px 0 2px;color:#dc2626;">0</div>
+            <div class="kpi-sub" style="font-size:11px;">Cần nhắc trước hạn chốt</div>
+          </div>
+          <div class="card kpi-card" style="padding:14px 16px;">
+            <div class="kpi-top"><span class="kpi-label" style="font-size:11px;">SỐ SUẤT RA SÂN</span></div>
+            <div class="kpi-val" id="voteKpiTopN" style="font-size:24px;margin:6px 0 2px;color:#16a34a;">Top 8</div>
+            <div class="kpi-sub" style="font-size:11px;">Lấy theo số phiếu cao nhất</div>
+          </div>
+          <div class="card kpi-card" style="padding:14px 16px;">
+            <div class="kpi-top"><span class="kpi-label" style="font-size:11px;">TRẠNG THÁI ĐỢT</span></div>
+            <div class="kpi-val" id="voteKpiState" style="font-size:20px;margin:6px 0 2px;">Chưa mở</div>
+            <div class="kpi-sub" style="font-size:11px;">Bầu kín (chỉ Admin xem chi tiết)</div>
+          </div>
+        </div>
+
+        <div id="voteTieBanner" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:10px;background:#fef3c7;border:1px solid #f59e0b;color:#92400e;font-size:12.5px;"></div>
+
+        <div class="card" style="padding:18px 22px;margin-bottom:16px;">
+          <h3 style="font-size:15px;font-weight:800;margin:0 0 12px;color:var(--text);">🏆 Bảng xếp hạng phiếu bầu (Top 8 ra sân thi đấu)</h3>
+          <div class="tbl-wrap">
+            <div class="tbl-scroll" style="max-height:420px;">
+              <table style="min-width:620px;">
+                <thead>
+                  <tr>
+                    <th style="width:70px;text-align:center;">Hạng</th>
+                    <th style="width:120px;">MSSV</th>
+                    <th>Họ và tên</th>
+                    <th style="width:130px;text-align:center;">Số phiếu</th>
+                    <th style="width:180px;text-align:center;">Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="voteLeaderboardTbody">
+                  <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted)">Đang tải...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:18px 22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <h3 style="font-size:15px;font-weight:800;margin:0;color:var(--text);">📋 Chi tiết ai đã bầu / chưa bầu (chỉ Admin xem)</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <select id="voteVoterFilter" onchange="filterAdminVoters()" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12px;font-weight:600;background:var(--surface);color:var(--text);">
+                <option value="all">Tất cả thành viên</option>
+                <option value="voted">Đã bỏ phiếu</option>
+                <option value="pending">Chưa bỏ phiếu</option>
+              </select>
+              <div class="search-wrap">
+                <input type="text" id="voteVoterSearch" placeholder="Tìm tên, MSSV..." oninput="filterAdminVoters()">
+              </div>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <div class="tbl-scroll" style="max-height:380px;">
+              <table style="min-width:680px;">
+                <thead>
+                  <tr>
+                    <th style="width:50px;text-align:center;">STT</th>
+                    <th>Thành viên</th>
+                    <th style="width:120px;text-align:center;">Trạng thái</th>
+                    <th>Người được bầu</th>
+                    <th style="width:150px;text-align:center;">Thời gian</th>
+                  </tr>
+                </thead>
+                <tbody id="voteVotersTbody">
+                  <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Đang tải...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: THÀNH VIÊN CHUYÊN CẦN NHẤT (TÁCH RIÊNG) -->
+      <div id="votePanelDiligence" style="display:none;">
+        <div class="card" style="padding:16px 20px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div style="font-size:13px;font-weight:700;color:var(--text);">📅 Khoảng ngày tính chuyên cần &amp; tổng quỹ phạt:</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <input type="date" id="voteDiligenceFrom" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;background:var(--surface);color:var(--text);">
+              <span style="color:var(--muted);font-weight:700;">→</span>
+              <input type="date" id="voteDiligenceTo" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;background:var(--surface);color:var(--text);">
+              <button type="button" class="btn btn-primary btn-sm" onclick="reloadAdminDiligenceRange()">🔄 Tính lại</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="voteDiligenceSpotlight" style="padding:18px 22px;margin-bottom:16px;background:linear-gradient(135deg,rgba(245,158,11,0.10),rgba(16,185,129,0.06));border:1px solid rgba(245,158,11,0.35);">
+          Đang tải...
+        </div>
+
+        <div class="card" style="padding:18px 22px;">
+          <h3 style="font-size:15px;font-weight:800;margin:0 0 12px;color:var(--text);">📊 Bảng xếp hạng Chuyên cần &amp; Tiền phạt quỹ toàn đội</h3>
+          <div class="tbl-wrap">
+            <div class="tbl-scroll" style="max-height:480px;">
+              <table style="min-width:740px;">
+                <thead>
+                  <tr>
+                    <th style="width:70px;text-align:center;">Hạng</th>
+                    <th style="width:115px;">MSSV</th>
+                    <th>Họ và tên</th>
+                    <th style="width:85px;text-align:center;">Có mặt</th>
+                    <th style="width:85px;text-align:center;">Đi muộn</th>
+                    <th style="width:85px;text-align:center;">Có phép</th>
+                    <th style="width:95px;text-align:center;">Vắng K.P</th>
+                    <th style="width:130px;text-align:right;">Tổng phạt</th>
+                  </tr>
+                </thead>
+                <tbody id="voteDiligenceTbody">
+                  <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted)">Đang tải...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
 </main>
 </div>
 
@@ -3004,11 +3168,56 @@
   </div>
 </div>
 
+<!-- Modal Mở Đợt Bầu Chọn Ra Sân -->
+<div class="modal-bg" id="votingCreateModal" onclick="if(event.target===this)closeCreateVoteRoundModal()">
+  <div class="modal" style="max-width:500px;text-align:left;max-height:90vh;overflow-y:auto;">
+    <h3 style="margin:0 0 6px;font-size:16px">🗳️ Mở đợt bầu chọn thành viên ra sân</h3>
+    <p style="margin:0 0 14px;font-size:12px;color:var(--muted)">Mỗi thành viên chọn 1 người (bầu kín). Kết quả xếp theo số phiếu cao nhất để lấy Top ra sân thi đấu.</p>
+    <div class="form-field" style="margin-bottom:10px">
+      <label for="voteNewTitle">Tiêu đề đợt bầu chọn (để trống tự đặt theo ngày)</label>
+      <input type="text" id="voteNewTitle" placeholder="VD: Bầu chọn Top 8 thành viên ra sân Robocon 2027">
+    </div>
+    <div class="form-field" style="margin-bottom:10px">
+      <label for="voteNewDesc">Mô tả / Hướng dẫn ngắn</label>
+      <textarea id="voteNewDesc" rows="2" style="width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font:inherit;box-sizing:border-box"></textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+      <div class="form-field">
+        <label for="voteNewTopN">Số suất lấy (Top N)</label>
+        <input type="number" id="voteNewTopN" value="8" min="1" max="30">
+      </div>
+      <div class="form-field">
+        <label for="voteNewHours">Thời gian mở (giờ)</label>
+        <input type="number" id="voteNewHours" value="24" min="1" max="720">
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="form-field">
+        <label for="voteNewDilFrom">Tính chuyên cần từ ngày</label>
+        <input type="date" id="voteNewDilFrom">
+      </div>
+      <div class="form-field">
+        <label for="voteNewDilTo">Đến ngày</label>
+        <input type="date" id="voteNewDilTo">
+      </div>
+    </div>
+    <div style="margin-bottom:14px">
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer">
+        <input type="checkbox" id="voteNewAllowSelf" checked> Cho phép thành viên tự bầu cho bản thân
+      </label>
+    </div>
+    <div class="modal-actions" style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-secondary" onclick="closeCreateVoteRoundModal()">Huỷ</button>
+      <button type="button" class="btn btn-primary" onclick="submitCreateVoteRound()">Mở bầu chọn ngay</button>
+    </div>
+  </div>
+</div>
+
 <!-- Input chọn ảnh trực tiếp khi nhấp vào Avatar Admin -->
 <input type="file" id="adminAvatarFileInput" accept="image/jpeg,image/png,image/webp" style="display:none;" onchange="handleAdminAvatarSelectedDirect(event)">
 
 <!-- Admin JS: tách theo tính năng, PHẢI nạp theo đúng thứ tự này -->
-<script src="js/admin/admin.core.js?v=8"></script>
+<script src="js/admin/admin.core.js?v=9"></script>
 <script src="js/admin/admin.leave.js?v=8"></script>
 <script src="js/admin/admin.schedules.js?v=2"></script>
 <script src="js/admin/admin.tasks.js?v=12"></script>
@@ -3021,5 +3230,6 @@
 <script src="js/student.quiz.js?v=10"></script>
 <script src="js/admin/robocon.essay.js?v=3"></script>
 <script src="js/admin/admin.quiz.js?v=10"></script>
+<script src="js/admin/admin.voting.js?v=1"></script>
 </body>
 </html>

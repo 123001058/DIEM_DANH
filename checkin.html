@@ -1124,6 +1124,7 @@ body.scanner-open {
     <button type="button" class="student-sidebar-close" id="studentMenuClose" aria-label="Đóng menu" onclick="closeStudentSidebar()">×</button>
   </div>
   <nav class="student-sidebar-nav" aria-label="Các mục mở rộng">
+    <button type="button" id="snav-voting" onclick="switchStudentView('voting')"><span aria-hidden="true">🗳️</span> Bầu chọn ra sân <span id="snavVotingBadge" style="display:none;margin-left:auto;padding:1px 7px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;font-weight:800">0</span></button>
     <button type="button" id="snav-quiz" onclick="switchStudentView('quiz')"><span aria-hidden="true">🧠</span> Kiểm tra luật Robocon <span id="snavQuizBadge" style="display:none;margin-left:auto;padding:1px 7px;border-radius:999px;background:#ef4444;color:#fff;font-size:11px;font-weight:800">0</span></button>
     <button type="button" id="snav-rules" onclick="switchStudentView('rules')"><span aria-hidden="true">📜</span> Nội quy xưởng</button>
     <button type="button" id="snav-feedback" onclick="switchStudentView('feedback')"><span aria-hidden="true">💬</span> Phản hồi ẩn danh</button>
@@ -1308,6 +1309,11 @@ body.scanner-open {
     <!-- VIEW 7: KIỂM TRA LUẬT ROBOCON -->
     <section class="student-view" id="view-quiz">
       <div id="studentQuizRoot"><div class="history-empty">Đang tải...</div></div>
+    </section>
+
+    <!-- VIEW 8: BẦU CHỌN RA SÂN THI ĐẤU -->
+    <section class="student-view" id="view-voting">
+      <div id="studentVotingRoot"><div class="history-empty">Đang tải...</div></div>
     </section>
 
     <footer class="footer">LH-NaviX · v2.0.0</footer>
@@ -1868,7 +1874,8 @@ const studentViewTitles = {
   tasks: 'Nhiệm vụ của tôi',
   quiz: 'Kiểm tra luật Robocon',
   rules: 'Nội quy xưởng',
-  feedback: 'Phản hồi ẩn danh'
+  feedback: 'Phản hồi ẩn danh',
+  voting: 'Bầu chọn ra sân'
 };
 
 function switchStudentView(viewName) {
@@ -1895,6 +1902,8 @@ function switchStudentView(viewName) {
     loadMyTasks();
   } else if (viewName === 'quiz') {
     if (typeof initStudentQuizView === 'function') initStudentQuizView();
+  } else if (viewName === 'voting') {
+    if (typeof initStudentVotingView === 'function') initStudentVotingView(false);
   } else if (viewName === 'rules') {
     loadStudentRules();
   } else if (viewName === 'leave') {
@@ -2239,5 +2248,6 @@ init();
 </script>
 <script src="js/robocon.rules.js?v=3"></script>
 <script src="js/student.quiz.js?v=10"></script>
+<script src="js/student.voting.js?v=1"></script>
 </body>
 </html>

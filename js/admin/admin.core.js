@@ -38,7 +38,8 @@ const viewTitlesMap = {
   'password-reset': 'Reset mật khẩu',
   zalo: 'Lịch rảnh / bận',
   performance: 'Đánh giá hiệu suất thành viên',
-  quiz: 'Kiểm tra luật Robocon 2027'
+  quiz: 'Kiểm tra luật Robocon 2027',
+  voting: 'Bầu chọn & Thành viên chuyên cần'
 };
 
 function openHistoryAndReport() { initializeAttendanceReportDates(); loadAttendanceReport(); }
@@ -103,6 +104,9 @@ function navTo(viewName) {
   }
   else if (viewName === 'quiz') {
     if (typeof initAdminQuizView === 'function') initAdminQuizView();
+  }
+  else if (viewName === 'voting') {
+    if (typeof initAdminVotingView === 'function') initAdminVotingView();
   }
 }
 
