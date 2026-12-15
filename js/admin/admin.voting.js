@@ -88,16 +88,34 @@
     }
   }
 
+  function mountAdminSelfVote() {
+    if (typeof initStudentVotingView === 'function') {
+      initStudentVotingView({
+        rootId: 'adminSelfVoteRoot',
+        onVoted: () => {
+          initAdminVotingView(voteAdminState.selectedRoundId);
+        }
+      });
+    }
+  }
+
   function switchAdminVotingTab(tabName) {
-    voteAdminState.tab = tabName === 'diligence' ? 'diligence' : 'voting';
-    const b1 = document.getElementById('voteTabVotingBtn');
-    const b2 = document.getElementById('voteTabDiligenceBtn');
-    const p1 = document.getElementById('votePanelVoting');
-    const p2 = document.getElementById('votePanelDiligence');
-    if (b1) b1.className = voteAdminState.tab === 'voting' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
-    if (b2) b2.className = voteAdminState.tab === 'diligence' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
-    if (p1) p1.style.display = voteAdminState.tab === 'voting' ? 'block' : 'none';
-    if (p2) p2.style.display = voteAdminState.tab === 'diligence' ? 'block' : 'none';
+    const allowed = ['voting', 'cast', 'diligence'];
+    voteAdminState.tab = allowed.includes(tabName) ? tabName : 'voting';
+    const map = {
+      voting: { btn: 'voteTabVotingBtn', panel: 'votePanelVoting' },
+      cast: { btn: 'voteTabCastBtn', panel: 'votePanelCast' },
+      diligence: { btn: 'voteTabDiligenceBtn', panel: 'votePanelDiligence' }
+    };
+    for (const key of allowed) {
+      const btn = document.getElementById(map[key].btn);
+      const panel = document.getElementById(map[key].panel);
+      if (btn) btn.className = voteAdminState.tab === key ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+      if (panel) panel.style.display = voteAdminState.tab === key ? 'block' : 'none';
+    }
+    if (voteAdminState.tab === 'cast') {
+      mountAdminSelfVote();
+    }
   }
 
   function renderAdminVotingDashboard() {

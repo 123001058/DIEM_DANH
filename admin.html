@@ -2057,6 +2057,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-primary btn-sm" id="voteTabVotingBtn" onclick="switchAdminVotingTab('voting')">🏆 Bầu chọn Top 8 ra sân</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="voteTabCastBtn" onclick="switchAdminVotingTab('cast')">🗳️ Tự bỏ phiếu</button>
             <button type="button" class="btn btn-secondary btn-sm" id="voteTabDiligenceBtn" onclick="switchAdminVotingTab('diligence')">🌟 Thành viên chuyên cần nhất</button>
             <button type="button" class="btn btn-secondary btn-sm" onclick="exportAdminVotingExcel()">📥 Xuất Excel</button>
             <button type="button" class="btn btn-primary" onclick="openCreateVoteRoundModal()" style="background:#16a34a;">+ Mở đợt bầu chọn mới</button>
@@ -2163,7 +2164,12 @@
         </div>
       </div>
 
-      <!-- TAB 2: THÀNH VIÊN CHUYÊN CẦN NHẤT (TÁCH RIÊNG) -->
+      <!-- TAB 2: ADMIN TỰ BỎ PHIẾU BẦU CHỌN -->
+      <div id="votePanelCast" style="display:none;">
+        <div id="adminSelfVoteRoot"><div class="card" style="padding:20px;text-align:center;color:var(--muted);">Đang tải phiếu bầu...</div></div>
+      </div>
+
+      <!-- TAB 3: THÀNH VIÊN CHUYÊN CẦN NHẤT (TÁCH RIÊNG) -->
       <div id="votePanelDiligence" style="display:none;">
         <div class="card" style="padding:16px 20px;margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -3244,6 +3250,7 @@
 <script src="js/student.quiz.js?v=10"></script>
 <script src="js/admin/robocon.essay.js?v=3"></script>
 <script src="js/admin/admin.quiz.js?v=10"></script>
-<script src="js/admin/admin.voting.js?v=2"></script>
+<script src="js/student.voting.js?v=3"></script>
+<script src="js/admin/admin.voting.js?v=3"></script>
 </body>
 </html>

@@ -50,11 +50,11 @@ check('checkin.html integrates student voting view cleanly without loading admin
   assert(checkinHtml.includes('id="snav-voting"'), 'Missing #snav-voting');
   assert(checkinHtml.includes('id="view-voting"'), 'Missing #view-voting');
   assert(checkinHtml.includes('id="studentVotingRoot"'), 'Missing #studentVotingRoot');
-  assert(checkinHtml.includes('js/student.voting.js?v=2'), 'Missing student.voting.js?v=2');
+  assert(checkinHtml.includes('js/student.voting.js?v=3'), 'Missing student.voting.js?v=3');
   assert(!checkinHtml.includes('admin.voting.js'), 'checkin.html must NOT load admin.voting.js');
 });
 
-check('admin.html & admin.core.js integrate admin voting & candidate picker', () => {
+check('admin.html & admin.core.js integrate admin voting, self-vote tab & candidate picker', () => {
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   const adminCore = fs.readFileSync(path.join(root, 'js/admin/admin.core.js'), 'utf8');
   const mig2 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261215185500_voting_candidate_list_pure_votes.sql'), 'utf8');
@@ -62,7 +62,9 @@ check('admin.html & admin.core.js integrate admin voting & candidate picker', ()
   assert(adminHtml.includes('id="view-voting"'), 'Missing #view-voting');
   assert(adminHtml.includes('id="votingCreateModal"'), 'Missing #votingCreateModal');
   assert(adminHtml.includes('id="voteCandPickerWrap"'), 'Missing #voteCandPickerWrap');
-  assert(adminHtml.includes('js/admin/admin.voting.js?v=2'), 'Missing admin.voting.js?v=2');
+  assert(adminHtml.includes('id="voteTabCastBtn"') && adminHtml.includes('id="adminSelfVoteRoot"'), 'Missing Admin self-vote tab');
+  assert(adminHtml.includes('js/student.voting.js?v=3'), 'Missing student.voting.js?v=3 in admin.html');
+  assert(adminHtml.includes('js/admin/admin.voting.js?v=3'), 'Missing admin.voting.js?v=3');
   assert(adminCore.includes('initAdminVotingView'), 'Missing initAdminVotingView in admin.core.js');
   assert(mig2.includes('ADD COLUMN IF NOT EXISTS candidate_mssvs text[] DEFAULT NULL'), 'Missing candidate_mssvs column');
 });

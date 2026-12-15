@@ -6,6 +6,8 @@
 
 (function () {
   const voteState = {
+    rootId: 'studentVotingRoot',
+    onVoted: null,
     overview: null,
     searchByRound: {},
     selectedByRound: {},
@@ -54,8 +56,19 @@
     }
   }
 
-  async function initStudentVotingView(silent) {
-    const root = document.getElementById('studentVotingRoot');
+  async function initStudentVotingView(arg) {
+    let silent = false;
+    if (typeof arg === 'boolean') {
+      silent = arg;
+    } else if (arg && typeof arg === 'object') {
+      if (arg.rootId) voteState.rootId = arg.rootId;
+      if (typeof arg.onVoted === 'function') voteState.onVoted = arg.onVoted;
+      if (arg.silent) silent = true;
+    } else {
+      voteState.rootId = 'studentVotingRoot';
+    }
+
+    const root = document.getElementById(voteState.rootId);
     if (!silent && root) {
       root.innerHTML = '<div class="history-empty">Đang tải thông tin bầu chọn...</div>';
     }
@@ -108,7 +121,7 @@
   }
 
   function renderStudentVoting() {
-    const root = document.getElementById('studentVotingRoot');
+    const root = document.getElementById(voteState.rootId);
     if (!root) return;
     const data = voteState.overview;
     if (!data) {
@@ -163,24 +176,29 @@
       const votingFormHtml = r.is_accepting_votes
         ? `
           <div style="margin-top:12px;">
-            <input type="text" value="${vEscape(voteState.searchByRound[r.id] || '')}" placeholder="Tìm tên hoặc MSSV thành viên..." oninput="onStudentVoteSearch('${vEscape(r.id)}', this.value)" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border-strong);border-radius:10px;font-size:13px;background:var(--surface);color:var(--text);margin-bottom:10px;">
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;max-height:340px;overflow-y:auto;padding:2px;">
-              ${eligibleCandidates.map(c => {
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+              <input type="text" value="${vEscape(voteState.searchByRound[r.id] || '')}" placeholder="Tìm nhanh tên hoặc MSSV (đang hiện ${eligibleCandidates.length}/${roundCandidates.length} thành viên)..." oninput="onStudentVoteSearch('${vEscape(r.id)}', this.value)" style="flex:1;min-width:200px;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border-strong);border-radius:10px;font-size:13px;background:var(--surface);color:var(--text);">
+              <button type="button" class="btn-main btn btn-primary" onclick="submitStudentVote('${vEscape(r.id)}')" ${!selectedMssv || voteState.submitting ? 'disabled' : ''} style="padding:9px 16px;font-size:13px;font-weight:800;white-space:nowrap;">
+                ${r.my_vote ? '✏️ Cập nhật phiếu bầu' : '🗳️ Xác nhận gửi phiếu bầu'}
+              </button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:2px;">
+              ${eligibleCandidates.map((c, idx) => {
                 const isSel = selectedMssv === c.mssv;
                 const isMe = c.mssv === myMssv;
                 return `
-                  <label onclick="selectStudentVoteCandidate('${vEscape(r.id)}', '${vEscape(c.mssv)}')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;cursor:pointer;border:2px solid ${isSel ? 'var(--primary)' : 'var(--border)'};background:${isSel ? 'rgba(37,99,235,0.08)' : 'var(--surface)'};transition:border-color 0.15s;">
+                  <label onclick="selectStudentVoteCandidate('${vEscape(r.id)}', '${vEscape(c.mssv)}')" style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;cursor:pointer;border:2px solid ${isSel ? 'var(--primary)' : 'var(--border)'};background:${isSel ? 'rgba(37,99,235,0.08)' : 'var(--surface)'};transition:border-color 0.15s;">
                     <input type="radio" name="vote_cand_${vEscape(r.id)}" value="${vEscape(c.mssv)}" ${isSel ? 'checked' : ''} style="accent-color:var(--primary);width:16px;height:16px;flex:none;">
                     <div style="min-width:0;flex:1;">
-                      <div style="font-weight:700;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${vEscape(c.name)}${isMe ? ' <span style="font-size:10.5px;color:var(--primary);font-weight:800;">(Bạn)</span>' : ''}</div>
+                      <div style="font-weight:700;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${idx + 1}. ${vEscape(c.name)}${isMe ? ' <span style="font-size:10.5px;color:var(--primary);font-weight:800;">(Bạn)</span>' : ''}</div>
                       <div style="font-size:11.5px;color:var(--muted);"><code>${vEscape(c.mssv)}</code></div>
                     </div>
                   </label>
                 `;
               }).join('')}
             </div>
-            <div style="margin-top:12px;display:flex;justify-content:flex-end;">
-              <button type="button" class="btn-main" onclick="submitStudentVote('${vEscape(r.id)}')" ${!selectedMssv || voteState.submitting ? 'disabled' : ''} style="padding:10px 18px;font-size:13.5px;font-weight:800;">
+            <div style="margin-top:12px;position:sticky;bottom:10px;display:flex;justify-content:flex-end;background:var(--surface);padding:8px 10px;border-radius:10px;border:1px solid var(--border);box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+              <button type="button" class="btn-main btn btn-primary" onclick="submitStudentVote('${vEscape(r.id)}')" ${!selectedMssv || voteState.submitting ? 'disabled' : ''} style="padding:10px 18px;font-size:13.5px;font-weight:800;">
                 ${r.my_vote ? '✏️ Cập nhật phiếu bầu' : '🗳️ Xác nhận gửi phiếu bầu'}
               </button>
             </div>
@@ -239,10 +257,13 @@
       if (error) throw error;
       if (!data?.ok) throw new Error(data?.message || 'Không gửi được phiếu bầu.');
       if (typeof showToast === 'function') showToast(data.message || 'Đã gửi phiếu bầu thành công!', 'ok');
+      else if (typeof toast === 'function') toast('ok', 'Đã gửi phiếu bầu', data.message || 'Thành công!');
       else alert(data.message || 'Đã gửi phiếu bầu thành công!');
-      await initStudentVotingView(false);
+      await initStudentVotingView({ rootId: voteState.rootId, onVoted: voteState.onVoted });
+      if (typeof voteState.onVoted === 'function') voteState.onVoted();
     } catch (err) {
       if (typeof showToast === 'function') showToast(err.message || 'Lỗi gửi phiếu bầu.', 'err');
+      else if (typeof toast === 'function') toast('err', 'Lỗi gửi phiếu bầu', err.message || 'Thất bại.');
       else alert(err.message || 'Lỗi gửi phiếu bầu.');
     } finally {
       voteState.submitting = false;
