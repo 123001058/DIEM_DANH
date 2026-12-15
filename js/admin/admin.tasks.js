@@ -2148,15 +2148,18 @@ function renderTable(){
         ? `<span style="font-size:11.5px;color:var(--text);font-weight:600;word-break:break-word" title="${escapeHtml(cleanNote)}">📝 ${escapeHtml(cleanNote)}</span>`
         : `<span style="font-size:11px;color:var(--muted);font-style:italic">—</span>`;
 
+      const statusLabelMap = {
+        'có mặt': 'Có mặt',
+        'đi muộn': 'Đi muộn',
+        'vắng có phép': 'Vắng có phép',
+        'vắng không phép': 'Vắng không phép',
+        'unmarked': 'Chưa điểm danh'
+      };
+      const statusLabel = statusLabelMap[rawStatus] || escapeHtml(rawStatus);
+
       return '<tr>' +
         '<td><div class="student-cell"><div class="avt">' + s.name.trim().slice(-1) + '</div><div><div class="td-name">' + escapeHtml(s.name) + '</div><div class="td-mono" style="font-size:11px;color:var(--muted);margin-top:1px">' + escapeHtml(s.mssv) + '</div>' + methodRow + resetRequestLabel + '</div></div></td>' +
-        '<td><select class="status-select ' + selClass + '" onchange="promptChangeStatus(\'' + s.mssv + '\', this.value, this)">' +
-          (rawStatus==='unmarked' ? '<option value="" selected disabled>— Chọn —</option>' : '') +
-          '<option value="có mặt" ' + (rawStatus==='có mặt'?'selected':'') + '>Có mặt</option>' +
-          '<option value="đi muộn" ' + (rawStatus==='đi muộn'?'selected':'') + '>Đi muộn</option>' +
-          '<option value="vắng có phép" ' + (rawStatus==='vắng có phép'?'selected':'') + '>Vắng có phép</option>' +
-          '<option value="vắng không phép" ' + (rawStatus==='vắng không phép'?'selected':'') + '>Vắng không phép</option>' +
-        '</select></td>' +
+        '<td><span class="status-select ' + selClass + '" style="display:inline-flex;align-items:center;justify-content:center;cursor:default;pointer-events:none;appearance:none;-webkit-appearance:none;background-image:none;padding:4px 10px;min-width:110px;">' + statusLabel + '</span></td>' +
         '<td>' + checkinTimeHtml + '</td>' +
         '<td>' + checkoutCellHtml + '</td>' +
         '<td>' + fineCellHtml + '</td>' +
@@ -2603,40 +2606,12 @@ function toggleReasonTimeInput(useRealTime) {
 }
 
 function promptChangeStatus(mssv, newStatus, selectEl, sessionId = null, currentOldStatus = null, customStudentName = null){
-  const sid = sessionId || currentSession?.id;
-  if (!sid) {
-    toast('warn', 'Chưa có phiên', 'Không tìm thấy phiên điểm danh để cập nhật.');
-    if (selectEl) {
-      if (sessionId) viewPastSession(sessionId, true);
-      else renderTable();
-    }
-    return;
+  toast('info', 'Đã tắt Admin tích', 'Tính năng Admin tích điểm danh thủ công đã được gỡ bỏ.');
+  if (selectEl) {
+    if (sessionId) viewPastSession(sessionId, true);
+    else renderTable();
   }
-  const s = students.find(x => x.mssv === mssv);
-  const studentName = customStudentName || s?.name || mssv;
-  const oldStatus = currentOldStatus || attendanceMap[mssv]?.status || 'chưa điểm danh';
-  _pendingStatusChange = { mssv, newStatus, oldStatus, studentName, selectEl, sessionId: sid };
-
-  const modal = document.getElementById('reasonModal');
-  const infoEl = document.getElementById('reasonStudentInfo');
-  const selEl = document.getElementById('reasonModalSelect');
-  const input = document.getElementById('reasonInput');
-  const timeInput = document.getElementById('reasonTimeInput');
-  const useRealTimeCb = document.getElementById('reasonUseRealTime');
-
-  if (infoEl) infoEl.innerHTML = '<b>' + escapeHtml(studentName) + '</b> (MSSV: ' + escapeHtml(mssv) + ')';
-  if (selEl && newStatus) selEl.value = newStatus;
-  if (input) input.value = '';
-
-  if (useRealTimeCb) useRealTimeCb.checked = true;
-  if (timeInput) {
-    const now = new Date();
-    timeInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    timeInput.disabled = true;
-  }
-
-  if (modal) modal.classList.add('show');
-  if (input) setTimeout(() => input.focus(), 100);
+  return;
 }
 function closeReasonModal(){
   const modal = document.getElementById('reasonModal');
@@ -3166,28 +3141,10 @@ function showBulkModal(title, text, cb){
 function closeBulkModal(){ document.getElementById('bulkModal').classList.remove('show'); _bulkCb = null; }
 document.getElementById('bulkConfirmBtn').addEventListener('click', () => { if (_bulkCb) _bulkCb(); closeBulkModal(); });
 function confirmMarkAllAbsent(){
-  const list = students.filter(s => s.is_active !== false && !attendanceMap[s.mssv]);
-  if (!list.length) return toast('info', 'Không có SV nào chưa quét');
-  showBulkModal('Đánh dấu vắng?', 'Sẽ đánh dấu <b>' + list.length + ' sinh viên</b> thành "Vắng không phép".', async () => {
-    const { data, error } = await supabase.rpc('admin_batch_set_status', {
-      p_session_id: String(currentSession.id), p_mssv_list: list.map(s => s.mssv), p_status: 'vắng không phép', p_reason: 'Admin đánh dấu vắng tất cả chưa quét'
-    });
-    if (error || !data?.ok) return toast('err', 'Lỗi', data?.message || error?.message);
-    toast('ok', 'Đã cập nhật', data.count + ' sinh viên → Vắng');
-    await loadAttendance(); renderAll();
-  });
+  toast('info', 'Đã tắt Admin tích', 'Tính năng Admin tích điểm danh thủ công đã được gỡ bỏ.');
 }
 function confirmMarkAllPresent(){
-  const list = students.filter(s => s.is_active !== false && attendanceMap[s.mssv]?.status !== 'vắng có phép');
-  if (!list.length) return toast('info', 'Không có SV nào cần cập nhật');
-  showBulkModal('Đánh dấu có mặt tất cả?', 'Sẽ đánh dấu <b>' + list.length + ' sinh viên</b> thành "Có mặt" (giữ nguyên SV vắng có phép).', async () => {
-    const { data, error } = await supabase.rpc('admin_batch_set_status', {
-      p_session_id: String(currentSession.id), p_mssv_list: list.map(s => s.mssv), p_status: 'có mặt', p_reason: 'Admin đánh dấu có mặt cả lớp'
-    });
-    if (error || !data?.ok) return toast('err', 'Lỗi', data?.message || error?.message);
-    toast('ok', 'Đã cập nhật', data.count + ' sinh viên → Có mặt');
-    await loadAttendance(); renderAll();
-  });
+  toast('info', 'Đã tắt Admin tích', 'Tính năng Admin tích điểm danh thủ công đã được gỡ bỏ.');
 }
 
 function copyAttendanceList() {

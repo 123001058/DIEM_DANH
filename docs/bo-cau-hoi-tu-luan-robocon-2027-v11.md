@@ -1,4 +1,4 @@
-# Bộ 25 Câu hỏi Tự luận & Vấn đáp Luật ABU Robocon 2027 (V1.1)
+# Bộ 45 Câu hỏi Tự luận & Vấn đáp Luật ABU Robocon 2027 (V1.1)
 
 > Dùng cho Đội trưởng / Mentor kiểm tra vấn đáp thành viên trước khi ra sân hoặc phỏng vấn phân vai TR/BR/Pit Crew.
 > Toàn bộ đáp án đối chiếu chuẩn **ABU Robocon 2027 Rulebook V1.1** & **Appendix V1.1**.
@@ -142,3 +142,166 @@
 ### TL-25 · Hộp vận chuyển & Thứ tự hiệu lực tài liệu
 **Câu hỏi:** Quy định hộp vận chuyển robot và cách xử lý khi Appendix khác Rulebook?
 - **Đáp án:** Mỗi đội tối đa **1 hộp vận chuyển** ≤ `1500 × 800 × 900 mm` và tổng khối lượng ≤ `180 kg` (Điều 11.17). Dung sai chung ±5% (Điều 13.2). Nếu có sai khác giữa Appendix V1.1 và Rulebook V1.1 thì **Rulebook V1.1 được ưu tiên áp dụng** (Appendix 1.3).
+
+
+---
+
+## VII. Mở rộng Tình huống Thực chiến & Bẫy Luật V1.1 (TL-26 → TL-45)
+
+### TL-26 · Nhân sự & Setup (Cơ bản — Nên hỏi trước)
+**Câu hỏi:** Điều kiện tư cách sinh viên của 3 thành viên chính thức và tối đa 3 thành viên Pit Crew (Điều 10.2–10.4) được quy định như thế nào?
+- **Ý chấm điểm nhanh:**
+  - Tất cả thành viên chính thức và Pit Crew phải là sinh viên cùng một trường Đại học/Cao đẳng/Học viện kỹ thuật (chưa tốt nghiệp và không phải học viên sau đại học).
+  - Trong trận đấu 3 phút: chỉ 3 thành viên sinh viên (cùng 1 giảng viên hướng dẫn đăng ký) trực tiếp ở khu vực thi đấu.
+  - Trong 1 phút Setup: tối đa 3 thành viên chính thức + tối đa 3 Pit Crew vào sân chuẩn bị; khi trận đấu bắt đầu Pit Crew phải rút về Pit Area.
+- **Đáp án chuẩn:** Theo Điều 10.2–10.4, toàn bộ 3 thành viên chính thức và tối đa 3 Pit Crew phải là sinh viên chưa tốt nghiệp (không phải học viên sau đại học) thuộc cùng một trường đại học/cao đẳng đại diện dự thi, kèm 1 giảng viên hướng dẫn. Chỉ 3 sinh viên chính thức ở khu vực thi đấu suốt trận 3 phút; tối đa 3 Pit Crew chỉ được hỗ trợ trong 1 phút Setup rồi rút về Pit Area. (Rulebook V1.1 · Điều 10.2–10.4, tr. 25).
+
+### TL-27 · Nhân sự & Setup (Tình huống thực chiến)
+**Câu hỏi:** Sau khi hết 1 phút Setup, đội có được để lại laptop, thiết bị kích hoạt hoặc thước căn chỉnh trên sân thi đấu không?
+- **Ý chấm điểm nhanh:**
+  - Không — mọi dụng cụ hỗ trợ setup, laptop, nút kích hoạt rời ngoài robot phải mang ra khỏi sân trước khi trận đấu bắt đầu.
+  - Các thiết bị chỉ dùng để setup/kích hoạt/retry được loại trừ khỏi tổng cân nặng 60 kg của TR+BR (Điều 11.8), nhưng bắt buộc rời khỏi sân khi vào trận.
+- **Đáp án chuẩn:** Tuyệt đối không được để lại trên sân. Theo Điều 4.1.3 và Điều 11.8, trước khi kết thúc 1 phút chuẩn bị, đội phải rút toàn bộ dụng cụ căn chỉnh, laptop và nút kích hoạt rời ra khỏi sân đấu. Các thiết bị kích hoạt rời này không tính vào tổng giới hạn 60 kg của TR và BR. (Rulebook V1.1 · Điều 4.1.3, tr. 14 & Điều 11.8, tr. 26).
+
+### TL-28 · Nhân sự & Setup (Tình huống thực chiến)
+**Câu hỏi:** Trong suốt trận đấu 3 phút, Giảng viên hướng dẫn và Pit Crew có được tham gia điều khiển robot hay chạy vào sân Retry giúp không?
+- **Ý chấm điểm nhanh:**
+  - Giảng viên hướng dẫn không được chạm vào robot trong trận hay điều khiển tay cầm thay sinh viên.
+  - Pit Crew phải ở lại Pit Area khi trận đấu bắt đầu, không được ở khu vực thi đấu hay thực hiện thao tác Retry trên sân.
+  - Mọi thao tác hô "Retry!", bê robot về Retry Zone và bấm Start/Freeze-Resume đều do 3 thành viên sinh viên chính thức thực hiện.
+- **Đáp án chuẩn:** Không. Suốt trận đấu 3 phút, Pit Crew phải rời sân về Pit Area (Điều 10.3), còn Giảng viên hướng dẫn không trực tiếp vận hành hay chạm vào robot. Chỉ 3 thành viên sinh viên chính thức được điều khiển TR, bấm Start/Freeze-Resume cho BR và thực hiện quy trình Retry theo hiệu lệnh trọng tài. (Rulebook V1.1 · Điều 10.2–10.3, tr. 25 & Điều 5.2, tr. 17).
+
+### TL-29 · Sân & Cấu kiện (Cơ bản — Nên hỏi trước)
+**Câu hỏi:** Hàng rào chu vi Level 1 (L1 Perimeter Barrier) có kích thước bao nhiêu, đặt bên trong hay ngoài ô 6000 × 6000 mm, và mở ở đâu?
+- **Ý chấm điểm nhanh:**
+  - Tiết diện hàng rào: dày 30 mm × cao 50 mm bao quanh chu vi Level 1.
+  - Đặt bên trong ranh giới 6000 × 6000 mm → lòng sàn chạy thực tế của Level 1 là 5940 × 5940 mm.
+  - Chỉ mở ngắt quãng tại đúng 2 vị trí Transfer Area (1000 × 1000 mm) của Đội Đỏ và Đội Xanh.
+- **Đáp án chuẩn:** Theo Appendix V1.1 (Mục 3.3 & 3.6), L1 Perimeter Barrier dày 30 mm, cao 50 mm và được gắn vào mép trong của mặt sàn Level 1 (6000 × 6000 mm), làm kích thước lòng sàn sử dụng thực tế còn 5940 × 5940 mm. Hàng rào này khép kín chu vi và chỉ mở tại 2 Khu vực Chuyển giao (Transfer Area). (Appendix V1.1 · Sec. APP-3.3 & APP-3.6 (p. 6–9)).
+
+### TL-30 · Sân & Cấu kiện (Tình huống thực chiến)
+**Câu hỏi:** So sánh thông số đường dốc (Ramp) và cầu thang (Stairs) nối Ground Area lên Level 1 theo Rulebook & Appendix V1.1.
+- **Ý chấm điểm nhanh:**
+  - Đường dốc (Ramp): dài 3500 mm, rộng 1000 mm, dốc thoải liên tục lên cao độ 600 mm của Level 1.
+  - Cầu thang (Stairs): gồm 3 bậc bước kích thước 300 mm (sâu) × 1000 mm (rộng) × 150 mm (cao mỗi bậc) dẫn lên Transfer Area ở cao độ 600 mm.
+  - BR có thể dùng Ramp hoặc Stairs để lên Level 1; riêng từ Level 1 lên Level 2 (+300 mm) theo V1.1 KHÔNG có cầu thang.
+- **Đáp án chuẩn:** Từ Ground (0 mm) lên Level 1 (600 mm) có hai lối cho mỗi đội: (1) Đường dốc Ramp dài 3500 mm, rộng 1000 mm; (2) Cầu thang Stairs rộng 1000 mm gồm 3 bậc bước (mỗi bậc sâu 300 mm, cao 150 mm) nối lên Transfer Area ở cao độ 600 mm. Từ L1 lên L2 hoàn toàn không có cầu thang theo bản V1.1. (Appendix V1.1 · Sec. APP-3.5 (p. 8)).
+
+### TL-31 · Sân & Cấu kiện (Tình huống thực chiến)
+**Câu hỏi:** Nêu kích thước và chức năng của 3 khu vực dùng chung (Shared Area) trên mặt đất, Level 1 và quanh Trụ Mustika.
+- **Ý chấm điểm nhanh:**
+  - Ground Shared Area: 1200 × 1200 mm ở trung tâm Ground Area, chứa lưới 5×5 đặt 12 Khối Trời (bỏ trống ô tâm).
+  - L1 Shared Area: các vùng rộng 750 × 1000 mm nằm dọc đường trung tâm trên L1 chứa 2 Building Spot dùng chung (và toàn bộ sàn L2 3000 × 3000 mm là L2 Shared Area).
+  - Vùng chung quanh Trụ Mustika: khu vực chung nhỏ quanh chân Trụ Mustika cho phép TR tiếp cận lấy Mustika.
+- **Đáp án chuẩn:** Trên sân có: (1) Ground Shared Area (1200 × 1200 mm) nơi xếp 12 Khối Trời; (2) Khu vực chung quanh Trụ Mustika để TR lấy bóng; (3) L1 Shared Area (750 × 1000 mm dọc đường phân cách chứa 2 Building Spot chung trên L1) và toàn bộ L2 (3000 × 3000 mm) là L2 Shared Area chứa 4 Building Spot và Trụ Trung tâm. (Appendix V1.1 · Sec. APP-3.2, APP-3.3 & APP-3.4 (p. 5–7)).
+
+### TL-32 · Chuyển giao & Mandate (Cơ bản — Nên hỏi trước)
+**Câu hỏi:** Tại sao TR không được phép chạm sàn Ground Area trong lúc đặt khối lên Transfer Area, và xử lý vi phạm này ra sao?
+- **Ý chấm điểm nhanh:**
+  - Theo Điều 3.4.5, khi TR vẫn còn tiếp xúc vật lý với mặt sàn Ground Area, TR bị cấm đặt Khối Đất/Khối Trời xuống mặt sàn Transfer Area.
+  - Mục đích: tránh robot đứng yên dưới Ground vươn tay dài đặt khối vào TA mà không thực sự leo/tiến lên vùng chuyển giao.
+  - Tuy nhiên, TR có thể vươn tay từ Ground để trao trực tiếp trên không cho BR đang ở trong TA.
+- **Đáp án chuẩn:** Điều 3.4.5 quy định TR không được đặt khối xuống sàn Transfer Area khi bản thân TR vẫn đang chạm Ground Area (nhưng được phép chuyển giao trực tiếp trên không cho BR trong TA). Quy định này buộc TR phải rời Ground hoàn toàn nếu muốn thả khối xuống sàn TA để ăn +5 điểm Transfer. (Rulebook V1.1 · Sec. 3.4.5 (p. 12)).
+
+### TL-33 · Chuyển giao & Mandate (Tình huống thực chiến)
+**Câu hỏi:** Trong quá trình chuyển giao vật phẩm tại Transfer Area, TR và BR chạm vào nhau có bị phạt lỗi không? Nếu va chạm ở nơi khác thì sao?
+- **Ý chấm điểm nhanh:**
+  - Hợp lệ trong TA (Điều 4.4.3): Tiếp xúc vật lý giữa TR và BR bên trong ranh giới Transfer Area trong lúc chuyển giao là hoàn toàn được phép.
+  - Cần tránh: Sau khi nhận vật phẩm, hai xe phải tách nhau ra trước khi rời TA; đồng thời không để bộ phận TR vươn ra ngoài TA sang L1.
+- **Đáp án chuẩn:** Theo Điều 4.4.3, việc tiếp xúc vật lý giữa TR và BR khi đang chuyển giao khối hoặc Mustika bên trong Transfer Area là hợp lệ và không bị thổi phạt. Tuy nhiên đội vẫn phải đảm bảo hình chiếu thẳng đứng của TR không lấn ra khỏi TA vào các phần khác của L1. (Rulebook V1.1 · Sec. 4.4.3 (p. 16)).
+
+### TL-34 · Chuyển giao & Mandate (Tình huống thực chiến)
+**Câu hỏi:** Trụ Mustika hoạt động theo cơ chế nạp bóng như thế nào và mỗi đội được phép giữ tối đa mấy quả Mustika cùng lúc?
+- **Ý chấm điểm nhanh:**
+  - Mỗi đội chỉ được giữ tối đa 1 quả Mustika tại một thời điểm (kèm điều kiện không mang thêm bất kỳ Khối Đất/Trời nào).
+  - Ban Tổ chức chỉ nạp bổ sung quả Mustika mới lên Trụ Mustika của đội khi quả trước đó đã bị loại do lỗi hoặc Retry (Dropped/Invalid Mustika).
+  - Việc nạp bổ sung dừng lại ngay khi có 1 quả Mustika đầu tiên của một trong hai đội được an vị thành công trên Central Pillar.
+- **Đáp án chuẩn:** Theo Điều 3.6.6–3.6.8, mỗi đội chỉ giữ tối đa 1 quả Mustika tại cùng thời điểm. Nếu làm rơi hoặc bị Retry khi đang giữ Mustika, quả đó bị loại và trọng tài/trợ lý nạp lại quả mới lên Trụ Mustika của đội. Cơ chế nạp bổ sung này chấm dứt ngay khi có một đội an vị thành công quả Mustika đầu tiên lên Central Pillar. (Rulebook V1.1 · Sec. 3.6.6 & Sec. 3.6.8 (p. 13)).
+
+### TL-35 · Chuyển giao & Mandate (Nâng cao)
+**Câu hỏi:** Nếu Đội Đỏ vừa đặt thành công quả Mustika đầu tiên lên Central Pillar trong khi Đội Xanh cũng đang cầm 1 quả Mustika trên tay, quả của Đội Xanh tính thế nào?
+- **Ý chấm điểm nhanh:**
+  - Trận đấu KHÔNG dừng lại mà vẫn chạy đủ hết 3 phút.
+  - Chỉ quả Mustika đầu tiên an vị hợp lệ lên Central Pillar mới ghi 250 điểm (Đội Đỏ).
+  - Quả Mustika Đội Xanh đang cầm lúc đó mất cơ hội ghi điểm Mustika và không thể an vị tiếp lên Central Pillar (nhưng Đội Xanh vẫn tiếp tục xây/lật tháp trong thời gian còn lại để tranh điểm).
+- **Đáp án chuẩn:** Theo Điều 3.6.8, 4.2.3 và 8.5.2: trận đấu vẫn diễn ra đủ 3 phút, nhưng quyền ghi 250 điểm Mustika chỉ thuộc về quả đầu tiên an vị hợp lệ trên Central Pillar (Đội Đỏ). Quả Mustika Đội Xanh đang giữ không còn giá trị ghi điểm Mustika nữa; Đội Xanh có thể bỏ qua nó để dồn lực xây/lật tháp L1–L2. (Rulebook V1.1 · Sec. 3.6.8 (p. 13), Sec. 4.2.3 (p. 15) & Sec. 8.5.2 (p. 23)).
+
+### TL-36 · Chuyển giao & Mandate (Tình huống thực chiến)
+**Câu hỏi:** Phân biệt hành vi Lật Sky Block hợp lệ trên tháp đối thủ (Điều 3.5.8) với hành vi mang Sky Block sang tháp khác.
+- **Ý chấm điểm nhanh:**
+  - Hợp lệ: BR nhấc Khối Trời ngay tại đỉnh tháp đó, xoay/lật để mặt màu đội mình hướng lên trên, rồi đặt lại ĐÚNG vào chính tháp đó.
+  - Cấm: Nhặt Khối Trời từ tháp này mang sang đặt lên một tháp khác, hoặc làm rơi Khối Trời trong lúc đang lật.
+  - Hình phạt nếu mang đi/làm rơi: Robot bị Forced Retry, khối bị rơi có thể bị loại và tháp gốc được khôi phục nguyên trạng.
+- **Đáp án chuẩn:** Theo Điều 3.5.8, BR chỉ được nhấc Khối Trời của một tháp lên để lật đổi màu và bắt buộc đặt trở lại đúng chính tháp ban đầu (điểm đổi sau khi đặt xong hoàn chỉnh). Nếu BR nhấc Khối Trời mang sang Building Spot khác hoặc làm rơi trong quá trình lật, trọng tài thổi Forced Retry và khôi phục lại tháp gốc. (Rulebook V1.1 · Sec. 3.5.8 (p. 12)).
+
+### TL-37 · Vi phạm & Retry (Nâng cao)
+**Câu hỏi:** Nếu một robot vô tình va chạm làm 3 Khối Trời (Sky Block) cùng văng ra khỏi Ground Shared Area trong cùng một sự cố, trọng tài xử lý số khối này ra sao?
+- **Ý chấm điểm nhanh:**
+  - Robot phạm lỗi nhận ngay 1 lượt Forced Retry (Điều 6.3).
+  - Để tránh làm cạn kiệt nguồn Khối Trời chung do một pha va chạm vô ý: CHỈ 1 Khối Trời bị loại vĩnh viễn.
+  - 2 Khối Trời còn lại được trọng tài đặt trả về các ô trống hợp lệ trong Ground Shared Area khi khu vực an toàn.
+- **Đáp án chuẩn:** Điều 6.3 quy định rõ ngoại lệ cho va chạm tập thể trên Ground Shared Area: robot vẫn chịu Forced Retry, nhưng chỉ có 1 Khối Trời bị loại bỏ; tất cả các Khối Trời khác rời khỏi vùng cùng sự cố đó sẽ được trọng tài đặt trả lại các ô trống trên Ground Shared Area ngay khi an toàn. (Rulebook V1.1 · Sec. 6.3 (p. 19)).
+
+### TL-38 · Vi phạm & Retry (Tình huống thực chiến)
+**Câu hỏi:** Nếu TR nhặt 4 khối cùng lúc, hoặc một robot đang cầm Mustika lại kẹp thêm 1 Khối Đất/Trời, trọng tài xử lý từng vật phẩm thế nào?
+- **Ý chấm điểm nhanh:**
+  - Vi phạm Carry Limit (Điều 6.4): TR tối đa 3 khối, BR tối đa 2 khối; khi cầm Mustika thì giới hạn mang khối = 0.
+  - Robot bị Forced Retry ngay lập tức.
+  - Nếu vượt số khối (vd 4 khối ở TR): chỉ khối lấy sau cùng vượt giới hạn bị loại; robot giữ lại 3 khối hợp lệ khi Retry. Nếu cầm khối kèm Mustika: khối mang kèm bị loại theo 6.4 và Mustika đang giữ cũng bị loại rồi nạp lại theo 5.1.3 & 6.2.
+- **Đáp án chuẩn:** Theo Điều 6.4 kết hợp Điều 5.1.3 và 6.2: robot vi phạm giới hạn mang bị Forced Retry; khối lấy sau cùng vượt mức (hoặc khối mang kèm Mustika) bị hủy bỏ. Riêng nếu đang giữ Mustika khi bị Forced Retry thì quả Mustika đó cũng bị loại khỏi sân và được nạp quả mới lên Trụ Mustika. (Rulebook V1.1 · Sec. 6.4 (p. 19–20), Sec. 5.1.3 (p. 17) & Sec. 6.2 (p. 19)).
+
+### TL-39 · Vi phạm & Retry (Cơ bản — Nên hỏi trước)
+**Câu hỏi:** Trong tình huống Retry (tự xin hoặc Forced Retry), khi nào Builder Robot (BR) mới được quyền đặt về L1 Retry Zone trên Level 1?
+- **Ý chấm điểm nhanh:**
+  - TR luôn bắt buộc phải quay về một trong 2 ô Start/Retry Zone dưới Ground Area.
+  - BR được tự chọn về Start/Retry Zone dưới Ground HOẶC L1 Retry Zone (700 × 700 mm trên L1).
+  - Điều kiện bắt buộc để dùng L1 Retry Zone: BR phải đã từng di chuyển vào hoàn toàn sàn Level 1 ít nhất 1 lần trước đó trong trận đấu.
+- **Đáp án chuẩn:** Theo Điều 5.3.1, TR luôn phải về Start/Retry Zone dưới Ground. Riêng BR chỉ được phép chọn đặt về L1 Retry Zone trên sàn Level 1 nếu trong trận đấu đó BR đã từng tiến vào hoàn toàn trên Level 1 ít nhất một lần; nếu chưa từng lên L1 hoàn toàn thì BR vẫn phải về Start/Retry Zone dưới mặt đất. (Rulebook V1.1 · Sec. 5.3.1 (p. 17)).
+
+### TL-40 · Vi phạm & Retry (Nâng cao)
+**Câu hỏi:** Trong pha tranh chấp trên Building Spot chung, nếu cả BR Đỏ và BR Xanh cùng lúc chạm làm đổ một tháp đã xây, trọng tài xử lý sao?
+- **Ý chấm điểm nhanh:**
+  - Cả hai robot tham gia va chạm đều bị tuyên bố Forced Retry (Điều 6.6).
+  - Tháp bị đổ được trọng tài khôi phục lại nguyên trạng trước thời điểm xảy ra va chạm; các khối thuộc tháp đó KHÔNG bị tính là Failure/Invalid.
+  - Nếu có khối mới đang được robot mang đến đặt trong lúc va chạm thì khối đang mang đó có thể bị loại tùy theo lỗi cụ thể.
+- **Đáp án chuẩn:** Theo quy tắc Bảo vệ Tháp (Điều 6.6.1–6.6.4), khi cả hai robot cùng tác động làm đổ tháp thì cả hai đều chịu Forced Retry. Trọng tài sẽ dựng lại nguyên trạng tháp trước va chạm (các khối vốn nằm trên tháp không bị hủy), chỉ loại khối đang được mang tới đặt khi sự cố xảy ra. (Rulebook V1.1 · Sec. 6.6.1–6.6.4 (p. 20)).
+
+### TL-41 · Tính điểm & Hòa (Cơ bản — Nên hỏi trước)
+**Câu hỏi:** Nếu TR đã đặt thành công 1 Khối Đất gọn vào Transfer Area (+5đ), sau đó BR nhấc lên nhưng làm rơi xuống sàn L1, đội có bị trừ lại 5 điểm Transfer không?
+- **Ý chấm điểm nhanh:**
+  - Không bị trừ — Điểm Transfer (+5đ/khối) được cộng ngay khi khối nằm gọn hợp lệ trong Transfer Area và được giữ VĨNH VIỄN.
+  - Mỗi khối chỉ được tính điểm Transfer tối đa 1 lần trong cả trận (lấy ra đặt vào lại TA không được cộng thêm +5đ nữa).
+  - Khối Đất bị làm rơi sẽ bị loại theo lỗi Failure (Điều 5.1.4), riêng robot BR không bị Forced Retry.
+- **Đáp án chuẩn:** Theo Điều 8.1, điểm Transfer (+5đ) một khi đã ghi nhận hợp lệ tại Transfer Area là giữ vĩnh viễn và không bị thu hồi dù sau đó khối bị Failure hay robot bị Retry. Tuy nhiên mỗi khối chỉ ăn điểm Transfer tối đa 1 lần trong trận, không thể thả lại để tính điểm lần hai. (Rulebook V1.1 · Sec. 8.1 (p. 22) & Sec. 5.1.4 (p. 17)).
+
+### TL-42 · Tính điểm & Hòa (Nâng cao)
+**Câu hỏi:** Một đội chỉ đặt toàn Khối Đất trên 2 tháp L1 (không đặt Sky Block) thì có mở được Sanctuary Mandate để ghi điểm Mustika 250đ không?
+- **Ý chấm điểm nhanh:**
+  - Không — điều kiện mở Sanctuary Mandate (Điều 3.6.1) yêu cầu tối thiểu 2 THÁP HOÀN CHỈNH (đủ Đất 1 + Đất 2 + Sky Block mặt đội mình hướng lên trên).
+  - Trong đó ít nhất 1 Tháp Hoàn chỉnh phải nằm ở L1 Shared Area hoặc L2 Shared Area.
+  - Vì vậy thiếu Sky Block trên đỉnh thì tháp chỉ ghi điểm khối Đất rời (10đ/20đ), chưa tính là Tháp Hoàn chỉnh.
+- **Đáp án chuẩn:** Không. Theo Điều 3.6.1 và định nghĩa Tháp Hoàn chỉnh (Điều 3.5.7), đội bắt buộc phải hoàn thành đủ cấu trúc Đất → Đất → Sky Block (mặt màu mình hướng lên trên) ở ít nhất 2 tháp đứng cùng lúc, trong đó tối thiểu 1 tháp thuộc L1 Shared Area hoặc L2 Shared Area thì mới mở khóa được Sanctuary Mandate. (Rulebook V1.1 · Sec. 3.5.7 (p. 12) & Sec. 3.6.1 (p. 13)).
+
+### TL-43 · Tính điểm & Hòa (Tình huống thực chiến)
+**Câu hỏi:** Đúng lúc còi kết thúc 3 phút vang lên, BR vẫn đang chạm nhẹ vào quả Mustika đã đặt trên đỉnh Central Pillar (hoặc đang đỡ Khối Trời trên đỉnh tháp L2). Điểm phần đó tính thế nào?
+- **Ý chấm điểm nhanh:**
+  - 0 điểm cho vật phẩm vẫn còn bị robot chạm/đỡ (Điều 8.6.1 & 9.2).
+  - Tại thời điểm tiếng còi kết thúc trận vang lên, mọi khối hoặc Mustika vẫn đang tiếp xúc với robot (kể cả chạm nhẹ hoặc đang giữ) đều không được tính điểm.
+  - Vì vậy robot phải nhả cơ cấu và lùi tách hoàn toàn khỏi vật phẩm trước giây 0:00.
+- **Đáp án chuẩn:** Theo Điều 8.6.1 và 9.2, bất kỳ Khối Đất, Khối Trời hay quả Mustika nào vẫn còn bị robot chạm vào tại thời điểm tiếng còi kết thúc 3 phút vang lên đều tính 0 điểm. Do đó ở những giây cuối, BR bắt buộc phải nhả và tách khỏi khối/Mustika hoàn toàn. (Rulebook V1.1 · Sec. 8.6.1 (p. 23) & Sec. 9.2 (p. 24)).
+
+### TL-44 · Kỹ thuật & An toàn (Cơ bản — Nên hỏi trước)
+**Câu hỏi:** Builder Robot (BR) được phép khởi động như thế nào theo Điều 11.19, và đội thường dễ trượt kiểm tra kỹ thuật ở các lỗi cân nặng/kích thước nào?
+- **Ý chấm điểm nhanh:**
+  - Khởi động BR (Điều 11.19): chỉ bằng một thao tác bấm công tắc Start (trên thân BR hoặc thiết bị kích hoạt rời) khi có hiệu lệnh bắt đầu hoặc sau Retry; sau đó cấm mọi can thiệp thủ công.
+  - Lỗi cân nặng thường gặp: tổng 60 kg (Điều 11.8) tính gộp CẢ hai robot TR + BR cùng pin dự phòng trên xe, tay cầm và dây cáp dùng trong trận.
+  - Lỗi kích thước ban đầu: mỗi xe ≤ 700 × 700 × 700 mm kể cả dây, ống khí, ăng-ten hay phần tay kẹp gập lại.
+- **Đáp án chuẩn:** Theo Điều 11.19, BR chỉ được khởi động bằng thao tác bấm công tắc Start khi bắt đầu trận hoặc khi Retry được xác nhận. Khi kiểm tra kỹ thuật (Inspection), đội cần nhớ mức 60 kg là tổng khối lượng của CẢ hai robot kèm tay cầm và dây cáp dùng trong trận, đồng thời kích thước gập gọn ban đầu mỗi xe không được thò chi tiết nào vượt quá khối lập phương 700 mm. (Rulebook V1.1 · Sec. 11.5–11.8 & Sec. 11.19 (p. 26–27)).
+
+### TL-45 · Kỹ thuật & An toàn (Nâng cao)
+**Câu hỏi:** Những tình huống phát sinh trên sân chưa được nêu rõ trong Rulebook sẽ do ai quyết định cuối cùng, và đội gửi thắc mắc luật chính thức qua đâu?
+- **Ý chấm điểm nhanh:**
+  - Mọi tình huống chưa được đề cập rõ trong Rulebook thuộc quyền quyết định cuối cùng của Ban Giám khảo (Judges) và Ban Tổ chức (Điều 13.1).
+  - Ban Tổ chức có quyền bổ sung quy định an toàn trong trường hợp cần thiết (Điều 13.2/13.4).
+  - Mọi câu hỏi chính thức về luật thi đấu gửi qua website ABU Robocon 2027 để BTC phản hồi và cập nhật vào mục FAQ (Điều 13.3).
+- **Đáp án chuẩn:** Theo Mục 13 (Điều 13.1 & 13.3), mọi tình huống chưa quy định cụ thể trong Rulebook sẽ do Ban Giám khảo và Ban Tổ chức đưa ra quyết định cuối cùng tại hiện trường. Trước giải đấu, các câu hỏi chính thức về giải thích luật phải gửi thông qua website chính thức của ABU Robocon 2027 để cập nhật vào mục FAQ chung. (Rulebook V1.1 · Sec. 13.1 & Sec. 13.3 (p. 29)).

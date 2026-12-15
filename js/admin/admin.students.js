@@ -2473,23 +2473,26 @@ function openGroupDetail(teamId){
   const names = Object.fromEntries(students.map(s => [s.mssv, s.name]));
   const panel = document.getElementById('groupDetailPanel');
   
+  const statusLabelMap = {
+    'có mặt': 'Có mặt',
+    'đi muộn': 'Đi muộn',
+    'vắng có phép': 'Vắng có phép',
+    'vắng không phép': 'Vắng không phép',
+    'unmarked': 'Chưa điểm danh'
+  };
+
   const rows = memberMssvs.map(mssv => {
     const a = attendanceMap[mssv];
     const rawStatus = a?.status || 'unmarked';
     const selClass = rawStatus === 'có mặt' ? 'st-ok' : (rawStatus === 'đi muộn' ? 'st-late' : (rawStatus === 'vắng có phép' ? 'st-warn' : (rawStatus === 'unmarked' ? 'st-none' : 'st-no')));
     const methodRow = renderAttendanceMethodBadge(a);
     const timeHtml = a?.time || '—';
+    const statusLabel = statusLabelMap[rawStatus] || escapeHtml(rawStatus);
     
     return '<tr>' +
       '<td><div class="student-cell"><div class="avt">' + (names[mssv]?.trim().slice(-1) || '?') + '</div><div><div class="td-name">' + escapeHtml(names[mssv] || mssv) + '</div>' + methodRow + '</div></div></td>' +
       '<td class="td-mono">' + escapeHtml(mssv) + '</td>' +
-      '<td><select class="status-select ' + selClass + '" onchange="promptChangeStatus(\'' + mssv + '\', this.value, this)">' +
-        (rawStatus==='unmarked' ? '<option value="" selected disabled>— Chọn —</option>' : '') +
-        '<option value="có mặt" ' + (rawStatus==='có mặt'?'selected':'') + '>Có mặt</option>' +
-        '<option value="đi muộn" ' + (rawStatus==='đi muộn'?'selected':'') + '>Đi muộn</option>' +
-        '<option value="vắng có phép" ' + (rawStatus==='vắng có phép'?'selected':'') + '>Vắng có phép</option>' +
-        '<option value="vắng không phép" ' + (rawStatus==='vắng không phép'?'selected':'') + '>Vắng không phép</option>' +
-      '</select></td>' +
+      '<td><span class="status-select ' + selClass + '" style="display:inline-flex;align-items:center;justify-content:center;cursor:default;pointer-events:none;appearance:none;-webkit-appearance:none;background-image:none;padding:4px 10px;min-width:110px;">' + statusLabel + '</span></td>' +
       '<td class="td-mono">' + timeHtml + '</td>' +
     '</tr>';
   }).join('');

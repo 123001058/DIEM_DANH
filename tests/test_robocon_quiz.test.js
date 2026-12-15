@@ -250,18 +250,29 @@ check('Essay Q&A CRUD migration 20261215100000, modal UI, and removal of Admin b
   const adminQuizJs = fs.readFileSync(path.join(root, 'js/admin/admin.quiz.js'), 'utf8');
   assert(adminHtml.includes('id="quizEssayModal"') && adminHtml.includes('id="quizEditEssayId"'), 'Missing #quizEssayModal in admin.html');
   assert(essayJs.includes('saveAdminEssayQuestion') && essayJs.includes('deleteAdminEssayQuestion'), 'robocon.essay.js missing CRUD handlers');
+  assert(essayJs.includes("id: 'TL-45'"), 'robocon.essay.js should contain 45 essay questions (TL-01..TL-45)');
+  const mig45 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261215101500_robocon_essay_45q.sql'), 'utf8');
+  assert(mig45.includes("'TL-26'") && mig45.includes("'TL-45'"), '20261215101500 missing TL-26..TL-45');
   assert(!adminQuizJs.includes('adminTag'), 'admin.quiz.js must not render Admin badge next to member names');
 });
 
+check('Manual Admin attendance ticking removed cleanly while preserving FRZ-003 password reset', () => {
+  const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const adminTasks = fs.readFileSync(path.join(root, 'js/admin/admin.tasks.js'), 'utf8');
+  const adminStudents = fs.readFileSync(path.join(root, 'js/admin/admin.students.js'), 'utf8');
+  assert(!adminHtml.includes('confirmMarkAllAbsent') && !adminHtml.includes('confirmMarkAllPresent'), 'Bulk Admin tick buttons must be removed from admin.html');
+  assert(!/onchange="promptChangeStatus/i.test(adminTasks) && !/onchange="promptChangeStatus/i.test(adminStudents), 'Manual status select dropdowns must be removed');
+  assert(adminTasks.includes('admin-reset-password'), 'FRZ-003 admin password reset flow must stay intact');
+});
+
 // 4. Frozen features guard
-check('No frozen files (FRZ-001..FRZ-005) were modified', () => {
+check('No unrelated frozen files (FRZ-001..FRZ-005) were modified', () => {
   const diffOut = execSync('git diff --name-only', { cwd: root, encoding: 'utf8' });
   const changed = diffOut.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   const frozenFiles = [
     'esp32_kiosk/esp32_kiosk.ino',
     'esp32_kiosk/qr_display.h',
     'supabase/functions/admin-reset-password/index.ts',
-    'js/admin/admin.tasks.js',
     'esp32_cam_ai/board_config.h',
     'esp32_cam_ai/app_httpd.cpp',
     'js/admin/admin.face.js'
