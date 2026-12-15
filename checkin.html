@@ -1248,7 +1248,7 @@ body.scanner-open {
         <h3>📝 Xin nghỉ</h3>
         <div class="leave-grid">
           <div class="leave-field"><label for="leaveDate">Ngày nghỉ</label><input id="leaveDate" type="date" onchange="checkLeaveConflict()"></div>
-          <div class="leave-field"><label for="leavePeriod">Buổi nghỉ</label><select id="leavePeriod" onchange="checkLeaveConflict()"><option value="full_day">Cả ngày</option><option value="morning">Buổi sáng</option><option value="afternoon">Buổi chiều</option><option value="evening">Buổi tối</option></select></div>
+          <div class="leave-field"><label for="leavePeriod">Buổi nghỉ</label><select id="leavePeriod" onchange="checkLeaveConflict()"><option value="full_day">Cả ngày</option><option value="morning">Ca Sáng (08:00–12:00)</option><option value="afternoon">Ca Chiều tối (13:00–20:00)</option></select></div>
         </div>
         <div class="leave-notice" id="leaveConflictNotice"></div>
         <div class="leave-field"><label for="leaveReason">Lý do *</label><textarea id="leaveReason" rows="2" maxlength="1000" placeholder="Nhập lý do xin nghỉ"></textarea></div>
@@ -1968,10 +1968,10 @@ async function loadHistory(){
 }
 const leaveTypeLabels={full_session:'Nghỉ cả buổi',late:'Đi muộn',early:'Về sớm',partial:'Vắng một phần'};
 const leaveStatusLabels={pending:'Chờ duyệt',approved:'Đã duyệt',rejected:'Từ chối',cancelled:'Đã hủy'};
-const leavePeriodLabels={full_day:'Cả ngày',morning:'Buổi sáng',afternoon:'Buổi chiều',evening:'Buổi tối'};
+const leavePeriodLabels={full_day:'Cả ngày',morning:'Ca Sáng (08:00–12:00)',afternoon:'Ca Chiều tối (13:00–20:00)',evening:'Ca Tối (cũ)'};
 function leavePeriodBounds(date,period){
   if(!date)return null;
-  const hours={full_day:[0,24],morning:[0,12],afternoon:[12,17],evening:[17,24]}[period];
+  const hours={full_day:[0,24],morning:[8,12],afternoon:[13,20],evening:[17,24]}[period];
   if(!hours)return null;
   const baseMs = new Date(`${date}T00:00:00+07:00`).getTime();
   return { start: new Date(baseMs + hours[0] * 3600000), end: new Date(baseMs + hours[1] * 3600000) };

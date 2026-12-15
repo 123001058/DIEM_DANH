@@ -155,37 +155,28 @@ assert.doesNotMatch(
   'loadScheduledSessions must not infer running state from Boolean(item.opened_session_id)'
 );
 
-// (a) Morning / Afternoon / Evening preset calculations & +07:00 ISO format
+// (a) Morning (08:00-12:00) & Afternoon-Evening (13:00-20:00) preset calculations & +07:00 ISO format
 const testDate = '2026-12-10';
 const morning = schedCtx.buildScheduledPresetPayload(testDate, 'morning');
 assert.equal(morning.p_shift_code, 'morning');
-assert.equal(morning.p_open_at, '2026-12-10T07:00:00+07:00');
+assert.equal(morning.p_open_at, '2026-12-10T07:30:00+07:00');
 assert.equal(morning.p_shift_start_at, '2026-12-10T08:00:00+07:00');
-assert.equal(morning.p_checkout_start_at, '2026-12-10T11:00:00+07:00');
-assert.equal(morning.p_close_at, '2026-12-10T12:15:00+07:00');
+assert.equal(morning.p_checkout_start_at, '2026-12-10T11:30:00+07:00');
+assert.equal(morning.p_close_at, '2026-12-10T12:00:00+07:00');
 assert.match(morning.p_name, /Sáng/);
 
 const afternoon = schedCtx.buildScheduledPresetPayload(testDate, 'afternoon');
 assert.equal(afternoon.p_shift_code, 'afternoon');
 assert.equal(afternoon.p_open_at, '2026-12-10T12:30:00+07:00');
-assert.equal(afternoon.p_shift_start_at, '2026-12-10T13:30:00+07:00');
-assert.equal(afternoon.p_checkout_start_at, '2026-12-10T16:30:00+07:00');
-assert.equal(afternoon.p_close_at, '2026-12-10T16:55:00+07:00');
-assert.match(afternoon.p_name, /Chiều/);
+assert.equal(afternoon.p_shift_start_at, '2026-12-10T13:00:00+07:00');
+assert.equal(afternoon.p_checkout_start_at, '2026-12-10T19:30:00+07:00');
+assert.equal(afternoon.p_close_at, '2026-12-10T20:00:00+07:00');
+assert.match(afternoon.p_name, /Chiều tối/);
 
-const evening = schedCtx.buildScheduledPresetPayload(testDate, 'evening');
-assert.equal(evening.p_shift_code, 'evening');
-assert.equal(evening.p_open_at, '2026-12-10T17:00:00+07:00');
-assert.equal(evening.p_shift_start_at, '2026-12-10T17:30:00+07:00');
-assert.equal(evening.p_checkout_start_at, '2026-12-10T20:30:00+07:00');
-assert.equal(evening.p_close_at, '2026-12-10T21:30:00+07:00');
-assert.match(evening.p_name, /Tối/);
+// Verify strict non-overlapping gap between Morning and Afternoon-Evening shifts
+assert.ok(new Date(morning.p_close_at).getTime() < new Date(afternoon.p_open_at).getTime(), 'Morning close must strictly precede Afternoon-Evening open');
 
-// Verify strict non-overlapping gaps between consecutive shifts
-assert.ok(new Date(morning.p_close_at).getTime() < new Date(afternoon.p_open_at).getTime(), 'Morning close must strictly precede Afternoon open');
-assert.ok(new Date(afternoon.p_close_at).getTime() < new Date(evening.p_open_at).getTime(), 'Afternoon close must strictly precede Evening open');
-
-for (const preset of [morning, afternoon, evening]) {
+for (const preset of [morning, afternoon]) {
   const res = schedCtx.validateScheduledSessionTimes({
     openAt: preset.p_open_at,
     shiftStartAt: preset.p_shift_start_at,

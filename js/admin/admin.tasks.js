@@ -1646,13 +1646,13 @@ function leaveCoversSession(leaveDate, leavePeriod, sessionStartedAt, sessionDur
   const hasToi = nameLower.includes('tối') || nameLower.includes('toi') || nameLower.includes('ca 3');
 
   if (leavePeriod === 'morning' && hasSang && !hasChieu && !hasToi) return true;
-  if (leavePeriod === 'afternoon' && hasChieu && !hasSang && !hasToi) return true;
+  if (leavePeriod === 'afternoon' && (hasChieu || hasToi) && !hasSang) return true;
   if (leavePeriod === 'evening' && hasToi && !hasSang && !hasChieu) return true;
 
   const [y, m, d] = leaveDate.split('-').map(Number);
   const periodHours = {
     morning: [0, 12],
-    afternoon: [12, 17],
+    afternoon: [12, 21],
     evening: [17, 24]
   }[leavePeriod];
 

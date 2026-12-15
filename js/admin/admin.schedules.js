@@ -72,7 +72,7 @@ const DEFAULT_ROBOCON_RULES = [
   {
     id: 'r_1',
     title: '⏰ Giờ giấc điểm danh chuẩn',
-    desc: 'Có mặt tại xưởng C503 đúng 07:30 (ca sáng) và 13:00 (ca chiều). Quét mã QR trong 45 phút đầu ca.'
+    desc: 'Có mặt tại xưởng C503 đúng 08:00–12:00 (ca sáng) và 13:00–20:00 (ca chiều tối). Quét mã QR đúng giờ vào ca.'
   },
   {
     id: 'r_2',

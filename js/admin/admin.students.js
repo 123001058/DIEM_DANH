@@ -1096,26 +1096,18 @@ const SCHEDULED_SHIFT_PRESETS = {
   morning: {
     shift_code: 'morning',
     label: 'Ca Sáng',
-    openTime: '07:00',
+    openTime: '07:30',
     startTime: '08:00',
-    checkoutTime: '11:00',
-    closeTime: '12:15'
+    checkoutTime: '11:30',
+    closeTime: '12:00'
   },
   afternoon: {
     shift_code: 'afternoon',
-    label: 'Ca Chiều',
+    label: 'Ca Chiều tối',
     openTime: '12:30',
-    startTime: '13:30',
-    checkoutTime: '16:30',
-    closeTime: '16:55'
-  },
-  evening: {
-    shift_code: 'evening',
-    label: 'Ca Tối',
-    openTime: '17:00',
-    startTime: '17:30',
-    checkoutTime: '20:30',
-    closeTime: '21:30'
+    startTime: '13:00',
+    checkoutTime: '19:30',
+    closeTime: '20:00'
   }
 };
 
@@ -1432,7 +1424,7 @@ async function loadScheduledSessions() {
       badgeEl.textContent = activeCount ? `${activeCount} lịch sắp tới` : 'Chưa có lịch hẹn';
     }
     if (!visibleItems.length) {
-      listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:4px 0">Chưa có lịch phiên nào được hẹn. Chọn ca hoặc bấm <b>⚡ Tạo nhanh 3 ca ngày này</b>.</div>';
+      listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:4px 0">Chưa có lịch phiên nào được hẹn. Chọn ca hoặc bấm <b>⚡ Tạo nhanh 2 ca ngày này</b>.</div>';
       return;
     }
     listEl.innerHTML = visibleItems.map(({ item, meta }) => {
@@ -1544,14 +1536,14 @@ async function createFullDayScheduledSessions() {
   const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : getVnDateKey();
   const dateKey = document.getElementById('schedDate')?.value?.trim() || today;
   const [yyyy, mm, dd] = dateKey.split('-');
-  if (!confirm(`Tạo nhanh cả 3 ca (Sáng, Chiều, Tối) cho ngày ${dd}/${mm}/${yyyy}?`)) return;
+  if (!confirm(`Tạo nhanh cả 2 ca (Sáng 08:00–12:00, Chiều tối 13:00–20:00) cho ngày ${dd}/${mm}/${yyyy}?`)) return;
 
   if (btn) btn.disabled = true;
   let created = 0;
   let overlapped = 0;
   let failedMsg = '';
   try {
-    for (const code of ['morning', 'afternoon', 'evening']) {
+    for (const code of ['morning', 'afternoon']) {
       const payload = buildScheduledPresetPayload(dateKey, code);
       const { data, error } = await supabase.rpc('admin_create_scheduled_session', payload);
       if (!error && data?.ok) {
@@ -1564,11 +1556,11 @@ async function createFullDayScheduledSessions() {
     }
     if (created > 0) {
       const extra = overlapped > 0 ? ` (${overlapped} ca trùng lịch đã bỏ qua)` : '';
-      toast('ok', `Đã tạo ${created}/3 ca`, `Lịch ngày ${dd}/${mm}/${yyyy} đã được lưu${extra}.`);
+      toast('ok', `Đã tạo ${created}/2 ca`, `Lịch ngày ${dd}/${mm}/${yyyy} đã được lưu${extra}.`);
     } else if (overlapped > 0) {
       toast('warn', 'Lịch ngày này đã tồn tại', `Cả ${overlapped} ca đều trùng khung giờ với lịch hiện có.`);
     } else {
-      toast('err', 'Tạo lịch thất bại', failedMsg || 'Không thể tạo lịch 3 ca.');
+      toast('err', 'Tạo lịch thất bại', failedMsg || 'Không thể tạo lịch 2 ca.');
     }
     await loadScheduledSessions();
     await refreshAll();
