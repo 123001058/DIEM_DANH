@@ -50,23 +50,25 @@ check('checkin.html integrates student voting view cleanly without loading admin
   assert(checkinHtml.includes('id="snav-voting"'), 'Missing #snav-voting');
   assert(checkinHtml.includes('id="view-voting"'), 'Missing #view-voting');
   assert(checkinHtml.includes('id="studentVotingRoot"'), 'Missing #studentVotingRoot');
-  assert(checkinHtml.includes('js/student.voting.js?v=3'), 'Missing student.voting.js?v=3');
+  assert(checkinHtml.includes('js/student.voting.js?v=4'), 'Missing student.voting.js?v=4');
   assert(!checkinHtml.includes('admin.voting.js'), 'checkin.html must NOT load admin.voting.js');
 });
 
-check('admin.html & admin.core.js integrate admin voting, self-vote tab & candidate picker', () => {
+check('admin.html & admin.core.js integrate admin voting, multi-select 10 & anonymous voters', () => {
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   const adminCore = fs.readFileSync(path.join(root, 'js/admin/admin.core.js'), 'utf8');
-  const mig2 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261215185500_voting_candidate_list_pure_votes.sql'), 'utf8');
+  const mig3 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261215192500_voting_multi_select_10_and_anonymous_voters.sql'), 'utf8');
   assert(adminHtml.includes('id="nav-voting"'), 'Missing #nav-voting');
   assert(adminHtml.includes('id="view-voting"'), 'Missing #view-voting');
   assert(adminHtml.includes('id="votingCreateModal"'), 'Missing #votingCreateModal');
-  assert(adminHtml.includes('id="voteCandPickerWrap"'), 'Missing #voteCandPickerWrap');
+  assert(adminHtml.includes('id="voteNewMaxChoices"'), 'Missing #voteNewMaxChoices');
+  assert(!adminHtml.includes('<th>Người được bầu</th>'), 'Voters table must be anonymous (no Người được bầu column)');
   assert(adminHtml.includes('id="voteTabCastBtn"') && adminHtml.includes('id="adminSelfVoteRoot"'), 'Missing Admin self-vote tab');
-  assert(adminHtml.includes('js/student.voting.js?v=3'), 'Missing student.voting.js?v=3 in admin.html');
-  assert(adminHtml.includes('js/admin/admin.voting.js?v=3'), 'Missing admin.voting.js?v=3');
+  assert(adminHtml.includes('js/student.voting.js?v=4'), 'Missing student.voting.js?v=4 in admin.html');
+  assert(adminHtml.includes('js/admin/admin.voting.js?v=4'), 'Missing admin.voting.js?v=4');
   assert(adminCore.includes('initAdminVotingView'), 'Missing initAdminVotingView in admin.core.js');
-  assert(mig2.includes('ADD COLUMN IF NOT EXISTS candidate_mssvs text[] DEFAULT NULL'), 'Missing candidate_mssvs column');
+  assert(mig3.includes('ADD COLUMN IF NOT EXISTS max_choices int NOT NULL DEFAULT 10'), 'Missing max_choices column');
+  assert(mig3.includes('FUNCTION public.student_cast_team_votes('), 'Missing student_cast_team_votes RPC');
 });
 
 console.log(`\nTotal voting checks passed: ${passed}`);

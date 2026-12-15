@@ -79,8 +79,9 @@
 
       voteState.overview = data;
       for (const r of (data.rounds || [])) {
-        if (r.my_vote && !voteState.selectedByRound[r.id]) {
-          voteState.selectedByRound[r.id] = r.my_vote.candidate_mssv;
+        if (!voteState.selectedByRound[r.id]) {
+          const prev = Array.isArray(r.my_votes) ? r.my_votes.map(v => v.candidate_mssv) : (r.my_vote ? [r.my_vote.candidate_mssv] : []);
+          voteState.selectedByRound[r.id] = new Set(prev);
         }
       }
       updateVotingNavBadge(data.rounds || []);
@@ -146,7 +147,12 @@
 
     root.innerHTML = rounds.map(r => {
       const searchVal = (voteState.searchByRound[r.id] || '').trim().toLowerCase();
-      const selectedMssv = voteState.selectedByRound[r.id] || (r.my_vote ? r.my_vote.candidate_mssv : '');
+      const maxChoices = Math.max(1, Number(r.max_choices || 10));
+      if (!(voteState.selectedByRound[r.id] instanceof Set)) {
+        const initArr = Array.isArray(r.my_votes) ? r.my_votes.map(v => v.candidate_mssv) : [];
+        voteState.selectedByRound[r.id] = new Set(initArr);
+      }
+      const selectedSet = voteState.selectedByRound[r.id];
       const roundCandidates = Array.isArray(r.candidates) && r.candidates.length ? r.candidates : candidates;
       const eligibleCandidates = roundCandidates.filter(c => {
         if (!r.allow_self_vote && c.mssv === myMssv) return false;
@@ -155,6 +161,8 @@
         }
         return true;
       });
+      const myVotesList = Array.isArray(r.my_votes) ? r.my_votes : [];
+      const hasVoted = myVotesList.length > 0;
 
       const statusBadge = r.is_accepting_votes
         ? '<span style="padding:3px 10px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:800;">🟢 Đang mở bầu chọn</span>'
@@ -162,14 +170,14 @@
           ? '<span style="padding:3px 10px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:11.5px;font-weight:800;">📢 Đã công bố kết quả</span>'
           : '<span style="padding:3px 10px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:11.5px;font-weight:800;">🔒 Đã đóng (chờ công bố)</span>');
 
-      const myVoteBanner = r.my_vote
+      const myVoteBanner = hasVoted
         ? `<div style="margin:10px 0;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:13px;font-weight:700;">
-             ✅ Bạn đã bầu cho: <b>${vEscape(r.my_vote.candidate_name)}</b> (<code>${vEscape(r.my_vote.candidate_mssv)}</code>)
-             ${r.is_accepting_votes ? '<span style="font-weight:500;color:#047857;"> · Có thể đổi lựa chọn trước khi đóng đợt.</span>' : ''}
+             ✅ Bạn đã bầu chọn <b>${myVotesList.length}/${maxChoices} người</b>: ${myVotesList.map(v => vEscape(v.candidate_name)).join(', ')}
+             ${r.is_accepting_votes ? '<span style="font-weight:500;color:#047857;"> · Có thể chỉnh lại trước khi đóng đợt.</span>' : ''}
            </div>`
         : (r.is_accepting_votes
           ? `<div style="margin:10px 0;padding:10px 12px;border-radius:10px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:12.5px;font-weight:600;">
-               🗳️ Bầu kín — mỗi thành viên chọn đúng <b>1 người</b>${r.allow_self_vote ? ' (được phép tự bầu cho bản thân)' : ''}. Kết quả lấy <b>Top ${Number(r.top_n)}</b> phiếu cao nhất.
+               🗳️ Bầu kín ẩn danh — mỗi thành viên được chọn tối đa <b>${maxChoices} người</b>${r.allow_self_vote ? ' (được phép tự bầu cho bản thân)' : ''}. Kết quả lấy <b>Top ${Number(r.top_n)}</b> phiếu cao nhất.
              </div>`
           : '');
 
@@ -178,17 +186,19 @@
           <div style="margin-top:12px;">
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
               <input type="text" value="${vEscape(voteState.searchByRound[r.id] || '')}" placeholder="Tìm nhanh tên hoặc MSSV (đang hiện ${eligibleCandidates.length}/${roundCandidates.length} thành viên)..." oninput="onStudentVoteSearch('${vEscape(r.id)}', this.value)" style="flex:1;min-width:200px;box-sizing:border-box;padding:9px 12px;border:1px solid var(--border-strong);border-radius:10px;font-size:13px;background:var(--surface);color:var(--text);">
-              <button type="button" class="btn-main btn btn-primary" onclick="submitStudentVote('${vEscape(r.id)}')" ${!selectedMssv || voteState.submitting ? 'disabled' : ''} style="padding:9px 16px;font-size:13px;font-weight:800;white-space:nowrap;">
-                ${r.my_vote ? '✏️ Cập nhật phiếu bầu' : '🗳️ Xác nhận gửi phiếu bầu'}
+              <span style="padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:800;background:${selectedSet.size > 0 ? '#dcfce7' : '#f1f5f9'};color:${selectedSet.size > 0 ? '#15803d' : '#475569'};white-space:nowrap;">Đã chọn: ${selectedSet.size}/${maxChoices} người</span>
+              <button type="button" class="btn-main btn btn-primary" onclick="submitStudentVote('${vEscape(r.id)}')" ${selectedSet.size === 0 || voteState.submitting ? 'disabled' : ''} style="padding:9px 16px;font-size:13px;font-weight:800;white-space:nowrap;">
+                ${hasVoted ? '✏️ Cập nhật phiếu bầu' : '🗳️ Xác nhận gửi phiếu bầu'}
               </button>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;padding:2px;">
               ${eligibleCandidates.map((c, idx) => {
-                const isSel = selectedMssv === c.mssv;
+                const isSel = selectedSet.has(c.mssv);
                 const isMe = c.mssv === myMssv;
+                const isMaxed = !isSel && selectedSet.size >= maxChoices;
                 return `
-                  <label onclick="selectStudentVoteCandidate('${vEscape(r.id)}', '${vEscape(c.mssv)}')" style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;cursor:pointer;border:2px solid ${isSel ? 'var(--primary)' : 'var(--border)'};background:${isSel ? 'rgba(37,99,235,0.08)' : 'var(--surface)'};transition:border-color 0.15s;">
-                    <input type="radio" name="vote_cand_${vEscape(r.id)}" value="${vEscape(c.mssv)}" ${isSel ? 'checked' : ''} style="accent-color:var(--primary);width:16px;height:16px;flex:none;">
+                  <label style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:10px;cursor:${isMaxed ? 'not-allowed' : 'pointer'};opacity:${isMaxed ? '0.6' : '1'};border:2px solid ${isSel ? 'var(--primary)' : 'var(--border)'};background:${isSel ? 'rgba(37,99,235,0.08)' : 'var(--surface)'};transition:border-color 0.15s;">
+                    <input type="checkbox" value="${vEscape(c.mssv)}" ${isSel ? 'checked' : ''} onchange="toggleStudentVoteCandidate('${vEscape(r.id)}', '${vEscape(c.mssv)}', ${maxChoices}, this)" style="accent-color:var(--primary);width:16px;height:16px;flex:none;">
                     <div style="min-width:0;flex:1;">
                       <div style="font-weight:700;font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${idx + 1}. ${vEscape(c.name)}${isMe ? ' <span style="font-size:10.5px;color:var(--primary);font-weight:800;">(Bạn)</span>' : ''}</div>
                       <div style="font-size:11.5px;color:var(--muted);"><code>${vEscape(c.mssv)}</code></div>
@@ -197,9 +207,10 @@
                 `;
               }).join('')}
             </div>
-            <div style="margin-top:12px;position:sticky;bottom:10px;display:flex;justify-content:flex-end;background:var(--surface);padding:8px 10px;border-radius:10px;border:1px solid var(--border);box-shadow:0 4px 12px rgba(0,0,0,0.08);">
-              <button type="button" class="btn-main btn btn-primary" onclick="submitStudentVote('${vEscape(r.id)}')" ${!selectedMssv || voteState.submitting ? 'disabled' : ''} style="padding:10px 18px;font-size:13.5px;font-weight:800;">
-                ${r.my_vote ? '✏️ Cập nhật phiếu bầu' : '🗳️ Xác nhận gửi phiếu bầu'}
+            <div style="margin-top:12px;position:sticky;bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);padding:8px 12px;border-radius:10px;border:1px solid var(--border);box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+              <span style="font-size:12.5px;font-weight:700;color:var(--text);">Đã chọn: <b style="color:var(--primary)">${selectedSet.size}/${maxChoices}</b> thành viên</span>
+              <button type="button" class="btn-main btn btn-primary" onclick="submitStudentVote('${vEscape(r.id)}')" ${selectedSet.size === 0 || voteState.submitting ? 'disabled' : ''} style="padding:10px 18px;font-size:13.5px;font-weight:800;">
+                ${hasVoted ? '✏️ Cập nhật phiếu bầu' : '🗳️ Xác nhận gửi phiếu bầu'}
               </button>
             </div>
           </div>
@@ -235,23 +246,44 @@
     renderStudentVoting();
   }
 
-  function selectStudentVoteCandidate(roundId, candidateMssv) {
-    voteState.selectedByRound[roundId] = candidateMssv;
+  function toggleStudentVoteCandidate(roundId, candidateMssv, maxChoices, checkboxEl) {
+    if (!(voteState.selectedByRound[roundId] instanceof Set)) {
+      voteState.selectedByRound[roundId] = new Set();
+    }
+    const set = voteState.selectedByRound[roundId];
+    const limit = Math.max(1, Number(maxChoices || 10));
+    if (checkboxEl && checkboxEl.checked) {
+      if (set.size >= limit) {
+        checkboxEl.checked = false;
+        const msg = `Bạn chỉ được chọn tối đa ${limit} người.`;
+        if (typeof showToast === 'function') showToast(msg, 'warn');
+        else if (typeof toast === 'function') toast('warn', 'Đã đủ số lượng', msg);
+        else alert(msg);
+        return;
+      }
+      set.add(candidateMssv);
+    } else {
+      set.delete(candidateMssv);
+    }
     renderStudentVoting();
   }
 
   async function submitStudentVote(roundId) {
-    const candidateMssv = voteState.selectedByRound[roundId];
-    if (!candidateMssv) {
-      alert('Vui lòng chọn 1 thành viên trước khi gửi phiếu.');
+    const set = voteState.selectedByRound[roundId];
+    const candidateMssvs = set instanceof Set ? Array.from(set) : [];
+    if (!candidateMssvs.length) {
+      const msg = 'Vui lòng chọn ít nhất 1 thành viên trước khi gửi phiếu.';
+      if (typeof showToast === 'function') showToast(msg, 'warn');
+      else if (typeof toast === 'function') toast('warn', 'Chưa chọn thành viên', msg);
+      else alert(msg);
       return;
     }
     voteState.submitting = true;
     renderStudentVoting();
     try {
-      const { data, error } = await supabase.rpc('student_cast_team_vote', {
+      const { data, error } = await supabase.rpc('student_cast_team_votes', {
         p_round_id: roundId,
-        p_candidate_mssv: candidateMssv,
+        p_candidate_mssvs: candidateMssvs,
         p_note: ''
       });
       if (error) throw error;
@@ -259,6 +291,7 @@
       if (typeof showToast === 'function') showToast(data.message || 'Đã gửi phiếu bầu thành công!', 'ok');
       else if (typeof toast === 'function') toast('ok', 'Đã gửi phiếu bầu', data.message || 'Thành công!');
       else alert(data.message || 'Đã gửi phiếu bầu thành công!');
+      delete voteState.selectedByRound[roundId];
       await initStudentVotingView({ rootId: voteState.rootId, onVoted: voteState.onVoted });
       if (typeof voteState.onVoted === 'function') voteState.onVoted();
     } catch (err) {
@@ -273,6 +306,6 @@
 
   window.initStudentVotingView = initStudentVotingView;
   window.onStudentVoteSearch = onStudentVoteSearch;
-  window.selectStudentVoteCandidate = selectStudentVoteCandidate;
+  window.toggleStudentVoteCandidate = toggleStudentVoteCandidate;
   window.submitStudentVote = submitStudentVote;
 })();

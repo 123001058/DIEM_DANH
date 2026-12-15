@@ -2131,7 +2131,7 @@
 
         <div class="card" style="padding:18px 22px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-            <h3 style="font-size:15px;font-weight:800;margin:0;color:var(--text);">📋 Chi tiết ai đã bầu / chưa bầu (chỉ Admin xem)</h3>
+            <h3 style="font-size:15px;font-weight:800;margin:0;color:var(--text);">📋 Danh sách đã bầu / chưa bầu (ẩn danh — không hiển thị đã bầu ai)</h3>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <select id="voteVoterFilter" onchange="filterAdminVoters()" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12px;font-weight:600;background:var(--surface);color:var(--text);">
                 <option value="all">Tất cả thành viên</option>
@@ -2145,18 +2145,17 @@
           </div>
           <div class="tbl-wrap">
             <div class="tbl-scroll" style="max-height:380px;">
-              <table style="min-width:680px;">
+              <table style="min-width:520px;">
                 <thead>
                   <tr>
                     <th style="width:50px;text-align:center;">STT</th>
                     <th>Thành viên</th>
-                    <th style="width:120px;text-align:center;">Trạng thái</th>
-                    <th>Người được bầu</th>
-                    <th style="width:150px;text-align:center;">Thời gian</th>
+                    <th style="width:130px;text-align:center;">Trạng thái</th>
+                    <th style="width:160px;text-align:center;">Thời gian</th>
                   </tr>
                 </thead>
                 <tbody id="voteVotersTbody">
-                  <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Đang tải...</td></tr>
+                  <tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted)">Đang tải...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -3187,13 +3186,17 @@
       <label for="voteNewDesc">Mô tả / Hướng dẫn ngắn</label>
       <textarea id="voteNewDesc" rows="2" style="width:100%;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;font:inherit;box-sizing:border-box"></textarea>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px">
       <div class="form-field">
-        <label for="voteNewTopN">Số người lấy (Top N cao phiếu nhất)</label>
+        <label for="voteNewTopN">Lấy Top N</label>
         <input type="number" id="voteNewTopN" value="8" min="1" max="30">
       </div>
       <div class="form-field">
-        <label for="voteNewHours">Thời gian mở (giờ)</label>
+        <label for="voteNewMaxChoices">Mỗi bạn chọn tối đa</label>
+        <input type="number" id="voteNewMaxChoices" value="10" min="1" max="30">
+      </div>
+      <div class="form-field">
+        <label for="voteNewHours">Mở (giờ)</label>
         <input type="number" id="voteNewHours" value="24" min="1" max="720">
       </div>
     </div>
@@ -3250,7 +3253,7 @@
 <script src="js/student.quiz.js?v=10"></script>
 <script src="js/admin/robocon.essay.js?v=3"></script>
 <script src="js/admin/admin.quiz.js?v=10"></script>
-<script src="js/student.voting.js?v=3"></script>
-<script src="js/admin/admin.voting.js?v=3"></script>
+<script src="js/student.voting.js?v=4"></script>
+<script src="js/admin/admin.voting.js?v=4"></script>
 </body>
 </html>

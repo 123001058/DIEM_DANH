@@ -150,6 +150,7 @@
           : 'Tất cả thành viên';
         metaEl.innerHTML = `
           <span class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:700">🏆 Lấy Top ${Number(cur.top_n)} / ${candCount}</span>
+          <span class="badge" style="background:#f3e8ff;color:#6b21a8;font-weight:700">☑️ Mỗi bạn bầu tối đa ${Number(cur.max_choices || 10)} người</span>
           <span class="badge" style="background:${cur.allow_self_vote ? '#dcfce7' : '#f1f5f9'};color:${cur.allow_self_vote ? '#15803d' : '#475569'};font-weight:700">${cur.allow_self_vote ? '✅ Được tự bầu' : '🚫 Không tự bầu'}</span>
           <span>Mở: ${vaFmtDate(cur.opens_at)} → Hạn: ${vaFmtDate(cur.closes_at)}</span>
           <span>Trạng thái: <b>${cur.is_open ? 'Đang mở' : 'Đã đóng'}</b> · <b>${cur.is_published ? 'Đã công bố SV' : 'Đang ẩn với SV'}</b></span>
@@ -250,14 +251,14 @@
       if (filter === 'voted' && !v.has_voted) return false;
       if (filter === 'pending' && v.has_voted) return false;
       if (q) {
-        const hay = `${v.mssv} ${v.name} ${v.candidate_name || ''} ${v.candidate_mssv || ''}`.toLowerCase();
+        const hay = `${v.mssv} ${v.name}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
     if (!filtered.length) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--muted)">Không có thành viên phù hợp bộ lọc.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--muted)">Không có thành viên phù hợp bộ lọc.</td></tr>';
       return;
     }
 
@@ -265,16 +266,12 @@
       const statusBadge = v.has_voted
         ? '<span class="badge" style="background:#dcfce7;color:#15803d;font-weight:700">✅ Đã bầu</span>'
         : '<span class="badge" style="background:#fee2e2;color:#b91c1c;font-weight:700">⏳ Chưa bầu</span>';
-      const chosenCell = v.has_voted
-        ? `<b>${vaEscape(v.candidate_name || v.candidate_mssv)}</b> <code style="font-size:11px;color:var(--muted)">${vaEscape(v.candidate_mssv)}</code>`
-        : '<span style="color:var(--muted)">—</span>';
 
       return `
         <tr>
           <td style="text-align:center">${idx + 1}</td>
           <td><b>${vaEscape(v.name)}</b> <code style="font-size:11px;color:var(--muted)">${vaEscape(v.mssv)}</code></td>
           <td style="text-align:center">${statusBadge}</td>
-          <td>${chosenCell}</td>
           <td style="text-align:center;font-size:12px">${vaFmtDate(v.voted_at)}</td>
         </tr>
       `;
@@ -416,14 +413,16 @@
     const titleEl = document.getElementById('voteNewTitle');
     const descEl = document.getElementById('voteNewDesc');
     const topNEl = document.getElementById('voteNewTopN');
+    const maxChEl = document.getElementById('voteNewMaxChoices');
     const hoursEl = document.getElementById('voteNewHours');
     const selfEl = document.getElementById('voteNewAllowSelf');
     const searchEl = document.getElementById('voteCandSearch');
     const allRadio = document.querySelector('input[name="voteCandScope"][value="all"]');
 
     if (titleEl) titleEl.value = '';
-    if (descEl) descEl.value = 'Mỗi thành viên bầu chọn 1 người (được tự bầu cho bản thân). Lấy Top 8 người có số phiếu bầu cao nhất từ #1 đổ xuống.';
+    if (descEl) descEl.value = 'Mỗi thành viên bầu chọn tối đa 10 người (được tự bầu cho bản thân). Bầu kín ẩn danh, lấy Top 8 cao phiếu nhất.';
     if (topNEl) topNEl.value = '8';
+    if (maxChEl) maxChEl.value = '10';
     if (hoursEl) hoursEl.value = '24';
     if (selfEl) selfEl.checked = true;
     if (searchEl) searchEl.value = '';
@@ -442,6 +441,7 @@
     const title = (document.getElementById('voteNewTitle')?.value || '').trim();
     const desc = (document.getElementById('voteNewDesc')?.value || '').trim();
     const topN = parseInt(document.getElementById('voteNewTopN')?.value || '8', 10);
+    const maxChoices = parseInt(document.getElementById('voteNewMaxChoices')?.value || '10', 10);
     const hours = parseInt(document.getElementById('voteNewHours')?.value || '24', 10);
     const allowSelf = Boolean(document.getElementById('voteNewAllowSelf')?.checked);
     const scope = getVoteCandScope();
@@ -459,7 +459,8 @@
         p_top_n: topN,
         p_hours_open: hours,
         p_allow_self_vote: allowSelf,
-        p_candidate_mssvs: candMssvs
+        p_candidate_mssvs: candMssvs,
+        p_max_choices: maxChoices
       });
       if (error) throw error;
       if (!data?.ok) throw new Error(data?.message || 'Không mở được đợt bầu chọn.');
