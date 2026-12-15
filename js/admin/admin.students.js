@@ -1701,6 +1701,7 @@ async function toggleSessionCheckoutPhase(targetPhase) {
     updateCheckoutPhaseButton();
     startCountdown();
     tickCountdown();
+    await loadAttendance();
     renderAll();
     toast('ok',
       currentSession.phase === 'checkout' ? 'Đã bật mã Checkout' : 'Đã quay lại Check-in',
