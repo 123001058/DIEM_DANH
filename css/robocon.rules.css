@@ -244,6 +244,52 @@
   line-height: 1.45;
 }
 
+.rb-faq-box {
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  border-left: 4px solid #059669;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: #065f46;
+  line-height: 1.45;
+}
+
+.rb-sec-pill.is-faq {
+  background: #0f766e;
+  color: #fff;
+}
+
+.rb-badge-faq {
+  background: #ccfbf1;
+  color: #0f766e;
+  border: 1px solid #5eead4;
+}
+
+.rb-img-details {
+  margin-top: 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+}
+
+.rb-img-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.rb-rule-img {
+  margin-top: 8px;
+  width: 100%;
+  max-width: 720px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  display: block;
+}
+
 .rb-conflict-box {
   background: #fffbeb;
   border: 1px solid #fcd34d;

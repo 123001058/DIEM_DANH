@@ -43,12 +43,12 @@
       question: 'Nút Freeze/Resume từ xa của BR khác gì với nút dừng khẩn cấp (E-Stop), và khi nào đội được phép bấm Freeze/Resume?',
       key_points: [
         'E-Stop phải là nút đỏ vật lý đi dây cứng ngay trên từng robot (TR và BR) — không chấp nhận E-Stop từ xa (Điều 12.2).',
-        'Freeze/Resume là tín hiệu không dây riêng cho BR (dùng Wi-Fi / Zigbee IEEE 802.15.4 / Bluetooth) để tạm dừng toàn bộ cơ cấu truyền động và cho chạy lại.',
-        'CHỈ được bấm Freeze/Resume khi trọng tài yêu cầu hoặc cho phép (vd: khi thành viên cần vào Shared Area để Retry), và chỉ Resume khi trọng tài cho phép.',
-        'Dùng đúng quy định không bị tính là giao tiếp trái phép hay can thiệp thủ công.'
+        'Freeze/Resume là tín hiệu không dây riêng cho BR (dùng Wi-Fi / Wi-Fi HaLow 802.11ah / Zigbee / Bluetooth) để tạm dừng di chuyển & cơ cấu tay và chạy lại.',
+        'CHỈ được bấm Freeze/Resume khi trọng tài yêu cầu hoặc cho phép (vd: khi thành viên cần vào Shared Area để Retry hoặc nạp lại khối theo FAQ 6f), và chỉ Resume khi trọng tài cho phép.',
+        '(Cập nhật FAQ 11g & 11b): Khi Freeze, BR ĐƯỢC PHÉP tiếp tục giữ khối bằng giác hút hoặc cơ cấu kẹp; bộ điều khiển Freeze/Resume KHÔNG tính vào giới hạn 60 kg.'
       ],
-      model_answer: 'E-Stop bắt buộc là nút bấm vật lý đi dây cứng trên thân robot để ngắt an toàn tuyệt đối (cấm E-Stop từ xa). Ngược lại, Freeze/Resume là chức năng điều khiển từ xa bắt buộc có trên BR để tạm đóng băng các cơ cấu khi trọng tài yêu cầu hoặc cho phép (thường khi có người bước vào Shared Area để Retry), và chỉ được Resume khi có lệnh trọng tài. Dùng đúng mục đích này không phạm luật 11.11.',
-      rule_ref: 'Rulebook V1.1 · Điều 11.4, Điều 11.9, Điều 11.11 & Điều 12.2'
+      model_answer: 'E-Stop bắt buộc là nút bấm vật lý đi dây cứng trên thân robot để ngắt an toàn tuyệt đối (cấm E-Stop từ xa). Ngược lại, Freeze/Resume là chức năng điều khiển từ xa bắt buộc có trên BR để tạm dừng di chuyển và cơ cấu khi trọng tài yêu cầu hoặc cho phép, và chỉ được Resume khi có lệnh trọng tài. Theo FAQ 11g & 11b, khi Freeze, BR được phép tiếp tục giữ khối đang cầm bằng giác hút/cơ cấu kẹp, và thiết bị Freeze/Resume không tính vào giới hạn 60 kg.',
+      rule_ref: 'Rulebook V1.1 · Điều 11.4, 11.9, 11.11, 12.2; FAQ V1.0 · FAQ-11b; FAQ-11g'
     },
     {
       id: 'TL-04',
@@ -446,12 +446,12 @@
       level: 'Cơ bản — Nên hỏi trước',
       question: 'Tại sao TR không được phép chạm sàn Ground Area trong lúc đặt khối lên Transfer Area, và xử lý vi phạm này ra sao?',
       key_points: [
-        'Theo Điều 3.4.5, khi TR vẫn còn tiếp xúc vật lý với mặt sàn Ground Area, TR bị cấm đặt Khối Đất/Khối Trời xuống mặt sàn Transfer Area.',
-        'Mục đích: tránh robot đứng yên dưới Ground vươn tay dài đặt khối vào TA mà không thực sự leo/tiến lên vùng chuyển giao.',
-        'Tuy nhiên, TR có thể vươn tay từ Ground để trao trực tiếp trên không cho BR đang ở trong TA.'
+        'Theo Điều 3.4.5 & FAQ 3g, khi TR vẫn còn chạm mặt sàn Ground Area, TR bị CẤM cả đặt khối xuống sàn Transfer Area LẪN trao tay trực tiếp cho BR.',
+        '(Cập nhật FAQ 3g): Ramp và Stairs KHÔNG thuộc Ground Area — TR chỉ cần chạy lên Ramp/Stairs/Transfer Area (0% chạm Ground Area, 0% lấn qua L1) là hợp lệ đặt khối hoặc trao tay cho BR.',
+        'Cấm tuyệt đối: dùng móc treo vào sàn/thành L1, giác hút bám thành bên để nâng thân không chạm đất, nhảy lên không trung thả khối, hay ném/phóng vật phẩm (FAQ 3g, 3i).'
       ],
-      model_answer: 'Điều 3.4.5 quy định TR không được đặt khối xuống sàn Transfer Area khi bản thân TR vẫn đang chạm Ground Area (nhưng được phép chuyển giao trực tiếp trên không cho BR trong TA). Quy định này buộc TR phải rời Ground hoàn toàn nếu muốn thả khối xuống sàn TA để ăn +5 điểm Transfer.',
-      rule_ref: 'Rulebook V1.1 · Sec. 3.4.5 (p. 12)'
+      model_answer: 'Theo Điều 3.4.5 và FAQ 3g, khi TR vẫn còn chạm sàn Ground Area thì bị CẤM cả đặt khối lên sàn Transfer Area lẫn trao tay trực tiếp cho BR (kế hoạch đứng dưới Ground vươn tay trao trên không hay móc thành L1 đều PHẠM LUẬT). Tuy nhiên Ramp và Stairs không tính là Ground Area: TR chỉ cần chạy lên Ramp/Stairs sao cho toàn bộ bánh rời hẳn sàn Ground Area (và 0% bộ phận lấn sang L1) là hợp lệ.',
+      rule_ref: 'Rulebook V1.1 · Sec. 3.4.5 (p. 12); FAQ V1.0 · FAQ-3g; FAQ-3i; FAQ-3j'
     },
     {
       id: 'TL-33',
@@ -484,12 +484,12 @@
       level: 'Nâng cao',
       question: 'Nếu Đội Đỏ vừa đặt thành công quả Mustika đầu tiên lên Central Pillar trong khi Đội Xanh cũng đang cầm 1 quả Mustika trên tay, quả của Đội Xanh tính thế nào?',
       key_points: [
-        'Trận đấu KHÔNG dừng lại mà vẫn chạy đủ hết 3 phút.',
-        'Chỉ quả Mustika đầu tiên an vị hợp lệ lên Central Pillar mới ghi 250 điểm (Đội Đỏ).',
-        'Quả Mustika Đội Xanh đang cầm lúc đó mất cơ hội ghi điểm Mustika và không thể an vị tiếp lên Central Pillar (nhưng Đội Xanh vẫn tiếp tục xây/lật tháp trong thời gian còn lại để tranh điểm).'
+        'Trận đấu KHÔNG dừng lại mà vẫn chạy đủ hết 3 phút; chỉ quả Mustika đầu tiên an vị hợp lệ mới ghi 250 điểm (Đội Đỏ).',
+        '(Cập nhật FAQ 3u): Quả Mustika Đội Xanh đang cầm thành VÔ HIỆU nhưng vẫn bị áp luật như Mustika thường — robot giữ nó CẤM mang thêm khối, đánh rơi vẫn bị Forced Retry.',
+        'Muốn bỏ quả Mustika vô hiệu để đi lấy khối tiếp, Đội Xanh bắt buộc phải xin Retry để đội viên giao lại quả Mustika đó cho trọng tài/trợ lý.'
       ],
-      model_answer: 'Theo Điều 3.6.8, 4.2.3 và 8.5.2: trận đấu vẫn diễn ra đủ 3 phút, nhưng quyền ghi 250 điểm Mustika chỉ thuộc về quả đầu tiên an vị hợp lệ trên Central Pillar (Đội Đỏ). Quả Mustika Đội Xanh đang giữ không còn giá trị ghi điểm Mustika nữa; Đội Xanh có thể bỏ qua nó để dồn lực xây/lật tháp L1–L2.',
-      rule_ref: 'Rulebook V1.1 · Sec. 3.6.8 (p. 13), Sec. 4.2.3 (p. 15) & Sec. 8.5.2 (p. 23)'
+      model_answer: 'Theo Điều 3.6.8 và FAQ 3u: trận đấu vẫn chạy đủ 3 phút, nhưng quả Mustika Đội Xanh đang cầm lập tức trở thành vô hiệu và vẫn chịu mọi ràng buộc như Mustika thường (không được mang kèm khối, đánh rơi bị Forced Retry). Để bỏ đi và tiếp tục lấy khối xây/lật tháp, Đội Xanh phải xin Retry để đội viên giao lại cho trọng tài.',
+      rule_ref: 'Rulebook V1.1 · Sec. 3.6.7–3.6.8, 4.2.3 & 8.5.2; FAQ V1.0 · FAQ-3u'
     },
     {
       id: 'TL-36',
@@ -588,12 +588,12 @@
       level: 'Tình huống thực chiến',
       question: 'Đúng lúc còi kết thúc 3 phút vang lên, BR vẫn đang chạm nhẹ vào quả Mustika đã đặt trên đỉnh Central Pillar (hoặc đang đỡ Khối Trời trên đỉnh tháp L2). Điểm phần đó tính thế nào?',
       key_points: [
-        '0 điểm cho vật phẩm vẫn còn bị robot chạm/đỡ (Điều 8.6.1 & 9.2).',
-        'Tại thời điểm tiếng còi kết thúc trận vang lên, mọi khối hoặc Mustika vẫn đang tiếp xúc với robot (kể cả chạm nhẹ hoặc đang giữ) đều không được tính điểm.',
-        'Vì vậy robot phải nhả cơ cấu và lùi tách hoàn toàn khỏi vật phẩm trước giây 0:00.'
+        '0 điểm cho vật phẩm vẫn còn bị robot của CHÍNH ĐỘI HƯỞNG ĐIỂM chạm/đỡ (Điều 8.6.1 & 9.2).',
+        '(Cập nhật FAQ 3r): Robot chạm vào khối ghi điểm của ĐỐI PHƯƠNG lúc hết giờ KHÔNG hủy điểm đối phương; cú lật Sky Block chưa xong giữ nguyên màu ngửa cuối cùng.',
+        '(Cập nhật FAQ 6k): Mustika được thả TRƯỚC tiếng còi mà tự lăn/rơi nằm yên trong ổ Central Pillar SAU tiếng còi (buzzer beater) VẪN TÍNH ĐIỂM.'
       ],
-      model_answer: 'Theo Điều 8.6.1 và 9.2, bất kỳ Khối Đất, Khối Trời hay quả Mustika nào vẫn còn bị robot chạm vào tại thời điểm tiếng còi kết thúc 3 phút vang lên đều tính 0 điểm. Do đó ở những giây cuối, BR bắt buộc phải nhả và tách khỏi khối/Mustika hoàn toàn.',
-      rule_ref: 'Rulebook V1.1 · Sec. 8.6.1 (p. 23) & Sec. 9.2 (p. 24)'
+      model_answer: 'Theo Điều 8.6.1 và FAQ 3r, vật phẩm còn bị robot của chính đội ghi điểm chạm vào lúc còi kêu sẽ tính 0 điểm — nhưng robot chạm vào vật phẩm của đối phương không hủy điểm đối phương, và cú lật dở giữ màu cũ. Riêng Mustika thả trước còi mà tự rơi vào ổ sau còi (buzzer beater — FAQ 6k) vẫn tính 250 điểm.',
+      rule_ref: 'Rulebook V1.1 · Sec. 8.6.1 & 9.2; FAQ V1.0 · FAQ-3r; FAQ-6k'
     },
     {
       id: 'TL-44',
@@ -620,6 +620,197 @@
       ],
       model_answer: 'Theo Mục 13 (Điều 13.1 & 13.3), mọi tình huống chưa quy định cụ thể trong Rulebook sẽ do Ban Giám khảo và Ban Tổ chức đưa ra quyết định cuối cùng tại hiện trường. Trước giải đấu, các câu hỏi chính thức về giải thích luật phải gửi thông qua website chính thức của ABU Robocon 2027 để cập nhật vào mục FAQ chung.',
       rule_ref: 'Rulebook V1.1 · Sec. 13.1 & Sec. 13.3 (p. 29)'
+    },
+    // 7. CẬP NHẬT THỰC CHIẾN FAQ VERSION 1.0 (12/2026)
+    {
+      id: 'TL-46',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'TR có bắt buộc phải leo hết lên mặt phẳng Transfer Area mới được đặt khối hoặc trao tay cho BR không? Chế móc bám thành L1 để nhấc bánh khỏi Ground Area có được không?',
+      key_points: [
+        'KHÔNG bắt buộc leo hết lên Transfer Area: Ramp và Stairs không thuộc Ground Area — chỉ cần mọi bánh/điểm chạm của TR đang nằm trên Ramp, Stairs hoặc Transfer Area và 0% chạm sàn Ground Area là hợp lệ.',
+        'PHÁ SẢN phương án móc/hút thành L1: FAQ 3g cấm tuyệt đối treo bằng móc vào sàn/thành L1, cấm giác hút bám thành bên, cấm nhảy trên không thả khối và cấm ném/phóng.',
+        'Ranh giới L1: 0% bộ phận của TR được vượt qua mép Transfer Area sang Level 1 (Luật 6.1.1); khi trao tay trực tiếp, BR phải vươn tay sang vùng trời Transfer Area để đón.'
+      ],
+      model_answer: 'Theo FAQ 3g, TR không cần leo hết lên đỉnh Transfer Area: chỉ cần chạy lên dốc Ramp (hoặc Stairs) sao cho 100% bánh rời hẳn sàn Ground Area là được đặt khối hoặc trao tay cho BR, miễn không bộ phận nào của TR lấn sang Level 1. Ngược lại, mọi cơ cấu móc treo vào sàn/thành L1, giác hút bám thành bên để nhấc thân khỏi Ground Area, hay nhảy lên không trung thả khối đều bị cấm tuyệt đối.',
+      rule_ref: 'FAQ V1.0 · FAQ-3g; FAQ-3i; FAQ-3j; Rulebook V1.1 · Sec. 3.4.5 & 6.1.1'
+    },
+    {
+      id: 'TL-47',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'Khi TR trao quả Mustika cho BR và khi cả 2 cùng giữ 1 khối lúc trao tay, cần thỏa mãn điều kiện nào để không bị lỗi?',
+      key_points: [
+        'Trao Mustika (FAQ 3h): bắt buộc có khoảnh khắc CẢ TR và BR cùng chạm vào quả Mustika đồng thời; cấm thả rơi vào phễu hứng hay ném sang BR.',
+        'Vị trí trao (FAQ 3j): 1 robot có thể đứng ngoài Transfer Area miễn khối và phần tiếp xúc nằm trong Transfer Area (và TR không chạm Ground Area).',
+        'Giới hạn mang (FAQ 4c): lúc cả TR và BR cùng cầm 1 khối thì khối đó tính vào giới hạn mang của TR; khi TR nhả hẳn mới tính cho BR.'
+      ],
+      model_answer: 'Theo FAQ 3h, khi trao Mustika bắt buộc phải có khoảnh khắc cả TR và BR cùng chạm vào bóng đồng thời (cấm thả rơi hoặc ném). Theo FAQ 4c, trong lúc cả hai robot cùng giữ 1 khối, khối đó tính vào giới hạn mang của TR và chỉ chuyển sang tính cho BR khi TR đã nhả hẳn.',
+      rule_ref: 'FAQ V1.0 · FAQ-3h; FAQ-3j; FAQ-4c'
+    },
+    {
+      id: 'TL-48',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'Thế nào mới được tính là "hiện diện vật lý trên Level 2"? Nếu BR chưa hiện diện trên L2 mà đặt Earth Block hoặc Sky Block thì phạt khác nhau ra sao?',
+      key_points: [
+        'Hiện diện vật lý trên L2 (FAQ 3l): MỌI bộ phận tiếp xúc sân của BR phải chạm mặt sàn L2 — không chạm L1 và không chạm thành đứng 300mm của L2. Tay/phần trên được phép nhô ra vùng trời L1 của chính đội mình.',
+        'KHÔNG tính là hiện diện trên L2: đứng L1 vươn tay lên (FAQ 3o), treo mép/móc lên L2, chạm thành đứng, hoặc đang nhảy trên không (FAQ 3l). Áp dụng cho cả đặt khối lẫn lật Sky Block ở L2.',
+        'Hình phạt (FAQ 3m): đặt Sky Block → Forced Retry + hủy khối; đặt Earth Block → lỗi Failure + gỡ bỏ khối khỏi sân.'
+      ],
+      model_answer: 'Theo FAQ 3l–3o, BR chỉ được tính là hiện diện vật lý trên Level 2 khi toàn bộ điểm tiếp xúc sân của BR nằm trên mặt sàn L2 (không chạm L1, không chạm thành đứng 300mm, không bám mép hay nhảy), nhưng phần trên không được nhô vào vùng trời L1 đội mình. Nếu vi phạm: đặt Sky Block bị Forced Retry + hủy khối, còn đặt Earth Block bị Failure + gỡ khối.',
+      rule_ref: 'FAQ V1.0 · FAQ-3l; FAQ-3m; FAQ-3n; FAQ-3o; Rulebook V1.1 · Sec. 3.5.4'
+    },
+    {
+      id: 'TL-49',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'Luật Ưu tiên vào trước (Priority) áp dụng ở những khu vực nào trên sân và KHÔNG áp dụng ở đâu? Nếu 2 BR vào cùng lúc không phân định được thì xử lý sao?',
+      key_points: [
+        'CÓ ưu tiên vào trước (FAQ 6e): toàn bộ mỗi ô L1 Shared Area (1000×750 mm) và từng Building Spot trên L2 — tính từ lúc BR hoặc khối BR cầm vào khu/vùng trời cho đến khi rời hoàn toàn.',
+        'Đối phương xâm nhập khu đang có ưu tiên → Forced Retry. Nếu trọng tài không xác định được ai vào trước → CẢ HAI BR đều bị Forced Retry.',
+        'KHÔNG có ưu tiên (FAQ 6d, 6e): Central Pillar (trụ giữa L2), Ground Shared Area và vùng quanh Mustika Pillar (2 đội vào cùng lúc được, nhưng cấm chạm vật đối phương đang cầm).'
+      ],
+      model_answer: 'Theo FAQ 6d & 6e, quyền ưu tiên vào trước chỉ áp dụng cho toàn bộ mỗi ô L1 Shared Area và từng Building Spot trên L2 (tính cả BR, khối đang cầm và vùng trời). Đối phương xâm nhập bị Forced Retry; nếu không rõ ai vào trước thì cả 2 BR đều bị Forced Retry. Riêng Central Pillar và Ground Shared Area không có luật ưu tiên.',
+      rule_ref: 'FAQ V1.0 · FAQ-6d; FAQ-6e; Rulebook V1.1 · Sec. 6.5'
+    },
+    {
+      id: 'TL-50',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'Nếu BR hoặc TR của ta bị đối phương phạm luật ưu tiên/cản trở làm rơi khối đang cầm, khối đó có bị hủy hoặc tính Failure không?',
+      key_points: [
+        'KHÔNG bị hủy và KHÔNG tính Failure; robot đối phương bị Forced Retry (FAQ 6f, 6g).',
+        'Với BR đang định đặt khối lên Building Spot: trọng tài/trợ lý đặt hộ khối đúng vị trí và TÍNH ĐIỂM cho đội bị hại.',
+        'Với khối chưa đặt được (hoặc rơi ngoài Building Spot ở L2 / khối của TR ở Ground Shared): đội viên được NẠP LẠI khối lên robot ngay tại vị trí hiện tại khi robot dừng/Freeze theo lệnh trọng tài.'
+      ],
+      model_answer: 'Theo FAQ 6f & 6g, khối rơi do lỗi ưu tiên hoặc vi phạm của đối phương không bị hủy và không tính Failure (đối phương nhận Forced Retry). Trọng tài sẽ đặt hộ và tính điểm các khối BR đang chuẩn bị đặt lên Building Spot; các khối còn lại (của BR hoặc TR) được đội viên nạp lại trực tiếp lên robot tại chỗ khi robot dừng/Freeze theo hiệu lệnh trọng tài.',
+      rule_ref: 'FAQ V1.0 · FAQ-6f; FAQ-6g; Rulebook V1.1 · Sec. 6.5'
+    },
+    {
+      id: 'TL-51',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'Khi đặt tháp 3 tầng lên Building Spot 500×500 mm, các khối có bắt buộc phải vuông góc và nằm gọn 100% trong ô xanh cả 3 tầng không?',
+      key_points: [
+        'Earth Block đáy (tầng 1): bắt buộc nằm phẳng và nằm 100% BÊN TRONG Building Spot 500×500 mm, nhưng xoay chéo góc bất kỳ đều hợp lệ (FAQ 3q, 8b).',
+        'Earth Block giữa (tầng 2) và Sky Block (tầng 3): chỉ cần nằm phẳng trên khối dưới hợp lệ và ĐƯỢC PHÉP NHÔ RA NGOÀI biên Building Spot (FAQ 8b).',
+        'BR được đặt 2 khối cùng lúc (FAQ 3k) miễn giữ đúng thứ tự và giới hạn mang; khối đặt trên khối không hợp lệ không có điểm.'
+      ],
+      model_answer: 'Không cần cả 3 tầng nằm trong ô và không cần vuông góc. Theo FAQ 3q & 8b, chỉ Earth Block đáy phải nằm phẳng và gọn 100% trong Building Spot (xoay góc tùy ý). Earth Block tầng 2 và Sky Block tầng 3 chỉ cần nằm phẳng trên khối dưới hợp lệ và được phép nhô ra ngoài viền Building Spot.',
+      rule_ref: 'FAQ V1.0 · FAQ-3k; FAQ-3q; FAQ-8b; Rulebook V1.1 · Sec. 8.2'
+    },
+    {
+      id: 'TL-52',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'Trong tình huống lật Sky Block đối phương, BR được rút khối vào trong thân xe xoay không? Và chuyện gì xảy ra nếu đặt nhầm thêm 1 Sky Block thành tầng 4?',
+      key_points: [
+        'Rút vào thân để xoay (FAQ 3s): ĐƯỢC PHÉP đưa Sky Block vào trong thân BR để xoay lật, nhưng bắt buộc trả lại đúng tháp cũ; CẤM giữ giấu trong thân hay đặt sang tháp khác; CẤM nhấc Sky Block đang ngửa màu đội mình.',
+        'Đặt thêm Sky Block tầng 4 lên Tháp hoàn chỉnh (FAQ 6c): robot đặt bị Forced Retry + hủy khối tầng 4; Sky Block tầng 3 VẪN GIỮ NGUYÊN ĐIỂM (bất kể đội nào đặt tầng 4).'
+      ],
+      model_answer: 'Theo FAQ 3s, BR được đưa Sky Block đối phương vào trong thân để xoay lật rồi đặt lại đúng tháp đó (cấm giấu trong thân, cấm đổi tháp, cấm nhấc khối đang ngửa màu mình). Theo FAQ 6c, nếu đặt nhầm thêm Sky Block tầng 4 lên tháp hoàn chỉnh, robot đặt bị Forced Retry và khối tầng 4 bị hủy, nhưng Sky Block tầng 3 vẫn giữ nguyên điểm.',
+      rule_ref: 'FAQ V1.0 · FAQ-3s; FAQ-6c; Rulebook V1.1 · Sec. 3.5.8 & 6.3'
+    },
+    {
+      id: 'TL-53',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'Phân biệt chính xác khi nào BR xâm phạm vùng trời bị phạt (FAQ 3b, 6a, 6b) và khi nào BR mới được phép chạm khối ở Transfer Area?',
+      key_points: [
+        'Sau khi BR đã vào hoàn toàn Transfer Area hoặc L1, bất kỳ bộ phận nào của BR quay lại vùng trời Ground Area / Ramp / Stairs đều VI PHẠM (ngoại lệ duy nhất: lúc đang restart từ L1 Retry Zone — FAQ 5a). Riêng khối BR cầm nhô ra vùng trời Ground không tự thành lỗi (FAQ 6a).',
+        'BR đang nằm hoàn toàn trên L2 mà bất kỳ bộ phận nào nhô sang vùng trời L1 của ĐỐI PHƯƠNG → VI PHẠM Luật 6.1.2 (FAQ 6b).',
+        'BR chỉ được chạm khối trong Transfer Area SAU KHI đã ít nhất 1 lần nằm hoàn toàn trong Transfer Area hoặc L1 (áp dụng cả sau restart từ Start/Retry Zone — FAQ 3b).'
+      ],
+      model_answer: 'Theo FAQ 3b, 6a & 6b: (1) BR phải vào hoàn toàn Transfer Area hoặc L1 ít nhất 1 lần rồi mới được chạm khối ở Transfer Area; (2) sau đó cấm bất kỳ bộ phận nào của BR lùi vào vùng trời Ground/Ramp/Stairs (trừ lúc restart từ L1 Retry Zone); (3) khi đứng trên L2 cấm nhô bộ phận sang vùng trời L1 đối phương.',
+      rule_ref: 'FAQ V1.0 · FAQ-3b; FAQ-6a; FAQ-6b; Rulebook V1.1 · Sec. 3.2.2 & 6.1.2'
+    },
+    {
+      id: 'TL-54',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'Khi BR chạm vào tháp đang đứng, trường hợp nào bị tính lỗi Bảo vệ Tháp (Collapse) và trường hợp nào KHÔNG bị phạt?',
+      key_points: [
+        'KHÔNG phạt (FAQ 6i, 6j): đi vào vùng trời trên ô trống, không chạm tháp, hoặc chạm nhẹ làm tháp xê dịch nhưng Earth Block đáy vẫn nằm phẳng trong Building Spot.',
+        'BỊ PHẠT Forced Retry + Khôi phục tháp (FAQ 6j): làm Earth Block (đối phương hoặc của mình) chạm sàn ngoài Building Spot hoặc không còn nằm phẳng; cầm Earth Block đối phương; cầm Earth Block mình khi đã có Sky Block/khối đối phương đè lên; nhấc Sky Block đang ngửa màu mình hoặc đặt Sky Block sang tháp khác.'
+      ],
+      model_answer: 'Theo FAQ 6i & 6j, chạm nhẹ hoặc làm tháp xê dịch trong khi Earth Block đáy vẫn nằm phẳng trong Building Spot không bị tính lỗi. Bảo vệ Tháp (Forced Retry + khôi phục) chỉ kích hoạt khi làm khối rơi chạm sàn ngoài ô, không còn nằm phẳng, cầm khối đối phương, cầm khối đáy của mình đã có tầng khác đè lên, hoặc thao tác sai với Sky Block.',
+      rule_ref: 'FAQ V1.0 · FAQ-6i; FAQ-6j; Rulebook V1.1 · Sec. 6.6'
+    },
+    {
+      id: 'TL-55',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'Khi đối phương đã an vị Mustika trước trong lúc TR của ta vẫn đang cầm 1 quả Mustika khác, TR có được vứt quả đó đi hoặc lấy thêm khối không? Và TR có được đứng chờ sẵn cạnh Mustika Pillar trước Sanctuary Mandate không?',
+      key_points: [
+        'Mustika vô hiệu vẫn áp luật như Mustika thường (FAQ 3u): robot đang giữ nó CẤM mang thêm khối, đánh rơi vẫn bị Forced Retry. Muốn bỏ đi bắt buộc phải xin Retry để đội viên giao lại cho trọng tài.',
+        'Cấm đứng chờ (FAQ 3t, 6h): TR chỉ được vào vùng 1000×1000 mm quanh Mustika Pillar SAU KHI đội đạt Sanctuary Mandate và không đang cầm Mustika; trước đó cấm đứng chờ trong vùng này.'
+      ],
+      model_answer: 'Theo FAQ 3u, Mustika đã vô hiệu vẫn bị xử như Mustika thường: không được mang thêm khối, làm rơi vẫn bị Forced Retry; muốn bỏ phải xin Retry để đội viên giao trọng tài. Đồng thời theo FAQ 3t & 6h, TR không được đứng chờ trong vùng 1000×1000 mm quanh Mustika Pillar trước khi đội hoàn thành Sanctuary Mandate.',
+      rule_ref: 'FAQ V1.0 · FAQ-3t; FAQ-3u; FAQ-6h; Rulebook V1.1 · Sec. 3.6.6–3.6.8'
+    },
+    {
+      id: 'TL-56',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'Khi Restart sau Retry/Forced Retry, quy định vị trí trong Retry Zone, chọn ô và giữ khối khác gì so với lúc Setup đầu trận?',
+      key_points: [
+        'Vị trí (FAQ 5a): khác với Setup (lọt gọn 100% hình chiếu đứng), khi Restart sau Retry chỉ cần MỌI BỘ PHẬN CHẠM SÀN nằm trong Retry Zone (phần tay/khung trên không được nhô ra).',
+        'Chọn ô (FAQ 5d): robot được dùng bất kỳ 1 trong 2 Start/Retry Zone còn trống (không bắt buộc về lại ô xuất phát ban đầu).',
+        'Giữ khối (FAQ 5e): đội được chọn giữ lại khối đang cầm (trong giới hạn mang, trừ khối vô hiệu) và được cố định lại; khối nào không giữ (Earth/Sky) sẽ bị HỦY. Mustika luôn bị thu hồi & nạp lại trụ (FAQ 5b).'
+      ],
+      model_answer: 'Theo FAQ 5a, 5d & 5e: khi Restart sau Retry/Forced Retry, chỉ các bộ phận chạm sàn cần nằm trong Retry Zone (phần trên không được nhô ra), và robot được chọn 1 trong 2 Start/Retry Zone còn trống. Đội được chọn giữ khối đang cầm và cố định lại trên xe; khối không giữ bị hủy, còn Mustika luôn bị thu hồi và nạp lại trụ.',
+      rule_ref: 'FAQ V1.0 · FAQ-5a; FAQ-5b; FAQ-5d; FAQ-5e; Rulebook V1.1 · Sec. 5.3'
+    },
+    {
+      id: 'TL-57',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'Trong trận đấu TR có được xếp chồng Earth Block cao 3 tầng trong Storage Area và xếp chồng khối trong Transfer Area không?',
+      key_points: [
+        'Storage Area (FAQ 4a, 5c): giới hạn ≤ 2 tầng chỉ áp dụng trong 1 phút Setup (được xếp lệch). Khi trận đấu đã bắt đầu, TR ĐƯỢC PHÉP xếp chồng Earth Block cao ≥ 3 tầng bên trong Storage Area (nhưng rơi chạm sàn ngoài Storage vẫn là Failure).',
+        'Transfer Area (FAQ 8a): TR ĐƯỢC PHÉP xếp chồng khối lên khối khác trong Transfer Area, miễn TR đã nhả ra và khối nằm gọn trong biên thẳng đứng của Transfer Area.'
+      ],
+      model_answer: 'Cả hai đều ĐƯỢC PHÉP. Theo FAQ 5c, giới hạn 2 tầng ở Storage Area chỉ áp dụng lúc Setup — trong trận TR được xếp ≥ 3 tầng bên trong Storage Area. Theo FAQ 8a, TR cũng được xếp chồng khối trong Transfer Area miễn đã nhả và khối nằm gọn trong biên thẳng đứng của Transfer Area.',
+      rule_ref: 'FAQ V1.0 · FAQ-4a; FAQ-5c; FAQ-8a'
+    },
+    {
+      id: 'TL-58',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'BR có được gửi trạng thái/telemetry (pin, tọa độ, số khối) về tay cầm TR hoặc PC trong trận không? Và có được cắm laptop vào BR lúc Setup/Retry không?',
+      key_points: [
+        'Gửi trạng thái trong trận (FAQ 11e): CẤM TUYỆT ĐỐI — BR không được gửi trạng thái về tay cầm TR, PC hay đội viên trong trận (tránh đội viên truyền tin gián tiếp cho TR). Radio chỉ dùng cho 3 việc: lái tay TR, nút Start BR, Freeze/Resume.',
+        'Cắm laptop lúc Setup/Retry (FAQ 11c): ĐƯỢC PHÉP — đội viên được cắm laptop/thiết bị ngoài vào BR trong lúc Setup hoặc Retry/Forced Retry để chỉnh tham số, cập nhật code (bắt buộc rút ra trước khi robot chạy).'
+      ],
+      model_answer: 'Theo FAQ 11e, nghiêm cấm BR gửi trạng thái/telemetry về tay cầm TR, PC hay đội viên trong trận vì có thể bị truyền tin gián tiếp sang TR. Tuy nhiên theo FAQ 11c, đội viên được phép cắm laptop vào BR trong thời gian Setup và khi Retry/Forced Retry để chỉnh tham số hoặc nạp lại phần mềm, miễn rút ra trước khi robot khởi động lại.',
+      rule_ref: 'FAQ V1.0 · FAQ-11c; FAQ-11e; Rulebook V1.1 · Sec. 11.8, 11.9 & 11.11'
+    },
+    {
+      id: 'TL-59',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Cơ bản — Nên hỏi trước',
+      question: 'Quy định mới trong FAQ V1.0 về tay cầm có dây TR, Wi-Fi HaLow (802.11ah), cân nặng 60 kg (Freeze/AP) và khung bảo vệ (bumper) như thế nào?',
+      key_points: [
+        'Tay cầm có dây TR (FAQ 11a): CẤM.',
+        'Wi-Fi HaLow IEEE 802.11ah (FAQ 11d): ĐƯỢC PHÉP (thuộc họ 802.11, tuân thủ quy định tần số Indonesia).',
+        'Cân nặng 60 kg (FAQ 11b): Thiết bị Freeze/Resume và Access Point chỉ dùng lúc setup/retry (không gắn trên xe) KHÔNG tính vào 60 kg; AP dùng điều khiển TR trong trận CÓ tính; đội viên được đeo AP trên lưng (đứng đúng khu).',
+        'Bumper (FAQ 11f): KHÔNG bắt buộc lắp khung bảo vệ (nhưng vẫn phải tuân thủ an toàn Mục 12).'
+      ],
+      model_answer: 'Theo FAQ 11a, 11b, 11d & 11f: cấm tay cầm có dây cho TR; Wi-Fi HaLow (802.11ah) được phép dùng; bộ Freeze/Resume và AP chỉ dùng lúc setup/retry không tính vào giới hạn 60 kg (AP dùng trong trận cho TR có tính, đội viên được đeo AP trên lưng); và không bắt buộc lắp khung bảo vệ (bumper) trên robot.',
+      rule_ref: 'FAQ V1.0 · FAQ-11a; FAQ-11b; FAQ-11d; FAQ-11f'
+    },
+    {
+      id: 'TL-60',
+      category: 'Cập nhật FAQ V1.0',
+      level: 'Tình huống thực chiến',
+      question: 'Khối bị vướng vào thân xe (không nằm trên tay kẹp) có tính vào giới hạn mang không? Và robot có được nhô tay ra ngoài biên sân trên không không?',
+      key_points: [
+        'Khối vướng vào thân xe (FAQ 3e, 3f): CÓ tính là đang cầm (held) và tính vào giới hạn mang miễn khối đó chỉ chạm robot (không chạm sân) — dễ dính lỗi quá tải Luật 6.4 nếu không để ý.',
+        'Nhô ra ngoài biên sân trên không (FAQ 4b): ĐƯỢC PHÉP miễn không chạm bất kỳ vật gì hoặc người ngoài sân và không gây mất an toàn/cản trở đối phương (nếu chạm → Forced Retry + hủy vật phẩm bị chạm).'
+      ],
+      model_answer: 'Theo FAQ 3e & 3f, bất kỳ khối nào chỉ chạm robot (không chạm sân), kể cả bị vướng hoặc kẹt vào thân xe ngoài cơ cấu gắp, đều tính là đang cầm và cộng vào giới hạn mang. Theo FAQ 4b, robot được nhô trên không ra ngoài Game Field Boundary miễn không chạm vật/người ngoài sân (chạm sẽ bị Forced Retry và hủy vật phẩm liên quan).',
+      rule_ref: 'FAQ V1.0 · FAQ-3e; FAQ-3f; FAQ-4b; Rulebook V1.1 · Sec. 6.4'
     }
   ];
 

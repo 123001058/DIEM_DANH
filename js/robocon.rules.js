@@ -37,7 +37,7 @@
   async function loadRulesBank() {
     if (rulesBankCache) return rulesBankCache;
     if (!rulesBankPromise) {
-      rulesBankPromise = fetch('data/robocon_2027_rules_bank.json?v=2')
+      rulesBankPromise = fetch('data/robocon_2027_rules_bank.json?v=3')
         .then(res => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json();
@@ -58,10 +58,20 @@
     const cleaned = normalizeText(rawQuery)
       .replace(/^(muc|rule|dieu|section|sec|appendix|phu luc)\s+/i, '')
       .trim();
+    const faqM = cleaned.match(/^(?:faq[- ]?)?(\d+[a-z])$/i);
+    if (faqM) {
+      return {
+        isAppendix: false,
+        isFaq: true,
+        num: faqM[1].toLowerCase(),
+        full: `faq-${faqM[1].toLowerCase()}`
+      };
+    }
     const m = cleaned.match(/^(app[- ]?)?(\d+(?:\.\d+)*)$/i);
     if (!m) return null;
     return {
       isAppendix: Boolean(m[1]),
+      isFaq: false,
       num: m[2],
       full: m[1] ? `app-${m[2]}` : m[2]
     };
@@ -69,6 +79,10 @@
 
   function matchesSectionId(ruleId, secQuery) {
     const idLow = String(ruleId || '').toLowerCase();
+    if (secQuery.isFaq) {
+      return idLow === secQuery.full || idLow.replace(/^faq-/, '') === secQuery.num;
+    }
+    if (idLow.startsWith('faq-')) return false;
     const idBare = idLow.replace(/^app-/, '');
     if (secQuery.isAppendix) {
       if (!idLow.startsWith('app-')) return false;
@@ -119,7 +133,7 @@
           const hayId = normalizeText(r.id);
           const hayTitle = normalizeText(`${r.title_vi} ${r.title_en}`);
           const hayKw = normalizeText((r.keywords || []).join(' '));
-          const hayBody = normalizeText(`${r.body_vi} ${r.body_en} ${r.redline_note || ''}`);
+          const hayBody = normalizeText(`${r.body_vi} ${r.body_en} ${r.redline_note || ''} ${r.faq_note || ''}`);
           const hayConf = normalizeText((r.conflicts || []).map(c => `${c.label} ${c.note} ${c.target_id}`).join(' '));
           const hayAll = `${hayId} ${hayTitle} ${hayKw} ${hayBody} ${hayConf}`;
 
@@ -147,7 +161,9 @@
 
     // Apply chip filter
     let filtered = matched;
-    if (filter === 'conflicts') {
+    if (filter === 'faq') {
+      filtered = matched.filter(m => Boolean(m.rule.is_faq_v10) || m.rule.source === 'FAQ V1.0' || (m.rule.amended_by || []).length > 0);
+    } else if (filter === 'conflicts') {
       filtered = matched.filter(m => (m.rule.conflicts || []).length > 0 || m.matchType === 'conflict_ref');
     } else if (filter === 'redline') {
       filtered = matched.filter(m => Boolean(m.rule.is_redline_v11));
@@ -163,12 +179,14 @@
 
     const conflictCount = matched.filter(m => (m.rule.conflicts || []).length > 0 || m.matchType === 'conflict_ref').length;
     const redlineCount = matched.filter(m => Boolean(m.rule.is_redline_v11)).length;
+    const faqCount = matched.filter(m => Boolean(m.rule.is_faq_v10) || m.rule.source === 'FAQ V1.0').length;
 
     return {
       items: filtered,
       totalMatched: matched.length,
       conflictCount,
       redlineCount,
+      faqCount,
       isSectionMode
     };
   }
@@ -196,10 +214,11 @@
 
     const rules = rulesBankCache.rules || [];
     const res = searchRoboconRules(rules, st.query, st.filter);
-    const quickChips = ['earth', 'sky', 'mustika', 'retry', 'transfer', '1.1', '3.5', '5.1.4', '6.3', '6.6', '11.4'];
+    const quickChips = ['FAQ-3g', 'FAQ-3l', 'FAQ-6e', 'FAQ-11g', 'earth', 'sky', 'mustika', 'retry', 'transfer', '3.5', '6.6', '11.4'];
 
     const filterButtons = [
       { id: 'all', label: `Tất cả (${res.totalMatched})` },
+      { id: 'faq', label: `📌 FAQ V1.0 (${res.faqCount})` },
       { id: 'conflicts', label: `⚠️ Ngoại lệ & Xung đột (${res.conflictCount})` },
       { id: 'redline', label: `🆕 Thay đổi V1.1 (${res.redlineCount})` },
       { id: 'rulebook', label: '📘 Rulebook V1.1' },
@@ -207,18 +226,27 @@
     ];
 
     const summaryText = st.query
-      ? `Tìm thấy <b>${res.totalMatched}</b> điều luật liên quan đến "<b>${rEscape(st.query)}</b>"${res.isSectionMode ? ' (tra cứu mã mục chính xác)' : ''} · <span style="color:#b45309;font-weight:700">⚠️ ${res.conflictCount} luật có ngoại lệ / xung đột</span> · <span style="color:#1d4ed8;font-weight:700">🆕 ${res.redlineCount} cập nhật V1.1</span>`
-      : `Tổng cộng <b>${rules.length}</b> điều luật chính thức (Rulebook V1.1 + Appendix V1.1) · <span style="color:#b45309;font-weight:700">⚠️ ${res.conflictCount} luật có lưu ý xung đột/ngoại lệ</span> · <span style="color:#1d4ed8;font-weight:700">🆕 ${res.redlineCount} điểm mới V1.1</span>`;
+      ? `Tìm thấy <b>${res.totalMatched}</b> điều luật liên quan đến "<b>${rEscape(st.query)}</b>"${res.isSectionMode ? ' (tra cứu mã mục chính xác)' : ''} · <span style="color:#0f766e;font-weight:700">📌 ${res.faqCount} mục FAQ V1.0</span> · <span style="color:#b45309;font-weight:700">⚠️ ${res.conflictCount} ngoại lệ/xung đột</span>`
+      : `Tổng cộng <b>${rules.length}</b> điều luật chính thức (Rulebook V1.1 + Appendix V1.1 + <b>FAQ V1.0</b>) · <span style="color:#0f766e;font-weight:700">📌 ${res.faqCount} mục FAQ V1.0</span> · <span style="color:#b45309;font-weight:700">⚠️ ${res.conflictCount} ngoại lệ/xung đột</span>`;
 
     const cardsHtml = res.items.length
       ? res.items.map(({ rule: r, matchType }) => {
           const isHighlighted = st.highlightId && st.highlightId === r.id;
           const isApp = r.source === 'Appendix V1.1';
+          const isFaq = Boolean(r.is_faq_v10) || r.source === 'FAQ V1.0';
           const refTagHtml = matchType === 'conflict_ref'
             ? '<span class="rb-badge rb-badge-warn">⚠️ Luật xung đột / Ngoại lệ liên quan</span>'
             : matchType === 'related_ref'
               ? '<span class="rb-badge rb-badge-info">🔗 Tham chiếu chéo</span>'
               : '';
+
+          const faqUpdateHtml = (r.faq_note || (r.amended_by && r.amended_by.length))
+            ? `<div class="rb-faq-box">📌 <b>Cập nhật FAQ V1.0:</b> ${rEscape(r.faq_note || 'Điều luật này đã được FAQ V1.0 bổ sung/làm rõ.')} ${(r.amended_by || []).map(fid => `<button type="button" class="rb-rel-chip" onclick="jumpToRoboconRule('${rEscape(rootId)}', '${rEscape(fid)}')">Xem ${rEscape(fid)} →</button>`).join(' ')}</div>`
+            : '';
+
+          const imgHtml = r.image_url
+            ? `<details class="rb-img-details"><summary>🖼️ Xem hình minh họa CAD chuẩn FAQ V1.0</summary><a href="${rEscape(r.image_url)}" target="_blank" rel="noopener"><img src="${rEscape(r.image_url)}" alt="${rEscape(r.title_vi)}" class="rb-rule-img" loading="lazy" /></a></details>`
+            : '';
 
           const conflictsHtml = (r.conflicts || []).map(c => `
             <div class="rb-conflict-box">
@@ -243,8 +271,9 @@
             <article class="rb-rule-card ${isHighlighted ? 'rb-highlight' : ''}" data-rule-id="${rEscape(r.id)}">
               <div class="rb-rule-head">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                  <span class="rb-sec-pill ${isApp ? 'is-app' : ''}">Mục ${rEscape(r.id)}</span>
+                  <span class="rb-sec-pill ${isApp ? 'is-app' : ''} ${isFaq ? 'is-faq' : ''}">${isFaq ? rEscape(r.id) : 'Mục ' + rEscape(r.id)}</span>
                   <span class="rb-src-pill">${rEscape(r.source)} · Tr.${rEscape(r.page)}</span>
+                  ${isFaq ? '<span class="rb-badge rb-badge-faq">📌 FAQ V1.0</span>' : ''}
                   ${r.is_redline_v11 ? '<span class="rb-badge rb-badge-v11">🆕 V1.1</span>' : ''}
                   ${refTagHtml}
                 </div>
@@ -256,6 +285,8 @@
                 <summary>📄 Xem nguyên văn tiếng Anh (${rEscape(r.title_en)})</summary>
                 <div class="rb-rule-body-en">${rEscape(r.body_en)}</div>
               </details>
+              ${faqUpdateHtml}
+              ${imgHtml}
               ${redlineHtml}
               ${conflictsHtml}
               ${relatedHtml}
@@ -358,13 +389,15 @@
   function extractRuleIdsFromRef(ruleRef) {
     const raw = String(ruleRef || '');
     if (!raw) return [];
-    // Loại bỏ version "V1.1" trước khi tách mã mục
+    // Loại bỏ version "V1.1" / "V1.0" trước khi tách mã mục
     const cleaned = raw.replace(/\bV\d+\.\d+\b/gi, ' ');
-    const matches = cleaned.match(/(?:APP-\d+(?:\.\d+)*|\b\d+\.\d+(?:\.\d+)*)/g) || [];
+    const matches = cleaned.match(/(?:FAQ-\d+[a-z]|APP-\d+(?:\.\d+)*|\b\d+\.\d+(?:\.\d+)*)/gi) || [];
     const seen = new Set();
     const out = [];
     for (const m of matches) {
-      const id = m.toUpperCase();
+      const id = /^faq-/i.test(m)
+        ? 'FAQ-' + m.slice(4).toLowerCase()
+        : m.toUpperCase();
       if (!seen.has(id)) {
         seen.add(id);
         out.push(id);
@@ -414,7 +447,7 @@
     try {
       const bank = await loadRulesBank();
       const byId = new Map((bank.rules || []).map(r => [String(r.id).toUpperCase(), r]));
-      const found = ids.map(id => byId.get(id)).filter(Boolean);
+      const found = ids.map(id => byId.get(String(id).toUpperCase())).filter(Boolean);
 
       if (!found.length) {
         body.innerHTML = `<div style="font-size:13px;color:var(--muted,#64748b)">Không tìm thấy mã mục <b>${rEscape(ids.join(', '))}</b> trong Ngân hàng Luật.</div>`;
@@ -428,6 +461,15 @@
               ${r.conflicts.map(c => `<div style="margin-top:4px">• <button type="button" onclick="openRoboconRuleModal('${rEscape(c.target_id)}')" style="border:0;background:transparent;color:#c2410c;font-weight:800;text-decoration:underline;cursor:pointer;padding:0">Sec. ${rEscape(c.target_id)}</button>: ${rEscape(c.note)}</div>`).join('')}
             </div>`
           : '';
+        const faqModalHtml = (r.faq_note || (r.amended_by && r.amended_by.length))
+          ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#ecfdf5;border:1px solid #6ee7b7;font-size:12px;color:#065f46">
+              <b>📌 Cập nhật FAQ V1.0:</b> ${rEscape(r.faq_note || 'Xem mục FAQ V1.0 liên quan:')}
+              ${(r.amended_by || []).map(fid => `<button type="button" onclick="openRoboconRuleModal('${rEscape(fid)}')" style="border:0;background:transparent;color:#047857;font-weight:800;text-decoration:underline;cursor:pointer;padding:0 4px">${rEscape(fid)}</button>`).join('')}
+            </div>`
+          : '';
+        const imgModalHtml = r.image_url
+          ? `<div style="margin-top:8px"><a href="${rEscape(r.image_url)}" target="_blank" rel="noopener"><img src="${rEscape(r.image_url)}" alt="${rEscape(r.title_vi)}" style="width:100%;border-radius:8px;border:1px solid #cbd5e1;display:block" /></a></div>`
+          : '';
         return `
           <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:12px 14px;background:var(--surface,#fff)">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -437,6 +479,8 @@
             <div style="font-size:13.5px;font-weight:800;margin-bottom:8px;color:var(--text,#0f172a)">${rEscape(r.title_en)} <span style="font-weight:600;color:var(--muted,#64748b)">(${rEscape(r.title_vi)})</span></div>
             <div style="padding:10px 12px;border-radius:8px;background:#f8fafc;border-left:3.5px solid #2563eb;font-size:12.5px;line-height:1.58;color:#0f172a;white-space:pre-wrap"><b>[Official English PDF — Page ${rEscape(r.page)}]</b>\n${rEscape(r.body_en)}</div>
             <div style="margin-top:8px;font-size:12.5px;line-height:1.55;color:var(--text,#334155)"><b>[Tiếng Việt]</b> ${rEscape(r.body_vi)}</div>
+            ${faqModalHtml}
+            ${imgModalHtml}
             ${conflictsHtml}
           </div>
         `;

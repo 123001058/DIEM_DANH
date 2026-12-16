@@ -1,8 +1,8 @@
 {
-  "version": "V1.1",
-  "title": "ABU Robocon 2027 — The Pursuit of Mustika Nusantara (Official Rulebook + Appendix + Redline V1.1)",
-  "updated_at": "2026-12-10",
-  "total_rules": 174,
+  "version": "V1.1 + FAQ V1.0",
+  "title": "Ngân hàng Luật ABU Robocon 2027 (Rulebook V1.1 + Appendix V1.1 + FAQ V1.0)",
+  "updated_at": "2026-12-16",
+  "total_rules": 227,
   "rules": [
     {
       "id": "0.1",
@@ -63,7 +63,9 @@
         "13.6",
         "APP-1.1",
         "APP-1.3",
-        "2.1"
+        "2.1",
+        "FAQ-1a",
+        "FAQ-1b"
       ],
       "conflicts": [
         {
@@ -72,7 +74,12 @@
           "label": "Thứ tự ưu tiên khi khác biệt giữa Rulebook và Appendix",
           "note": "Nếu có bất kỳ sai khác nào giữa Appendix V1.1 và Rulebook V1.1, Rulebook V1.1 luôn có hiệu lực ưu tiên trừ khi BTC thông báo khác (Appendix 1.3)."
         }
-      ]
+      ],
+      "amended_by": [
+        "FAQ-1a",
+        "FAQ-1b"
+      ],
+      "faq_note": "FAQ 1a đính chính: màu Storage Area theo Hình 1 (cùng màu Start/Retry Zone: Đỏ 223-34-34, Xanh 50-0-255), không theo lỗi in ở Section 14."
     },
     {
       "id": "2.1",
@@ -788,7 +795,8 @@
       "redline_note": "",
       "related_ids": [
         "4.3.1",
-        "6.1.1"
+        "6.1.1",
+        "FAQ-3a"
       ],
       "conflicts": [
         {
@@ -797,7 +805,11 @@
           "label": "Vi phạm khi hình chiếu thẳng đứng vượt biên",
           "note": "Bất kỳ bộ phận/tay kẹp nào của TR có hình chiếu thẳng đứng vượt biên Transfer Area sang phần còn lại của L1 hoặc L2 đều bị Forced Retry (Mục 4.3.3 & 6.1.1)."
         }
-      ]
+      ],
+      "amended_by": [
+        "FAQ-3a"
+      ],
+      "faq_note": "FAQ 3a xác nhận: Ramp và Stairs nằm trong vùng hoạt động hợp lệ của TR."
     },
     {
       "id": "3.2.2",
@@ -821,7 +833,8 @@
       "is_redline_v11": false,
       "redline_note": "",
       "related_ids": [
-        "4.3.2"
+        "4.3.2",
+        "FAQ-3b"
       ],
       "conflicts": [
         {
@@ -830,7 +843,11 @@
           "label": "Ngoại lệ: BR được chạm Mặt đất khi xuất phát/lên L1/Retry",
           "note": "Dù vùng hoạt động là Transfer Area, L1 và L2, Mục 4.3.2 cho phép BR tiếp xúc Mặt đất khi Retry hoặc khi di chuyển từ Mặt đất lên L1 qua dốc/cầu thang."
         }
-      ]
+      ],
+      "amended_by": [
+        "FAQ-3b"
+      ],
+      "faq_note": "FAQ 3b làm rõ: BR chỉ được qua Ground/Ramp/Stairs tới khi vào hẳn Transfer/L1; cấm vào Storage/Ground Shared; phải vào hẳn Transfer/L1 ít nhất 1 lần mới được chạm khối ở Transfer Area."
     },
     {
       "id": "3.3.1",
@@ -911,9 +928,15 @@
         "2.5",
         "2.6",
         "2.10",
-        "2.11"
+        "2.11",
+        "FAQ-3c",
+        "FAQ-3d"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-3c",
+        "FAQ-3d"
+      ]
     },
     {
       "id": "3.4.2",
@@ -966,7 +989,8 @@
         "3.4.4",
         "3.4.6",
         "4.4.2",
-        "6.4"
+        "6.4",
+        "FAQ-3e"
       ],
       "conflicts": [
         {
@@ -975,6 +999,9 @@
           "label": "Cấm mang khối cùng Mustika",
           "note": "Nếu TR đang mang Mustika thì số khối được mang giảm về 0 — mang thêm bất kỳ khối nào sẽ bị Forced Retry + hủy khối + loại bỏ Mustika (Mục 3.4.6, 6.4, 6.2)."
         }
+      ],
+      "amended_by": [
+        "FAQ-3e"
       ]
     },
     {
@@ -1004,9 +1031,13 @@
         "3.4.3",
         "3.4.6",
         "4.4.2",
-        "6.4"
+        "6.4",
+        "FAQ-3e"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-3e"
+      ]
     },
     {
       "id": "3.4.5",
@@ -1037,7 +1068,10 @@
         "4.4.3",
         "3.6.3",
         "6.2",
-        "8.1"
+        "8.1",
+        "FAQ-3g",
+        "FAQ-3h",
+        "FAQ-3i"
       ],
       "conflicts": [
         {
@@ -1052,7 +1086,13 @@
           "label": "TR chạm Ground Area không được đặt sàn Transfer (3.4.5) vs Tiếp xúc TR–BR hợp lệ trong Transfer Area (4.4.3)",
           "note": "TR không được đặt vật thể xuống sàn Transfer Area khi vẫn chạm Ground Area (3.4.5), nhưng tiếp xúc vật lý TR–BR khi chuyển giao được phép miễn phần tiếp xúc nằm trong Transfer Area dù phần khác nhô ra ngoài (4.4.3)."
         }
-      ]
+      ],
+      "amended_by": [
+        "FAQ-3g",
+        "FAQ-3h",
+        "FAQ-3i"
+      ],
+      "faq_note": "FAQ 3g chốt: Ramp/Stairs không thuộc Ground Area (TR đứng hẳn trên Ramp/Stairs là đặt/trao được), nhưng CẤM móc vào sàn/thành L1, CẤM giác hút bám thành bên, CẤM thả khi đang bay và 0% bộ phận TR được lấn qua L1."
     },
     {
       "id": "3.4.6",
@@ -1209,9 +1249,22 @@
       "redline_note": "",
       "related_ids": [
         "2.14",
-        "8.2"
+        "8.2",
+        "FAQ-3k",
+        "FAQ-3l",
+        "FAQ-3m",
+        "FAQ-3n",
+        "FAQ-3o"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-3k",
+        "FAQ-3l",
+        "FAQ-3m",
+        "FAQ-3n",
+        "FAQ-3o"
+      ],
+      "faq_note": "FAQ 3l–3o chốt: mọi điểm chạm sân của BR phải ở mặt L2 (không chạm L1/thành bên, không bám mép/nhảy), áp dụng cho cả Earth Block, Sky Block và lật Sky Block ở L2."
     },
     {
       "id": "3.5.5",
@@ -1238,7 +1291,8 @@
       "redline_note": "",
       "related_ids": [
         "6.6.1",
-        "8.3.1"
+        "8.3.1",
+        "FAQ-3p"
       ],
       "conflicts": [
         {
@@ -1247,6 +1301,9 @@
           "label": "Ngoại lệ: Đội mình được chỉnh Khối Đất của mình nếu chưa có khối đối phương ở trên",
           "note": "Mục 6.6.1 phạt Forced Retry nếu làm dịch chuyển tháp, nhưng Mục 3.5.5 cho phép đội tự chỉnh lại Khối Đất của chính mình trên Building Spot khi chưa có khối đối phương đặt phía trên."
         }
+      ],
+      "amended_by": [
+        "FAQ-3p"
       ]
     },
     {
@@ -1275,7 +1332,8 @@
       "redline_note": "V1.1 bổ sung: Khối Trời phải nằm phẳng hoàn toàn 1 màu; nếu sau đó bị xoay mất màu hướng lên thì điểm vẫn thuộc về đội có màu hướng lên gần nhất.",
       "related_ids": [
         "3.5.8",
-        "8.3.2"
+        "8.3.2",
+        "FAQ-3q"
       ],
       "conflicts": [
         {
@@ -1284,6 +1342,9 @@
           "label": "Điểm Khối Trời theo màu cuối trận (8.3.2) vs Khối Trời bị xoay mất màu (3.5.6)",
           "note": "Đọc riêng 8.3.2 dễ tưởng không có màu hướng lên = 0 điểm; nhưng 3.5.6 quy định ngoại lệ: nếu Khối Trời đã đặt đúng trước đó rồi sau đó bị xoay mất màu hướng lên thì điểm vẫn giữ cho đội có màu hướng lên gần nhất (còn đặt sai ngay từ đầu = 0 điểm)."
         }
+      ],
+      "amended_by": [
+        "FAQ-3q"
       ]
     },
     {
@@ -1349,7 +1410,9 @@
       "related_ids": [
         "6.3",
         "6.6.4",
-        "8.3.2"
+        "8.3.2",
+        "FAQ-3q",
+        "FAQ-3s"
       ],
       "conflicts": [
         {
@@ -1358,6 +1421,10 @@
           "label": "Ngoại lệ: Làm rơi Khối Trời lúc đang nhấc lật KHÔNG làm mất hiệu lực khối",
           "note": "Bình thường làm rơi Khối Trời sẽ làm khối mất hiệu lực và bị đưa khỏi sân (Mục 6.3 đoạn 1), NHƯNG riêng Khối Trời nhấc từ tháp để lật mà bị rơi thì KHÔNG mất hiệu lực — chỉ bị Forced Retry và trả lại tháp cũ (Mục 3.5.8 & 6.3 đoạn cuối)."
         }
+      ],
+      "amended_by": [
+        "FAQ-3q",
+        "FAQ-3s"
       ]
     },
     {
@@ -1523,9 +1590,15 @@
         "3.6.7",
         "3.6.8",
         "5.1.3",
-        "6.2"
+        "6.2",
+        "FAQ-3t",
+        "FAQ-6h"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-3t",
+        "FAQ-6h"
+      ]
     },
     {
       "id": "3.6.7",
@@ -1551,9 +1624,14 @@
       "related_ids": [
         "3.4.6",
         "3.6.6",
-        "6.4"
+        "6.4",
+        "FAQ-3u"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-3u"
+      ],
+      "faq_note": "FAQ 3u cảnh báo: Mustika bị vô hiệu vẫn CẤM mang kèm khối và đánh rơi vẫn bị Forced Retry; muốn bỏ phải xin Retry để đưa trọng tài."
     },
     {
       "id": "3.6.8",
@@ -1581,9 +1659,16 @@
       "related_ids": [
         "3.6.6",
         "4.5.3",
-        "8.5.2"
+        "8.5.2",
+        "FAQ-3t",
+        "FAQ-3u"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-3t",
+        "FAQ-3u"
+      ],
+      "faq_note": "FAQ 3u cảnh báo: Mustika bị vô hiệu vẫn CẤM mang kèm khối và đánh rơi vẫn bị Forced Retry; muốn bỏ phải xin Retry để đưa trọng tài."
     },
     {
       "id": "3.7.1",
@@ -1712,9 +1797,16 @@
       "redline_note": "",
       "related_ids": [
         "2.5",
-        "2.10"
+        "2.10",
+        "FAQ-4a",
+        "FAQ-5c"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-4a",
+        "FAQ-5c"
+      ],
+      "faq_note": "FAQ 5c làm rõ: giới hạn ≤ 2 tầng ở Storage Area chỉ áp dụng lúc Setup; trong trận TR được xếp chồng ≥ 3 tầng."
     },
     {
       "id": "4.1.4",
@@ -1965,9 +2057,13 @@
       "redline_note": "",
       "related_ids": [
         "3.2.2",
-        "5.3.1"
+        "5.3.1",
+        "FAQ-6a"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-6a"
+      ]
     },
     {
       "id": "4.3.3",
@@ -1991,9 +2087,13 @@
       "redline_note": "V1.1 đổi tên từ 'Zone Violation' thành 'Area Violation'.",
       "related_ids": [
         "6.1.1",
-        "6.1.2"
+        "6.1.2",
+        "FAQ-4b"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-4b"
+      ]
     },
     {
       "id": "4.4.1",
@@ -2057,9 +2157,13 @@
         "3.4.3",
         "3.4.4",
         "3.4.6",
-        "6.4"
+        "6.4",
+        "FAQ-4c"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-4c"
+      ]
     },
     {
       "id": "4.4.3",
@@ -2090,7 +2194,9 @@
         "3.4.5",
         "5.1.4",
         "6.2",
-        "6.3"
+        "6.3",
+        "FAQ-3i",
+        "FAQ-3j"
       ],
       "conflicts": [
         {
@@ -2099,6 +2205,10 @@
           "label": "TR chạm Ground Area không được đặt sàn Transfer (3.4.5) vs Tiếp xúc TR–BR hợp lệ trong Transfer Area (4.4.3)",
           "note": "TR không được đặt vật thể xuống sàn Transfer Area khi vẫn chạm Ground Area (3.4.5), nhưng tiếp xúc vật lý TR–BR khi chuyển giao được phép miễn phần tiếp xúc nằm trong Transfer Area dù phần khác nhô ra ngoài (4.4.3)."
         }
+      ],
+      "amended_by": [
+        "FAQ-3i",
+        "FAQ-3j"
       ]
     },
     {
@@ -2257,7 +2367,8 @@
       "related_ids": [
         "8.6.1",
         "9.4.2",
-        "8.1"
+        "8.1",
+        "FAQ-3r"
       ],
       "conflicts": [
         {
@@ -2266,6 +2377,9 @@
           "label": "Chạm robot lúc hết giờ = 0 điểm (4.6.3) vs Điểm Transfer vĩnh viễn (8.1)",
           "note": "Vật thể còn chạm robot khi hết giờ nhận 0 điểm nhiệm vụ đang làm, nhưng 5 điểm Transfer đã trao trước đó không bị trừ lại (8.1)."
         }
+      ],
+      "amended_by": [
+        "FAQ-3r"
       ]
     },
     {
@@ -2344,9 +2458,13 @@
       "related_ids": [
         "5.3.2",
         "6.2",
-        "6.4"
+        "6.4",
+        "FAQ-5b"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-5b"
+      ]
     },
     {
       "id": "5.1.4",
@@ -2375,7 +2493,10 @@
         "2.15",
         "6.3",
         "6.6.2",
-        "8.1"
+        "8.1",
+        "FAQ-3m",
+        "FAQ-3p",
+        "FAQ-5c"
       ],
       "conflicts": [
         {
@@ -2390,7 +2511,13 @@
           "label": "Ngoại lệ: Khối Đất rơi từ tháp bị đổ KHÔNG bị Failure",
           "note": "Khối Đất rơi xuống sàn do tháp bị đổ/dịch chuyển được trọng tài phục hồi cùng tháp và KHÔNG bị tính Failure (Mục 6.6.2)."
         }
-      ]
+      ],
+      "amended_by": [
+        "FAQ-3m",
+        "FAQ-3p",
+        "FAQ-5c"
+      ],
+      "faq_note": "FAQ 5c làm rõ: giới hạn ≤ 2 tầng ở Storage Area chỉ áp dụng lúc Setup; trong trận TR được xếp chồng ≥ 3 tầng."
     },
     {
       "id": "5.2.1",
@@ -2491,9 +2618,16 @@
       "redline_note": "",
       "related_ids": [
         "2.3",
-        "2.4"
+        "2.4",
+        "FAQ-5a",
+        "FAQ-5d"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-5a",
+        "FAQ-5d"
+      ],
+      "faq_note": "FAQ 5a nới lỏng so với lúc Setup: khi restart sau Retry chỉ cần mọi phần CHẠM SÀN nằm trong Retry Zone (khác với lúc Setup phải lọt gọn 100% hình chiếu đứng)."
     },
     {
       "id": "5.3.2",
@@ -2523,7 +2657,9 @@
         "6.2",
         "6.3",
         "6.4",
-        "6.6.2"
+        "6.6.2",
+        "FAQ-5a",
+        "FAQ-5e"
       ],
       "conflicts": [
         {
@@ -2532,7 +2668,12 @@
           "label": "Ngoại lệ khi Forced Retry do mang quá số khối",
           "note": "Mục 5.3.2 cho phép giữ lại khối khi Retry thông thường, NHƯNG nếu bị Forced Retry do mang vượt giới hạn (6.4) thì (các) khối nhấc sau cùng bị mất hiệu lực; nếu do lỗi Khối Trời (6.3) thì Khối Trời vi phạm mất hiệu lực (trừ khi nhấc để lật); nếu do làm đổ tháp (6.6.2) thì khối đang đặt bị mất hiệu lực."
         }
-      ]
+      ],
+      "amended_by": [
+        "FAQ-5a",
+        "FAQ-5e"
+      ],
+      "faq_note": "FAQ 5a nới lỏng so với lúc Setup: khi restart sau Retry chỉ cần mọi phần CHẠM SÀN nằm trong Retry Zone (khác với lúc Setup phải lọt gọn 100% hình chiếu đứng)."
     },
     {
       "id": "5.3.3",
@@ -2617,9 +2758,16 @@
       "related_ids": [
         "3.2.1",
         "4.3.1",
-        "4.3.3"
+        "4.3.3",
+        "FAQ-3g",
+        "FAQ-4b"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-3g",
+        "FAQ-4b"
+      ],
+      "faq_note": "FAQ 3g chốt: Ramp/Stairs không thuộc Ground Area (TR đứng hẳn trên Ramp/Stairs là đặt/trao được), nhưng CẤM móc vào sàn/thành L1, CẤM giác hút bám thành bên, CẤM thả khi đang bay và 0% bộ phận TR được lấn qua L1."
     },
     {
       "id": "6.1.2",
@@ -2643,9 +2791,15 @@
       "is_redline_v11": true,
       "redline_note": "Đổi số từ 6.2 sang 6.1.2 ở V1.1.",
       "related_ids": [
-        "4.3.3"
+        "4.3.3",
+        "FAQ-6a",
+        "FAQ-6b"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-6a",
+        "FAQ-6b"
+      ]
     },
     {
       "id": "6.2",
@@ -2672,7 +2826,8 @@
       "related_ids": [
         "3.4.5",
         "5.1.3",
-        "6.4"
+        "6.4",
+        "FAQ-5b"
       ],
       "conflicts": [
         {
@@ -2681,6 +2836,9 @@
           "label": "Mang khối cùng Mustika: hủy khối thừa (6.4) ĐỒNG THỜI loại bỏ Mustika (6.2 & 5.1.3)",
           "note": "Mục 6.4 phạt Forced Retry và hủy khối mang kèm Mustika; đồng thời vì bị Forced Retry khi đang mang Mustika nên Mục 5.1.3 & 6.2 kích hoạt khiến Mustika cũng bị loại khỏi sân và Trụ Mustika nạp quả mới."
         }
+      ],
+      "amended_by": [
+        "FAQ-5b"
       ]
     },
     {
@@ -2713,7 +2871,9 @@
         "3.5.8",
         "5.1.4",
         "7.3",
-        "8.1"
+        "8.1",
+        "FAQ-3m",
+        "FAQ-6c"
       ],
       "conflicts": [
         {
@@ -2728,6 +2888,10 @@
           "label": "Ngoại lệ: Khối Trời nhấc từ tháp để lật không bị mất hiệu lực",
           "note": "Nếu đang nhấc Khối Trời từ tháp để lật mà bị rơi hoặc đặt sang tháp khác, robot bị Forced Retry nhưng Khối Trời KHÔNG bị hủy mà được trả về tháp gốc."
         }
+      ],
+      "amended_by": [
+        "FAQ-3m",
+        "FAQ-6c"
       ]
     },
     {
@@ -2760,7 +2924,8 @@
         "3.4.6",
         "5.1.3",
         "6.2",
-        "5.3.2"
+        "5.3.2",
+        "FAQ-3f"
       ],
       "conflicts": [
         {
@@ -2775,6 +2940,9 @@
           "label": "Giữ khối khi Retry thông thường (5.3.2) vs Forced Retry do vi phạm (6.3, 6.4, 6.6.2)",
           "note": "Retry thông thường robot được giữ khối đang cầm (trừ Mustika), nhưng nếu bị Forced Retry do vượt giới hạn mang (6.4), lỗi Khối Trời (6.3) hoặc làm đổ tháp (6.6.2) thì khối vi phạm sẽ bị mất hiệu lực."
         }
+      ],
+      "amended_by": [
+        "FAQ-3f"
       ]
     },
     {
@@ -2801,9 +2969,24 @@
       "redline_note": "Đổi số từ 6.6 (V1.0) sang 6.5 (V1.1).",
       "related_ids": [
         "5.3.4",
-        "6.6.1"
+        "6.6.1",
+        "FAQ-3d",
+        "FAQ-6d",
+        "FAQ-6e",
+        "FAQ-6f",
+        "FAQ-6g",
+        "FAQ-6h"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-3d",
+        "FAQ-6d",
+        "FAQ-6e",
+        "FAQ-6f",
+        "FAQ-6g",
+        "FAQ-6h"
+      ],
+      "faq_note": "FAQ 6e thiết lập Luật Ưu tiên vào trước cho L1 Shared Area & từng Building Spot L2 (tính cả khối cầm + vùng trời; vào cùng lúc → cả 2 Forced Retry); Central Pillar & Ground Shared KHÔNG có ưu tiên."
     },
     {
       "id": "6.6.1",
@@ -2832,7 +3015,10 @@
       "related_ids": [
         "3.5.5",
         "6.6.2",
-        "6.6.4"
+        "6.6.4",
+        "FAQ-6f",
+        "FAQ-6i",
+        "FAQ-6j"
       ],
       "conflicts": [
         {
@@ -2841,6 +3027,11 @@
           "label": "Ngoại lệ: Đội mình được tự chỉnh Khối Đất của mình nếu chưa có khối đối phương bên trên",
           "note": "Mục 3.5.5 cho phép đội điều chỉnh lại vị trí Khối Đất do chính đội mình đặt trên Building Spot miễn không có khối nào của đối phương ở phía trên."
         }
+      ],
+      "amended_by": [
+        "FAQ-6f",
+        "FAQ-6i",
+        "FAQ-6j"
       ]
     },
     {
@@ -2869,7 +3060,8 @@
         "5.1.4",
         "6.3",
         "6.6.1",
-        "8.6.3"
+        "8.6.3",
+        "FAQ-6j"
       ],
       "conflicts": [
         {
@@ -2878,6 +3070,9 @@
           "label": "Ngoại lệ của Failure (5.1.4) và Invalid Sky Block (6.3)",
           "note": "Khối Đất/Khối Trời rơi xuống sàn do tháp bị đổ được trọng tài đặt lại và KHÔNG bị hủy; chỉ duy nhất khối đang được đặt tại thời điểm gây sự cố mới mất hiệu lực."
         }
+      ],
+      "amended_by": [
+        "FAQ-6j"
       ]
     },
     {
@@ -2904,9 +3099,13 @@
       "redline_note": "Mục MỚI ở V1.1!",
       "related_ids": [
         "3.6.8",
-        "6.6.1"
+        "6.6.1",
+        "FAQ-6k"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-6k"
+      ]
     },
     {
       "id": "6.6.4",
@@ -3078,7 +3277,8 @@
         "5.1.4",
         "6.3",
         "9.2.1",
-        "8.6.1"
+        "8.6.1",
+        "FAQ-8a"
       ],
       "conflicts": [
         {
@@ -3087,6 +3287,9 @@
           "label": "Chạm robot lúc hết giờ = 0 điểm (8.6.1/4.6.3) vs Điểm Transfer vĩnh viễn (8.1)",
           "note": "Vật thể còn bị robot chạm/kẹp lúc còi 3 phút vang lên nhận 0 điểm cho nhiệm vụ đang làm (tháp/Mustika), nhưng 5 điểm Chuyển giao (Transfer Points) đã trao trước đó vẫn giữ nguyên vĩnh viễn (8.1)."
         }
+      ],
+      "amended_by": [
+        "FAQ-8a"
       ]
     },
     {
@@ -3122,9 +3325,14 @@
       "related_ids": [
         "8.3.1",
         "8.3.2",
-        "8.4"
+        "8.4",
+        "FAQ-8b"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-8b"
+      ],
+      "faq_note": "FAQ 8b làm rõ: chỉ Earth Block đáy phải nằm gọn 100% trong Building Spot (xoay góc tùy ý); tầng 2 và Sky Block được phép nhô ra ngoài viền Building Spot."
     },
     {
       "id": "8.3",
@@ -3380,7 +3588,8 @@
       "related_ids": [
         "4.6.3",
         "9.4.2",
-        "8.1"
+        "8.1",
+        "FAQ-3r"
       ],
       "conflicts": [
         {
@@ -3389,6 +3598,9 @@
           "label": "Chạm robot lúc hết giờ = 0 điểm (8.6.1/4.6.3) vs Điểm Transfer vĩnh viễn (8.1)",
           "note": "Vật thể còn bị robot chạm/kẹp lúc còi 3 phút vang lên nhận 0 điểm cho nhiệm vụ đang làm (tháp/Mustika), nhưng 5 điểm Chuyển giao (Transfer Points) đã trao trước đó vẫn giữ nguyên vĩnh viễn (8.1)."
         }
+      ],
+      "amended_by": [
+        "FAQ-3r"
       ]
     },
     {
@@ -4035,7 +4247,8 @@
         "11.9",
         "11.11",
         "5.3.4",
-        "12.2"
+        "12.2",
+        "FAQ-11g"
       ],
       "conflicts": [
         {
@@ -4050,7 +4263,11 @@
           "label": "Nút STOP vật lý nối dây (12.2, cấm từ xa) vs Freeze/Resume từ xa trên BR (11.4)",
           "note": "Freeze/Resume trên BR bắt buộc điều khiển từ xa (11.4), còn nút dừng khẩn cấp STOP bắt buộc là nút vật lý màu đỏ nối dây trực tiếp trên thân cả TR và BR — không chấp nhận nút STOP từ xa (12.2)."
         }
-      ]
+      ],
+      "amended_by": [
+        "FAQ-11g"
+      ],
+      "faq_note": "FAQ 11g làm rõ: khi Freeze, BR dừng di chuyển & cơ cấu tay nhưng ĐƯỢC PHÉP giữ khối đang cầm bằng giác hút/kẹp."
     },
     {
       "id": "11.5",
@@ -4161,9 +4378,16 @@
       "is_redline_v11": true,
       "redline_note": "V1.1 đổi từ 'mỗi robot ≤ 50 kg' (V1.0) sang 'tổng 2 robot ≤ 60 kg' và nêu rõ các thiết bị setup/retry được miễn trừ.",
       "related_ids": [
-        "11.17"
+        "11.17",
+        "FAQ-11b",
+        "FAQ-11c"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-11b",
+        "FAQ-11c"
+      ],
+      "faq_note": "FAQ 11b chốt: bộ Freeze/Resume & AP chỉ dùng setup/retry miễn trừ 60 kg; AP điều khiển TR trong trận CÓ tính vào 60 kg; đội viên được đeo AP trên lưng."
     },
     {
       "id": "11.9",
@@ -4191,9 +4415,18 @@
       "related_ids": [
         "11.4",
         "11.10",
-        "11.11"
+        "11.11",
+        "FAQ-11a",
+        "FAQ-11d",
+        "FAQ-11e"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-11a",
+        "FAQ-11d",
+        "FAQ-11e"
+      ],
+      "faq_note": "FAQ 11e siết chặt: CẤM BR gửi ngược trạng thái/telemetry về tay cầm TR, PC hay đội viên trong trận."
     },
     {
       "id": "11.10",
@@ -4217,9 +4450,13 @@
       "is_redline_v11": false,
       "redline_note": "",
       "related_ids": [
-        "11.9"
+        "11.9",
+        "FAQ-11d"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-11d"
+      ]
     },
     {
       "id": "11.11",
@@ -4247,7 +4484,8 @@
       "related_ids": [
         "11.4",
         "11.9",
-        "11.19"
+        "11.19",
+        "FAQ-11e"
       ],
       "conflicts": [
         {
@@ -4256,7 +4494,11 @@
           "label": "Cấm truyền thông tin vào BR (11.11) vs Cảm biến tự hành (11.11a) & Freeze/Resume (11.4)",
           "note": "Cấm TR truyền tín hiệu mã hóa sang BR và cấm gửi thông tin từ ngoài vào BR, NGOẠI TRỪ: BR tự quan sát sân/TR bằng cảm biến trên thân (11.11a), công tắc Start (11.19) và lệnh Freeze/Resume khi trọng tài yêu cầu/cho phép (11.4)."
         }
-      ]
+      ],
+      "amended_by": [
+        "FAQ-11e"
+      ],
+      "faq_note": "FAQ 11e siết chặt: CẤM BR gửi ngược trạng thái/telemetry về tay cầm TR, PC hay đội viên trong trận."
     },
     {
       "id": "11.12",
@@ -4523,9 +4765,13 @@
       "is_redline_v11": false,
       "redline_note": "",
       "related_ids": [
-        "7.2"
+        "7.2",
+        "FAQ-11f"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-11f"
+      ]
     },
     {
       "id": "12.2",
@@ -5085,9 +5331,15 @@
       "related_ids": [
         "2.13",
         "2.16",
-        "APP-3.6"
+        "APP-3.6",
+        "FAQ-1c",
+        "FAQ-1d"
       ],
-      "conflicts": []
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-1c",
+        "FAQ-1d"
+      ]
     },
     {
       "id": "APP-3.4",
@@ -5183,9 +5435,1572 @@
       "redline_note": "Thông số quan trọng cho lập trình bản đồ/odometry trên Tầng 1.",
       "related_ids": [
         "2.17",
-        "APP-3.3"
+        "APP-3.3",
+        "FAQ-1b"
+      ],
+      "conflicts": [],
+      "amended_by": [
+        "FAQ-1b"
+      ]
+    },
+    {
+      "id": "FAQ-1a",
+      "section": "FAQ-1",
+      "chapter": "FAQ V1.0 — Section 1: Game Field and Object",
+      "chapter_vi": "FAQ V1.0 · 1. Sân đấu & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 3,
+      "title_en": "FAQ 1a (Rule 1, 14): Color of Storage Area vs Ground Area",
+      "title_vi": "Màu sắc chính xác của Storage Area (Hình 1 đúng, Mục 14 ghi nhầm)",
+      "body_en": "Q: The Storage Area and the Ground Area have the same color in Section 14, but different colors in Figure 1. Which is correct?\nA: Figure 1 is correct. The Storage Area has the same color as the Start/Retry Zone (Red: 223-34-34, Blue: 50-0-255).",
+      "body_vi": "Hình 1 là đúng. Storage Area có cùng màu với Start/Retry Zone (Đỏ: RGB 223-34-34, Xanh: RGB 50-0-255), không phải cùng màu Ground Area như Section 14 ghi nhầm.",
+      "keywords": [
+        "faq",
+        "1a",
+        "storage area",
+        "color",
+        "mau sac",
+        "figure 1",
+        "section 14",
+        "223-34-34",
+        "50-0-255"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "1.1"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-1b",
+      "section": "FAQ-1",
+      "chapter": "FAQ V1.0 — Section 1: Game Field and Object",
+      "chapter_vi": "FAQ V1.0 · 1. Sân đấu & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 3,
+      "title_en": "FAQ 1b (Rule 1): Painted boundaries between Shared and exclusive areas",
+      "title_vi": "Ranh giới giữa Khu vực Chung (Shared) và khu riêng được sơn trên sàn",
+      "body_en": "Q: Are the boundaries between the Shared Areas and the exclusive areas painted on the floor?\nA: Yes. The boundaries between areas on the floor are painted. The fences and barriers are described in the Appendix (Section 3.6).",
+      "body_vi": "Có. Ranh giới giữa các khu vực trên mặt sàn đều được sơn. Chi tiết hàng rào và barie xem Appendix Mục 3.6.",
+      "keywords": [
+        "faq",
+        "1b",
+        "boundary",
+        "painted",
+        "shared area",
+        "ranh gioi",
+        "son san"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "1.1",
+        "APP-3.6"
       ],
       "conflicts": []
+    },
+    {
+      "id": "FAQ-1c",
+      "section": "FAQ-1",
+      "chapter": "FAQ V1.0 — Section 1: Game Field and Object",
+      "chapter_vi": "FAQ V1.0 · 1. Sân đấu & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 3,
+      "title_en": "FAQ 1c (Rule 2, 13.6, App 3.3): Gap between L1 Retry Zone and corner Building Spot",
+      "title_vi": "Khoảng hở giữa L1 Retry Zone và Building Spot góc ≈ 270 mm",
+      "body_en": "Q: What is the distance between the L1 Retry Zone and the nearest Building Spot?\nA: Appendix V1.1, Figure 3.3: the L1 Retry Zone (700 mm x 700 mm) lies against the inner face of the L1 Perimeter Barrier. Its edge toward the center line is 1500 mm from the center line. The corner Building Spot (500 mm x 500 mm) lies against the inner face of the barrier at the corner. The gap between the corner Building Spot and the L1 Retry Zone is therefore about 270 mm.",
+      "body_vi": "L1 Retry Zone (700×700 mm) áp sát mặt trong barie L1, mép hướng về đường giữa cách tâm 1500 mm; Building Spot góc (500×500 mm) nằm sát barie ở góc → khe hở giữa 2 ô này khoảng 270 mm.",
+      "keywords": [
+        "faq",
+        "1c",
+        "l1 retry zone",
+        "building spot",
+        "270",
+        "khoang cach",
+        "khe ho"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "APP-3.3"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-1d",
+      "section": "FAQ-1",
+      "chapter": "FAQ V1.0 — Section 1: Game Field and Object",
+      "chapter_vi": "FAQ V1.0 · 1. Sân đấu & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 3,
+      "title_en": "FAQ 1d (Rule 2, 13.6, App 3.3): Exact position and dimensions of stairs",
+      "title_vi": "Tọa độ chính xác của Cầu thang (Stairs) đo từ biên sân",
+      "body_en": "Q: Where exactly are the stairs, measured from the Game Field Boundary?\nA: Appendix V1.1, Figures 3.1 and 3.3: the stairs are 1000 mm wide and lie against the L1 Side Wall, next to the Transfer Area. Their outer end is 300 mm from the line of the end of Level 1, which is 2800 mm from the inner face of the Game Field Boundary at that end, and their outer side is 1500 mm from the inner face of the Game Field Boundary along the side. Each step is 300 mm x 1000 mm x 150 mm.",
+      "body_vi": "Cầu thang rộng 1000 mm áp sát thành bên L1 cạnh Transfer Area; đầu ngoài cách mép cuối L1 đúng 300 mm (= 2800 mm từ mép trong biên sân đầu đó), cạnh ngoài cách mép trong biên hông 1500 mm. Mỗi bậc: 300 × 1000 × 150 mm.",
+      "keywords": [
+        "faq",
+        "1d",
+        "stairs",
+        "cau thang",
+        "2800",
+        "1500",
+        "300",
+        "150"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "APP-3.3"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png"
+    },
+    {
+      "id": "FAQ-3a",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 3,
+      "title_en": "FAQ 3a (Rule 3.2.1): Ramp and stairs are part of TR operating area",
+      "title_vi": "Dốc (Ramp) và Cầu thang (Stairs) thuộc vùng hoạt động của TR",
+      "body_en": "Q: Rule 3.2.1 does not mention the ramp or stairs as part of TR's operating area. Is it correct to understand that the ramp and stairs are also included in TR's operating area?\nA: Yes, that is correct.",
+      "body_vi": "Đúng. Dốc (Ramp) và Cầu thang (Stairs) đều nằm trong phạm vi hoạt động hợp lệ của TR.",
+      "keywords": [
+        "faq",
+        "3a",
+        "tr",
+        "ramp",
+        "stairs",
+        "operating area",
+        "doc",
+        "cau thang"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.2.1"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png"
+    },
+    {
+      "id": "FAQ-3b",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 3,
+      "title_en": "FAQ 3b (Rule 3.2.2): BR transit across Ground/Ramp/Stairs & first-touch rule at Transfer Area",
+      "title_vi": "BR đi qua Ground/Ramp/Stairs lúc xuất phát & điều kiện chạm khối tại Transfer Area",
+      "body_en": "Q: At the start of a match, or when restarting from the Start/Retry Zone after a retry (including a Forced Retry), may BR enter the Ground Area, ramp, and stairs, including the airspace above them?\nA: Yes. BR may enter the Ground Area, ramp, and stairs, including the airspace above them, only until BR is entirely within the Transfer Area or L1, including its airspace. However, BR may not enter the Storage Area or the Ground Shared Area (including the area around the Mustika Pillar), including the airspace above these areas. If any part of BR enters any of these areas, including the airspace above them, it constitutes a violation, and a Forced Retry will be declared for BR. BR may touch objects in the Transfer Area only after it has, at least once, been entirely within the Transfer Area or L1, including the airspace above it. This also applies after a restart from a Start/Retry Zone.",
+      "body_vi": "Lúc đầu trận hoặc restart từ Start/Retry Zone, BR được đi qua Ground Area, Ramp, Stairs (gồm vùng trời) CHỈ cho đến khi vào hoàn toàn Transfer Area hoặc L1. Cấm BR vào Storage Area hoặc Ground Shared Area (gồm quanh Mustika Pillar + vùng trời) → Forced Retry. BR chỉ được chạm vật phẩm ở Transfer Area SAU KHI đã ít nhất 1 lần nằm hoàn toàn trong Transfer Area hoặc L1 (áp dụng cả sau restart).",
+      "keywords": [
+        "faq",
+        "3b",
+        "br",
+        "ground area",
+        "ramp",
+        "stairs",
+        "airspace",
+        "transfer area",
+        "vung troi",
+        "forced retry"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.2.2"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png"
+    },
+    {
+      "id": "FAQ-3c",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 4,
+      "title_en": "FAQ 3c (Rule 3.4): Touching or holding opponent's Earth Block",
+      "title_vi": "Chạm hoặc cầm Khối Đất (Earth Block) của đối phương",
+      "body_en": "Q: May a team's robot touch or hold an Earth Block of the opposing team?\nA: A team's robot may touch an Earth Block of the opposing team, but it may not touch an Earth Block held by the opposing team's robot. A team's robot may not hold an Earth Block of the opposing team. If it does, a Forced Retry will be declared for that robot, and the Earth Block will be returned to its original position by the referees or competition assistants when it is safe to do so. If the contact clearly interferes with the opposing team's activities, it constitutes a violation of Rule 6.5.",
+      "body_vi": "Robot được chạm Earth Block của đối phương trên sân, NHƯNG cấm chạm Earth Block đang được robot đối phương cầm và cấm cầm Earth Block đối phương → Forced Retry + trả khối về chỗ cũ (nếu cản trở rõ rệt → vi phạm Luật 6.5).",
+      "keywords": [
+        "faq",
+        "3c",
+        "earth block",
+        "opponent",
+        "doi phuong",
+        "touch",
+        "hold",
+        "forced retry"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.4.1"
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "FAQ-3d",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 4,
+      "title_en": "FAQ 3d (Rule 3.4): Touching a game object held by opposing robot",
+      "title_vi": "Chạm vật phẩm đang được robot đối phương cầm",
+      "body_en": "Q: May a team's robot touch a game object held by the opposing team's robot?\nA: No. If a team's robot touches a game object held by the opposing team's robot, a Forced Retry will be declared for the robot that made contact. However, if the opposing team's robot causes a game object it is holding to touch the team's robot, a Forced Retry will be declared for the opposing team's robot. Contact between game objects held by robots from opposing teams does not constitute a violation.",
+      "body_vi": "Không. Robot chạm vật phẩm đang được robot đối phương cầm → Forced Retry cho robot chủ động chạm (ngược lại, nếu đối phương đưa vật mình cầm quẹt vào robot ta → Forced Retry cho đối phương). Hai vật phẩm do 2 robot đối phương cầm chạm vào nhau KHÔNG phạm luật.",
+      "keywords": [
+        "faq",
+        "3d",
+        "held",
+        "game object",
+        "opponent",
+        "cham vat pham",
+        "forced retry"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.4.1",
+        "6.5"
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "FAQ-3e",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 4,
+      "title_en": "FAQ 3e (Rule 3.4.3, 3.4.4): Definition of a block being properly carried / held",
+      "title_vi": "Định nghĩa khối được tính là \"đang mang / cầm\" (held)",
+      "body_en": "Q: Under what conditions is a block considered to be properly carried by TR or BR?\nA: A block is considered properly carried only when it is held by TR or BR. A block is held when it touches only the robot. Blocks that touch each other, stacked or side by side, are all held if at least one of them touches the robot and none of them touches the Game Field.",
+      "body_vi": "Khối được tính là đang cầm (held) khi chỉ chạm vào robot (không chạm sân). Các khối chạm nhau (xếp chồng hoặc cạnh nhau) đều tính là đang cầm nếu ít nhất 1 khối chạm robot và không khối nào chạm sân.",
+      "keywords": [
+        "faq",
+        "3e",
+        "carried",
+        "held",
+        "dang cam",
+        "gioi han mang",
+        "carrying limit"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.4.3",
+        "3.4.4"
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "FAQ-3f",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 4,
+      "title_en": "FAQ 3f (Rule 3.4.3, 3.4.4, 4.4.2, 6.4): Block caught on robot body counts toward carrying limit",
+      "title_vi": "Khối bị vướng vào thân robot vẫn tính vào giới hạn mang",
+      "body_en": "Q: Is a block 'held' if (a) it is caught on a part of the robot other than its carrying mechanism, or (b) it is kept in place only by the robot's body?\nA: A block is held when it touches only the robot. Blocks that touch each other, stacked or side by side, are all held if at least one of them touches the robot and none of them touches the Game Field. So in both (a) and (b) the objects are held and count toward the carrying limit.",
+      "body_vi": "Cả 2 trường hợp (a) vướng vào bộ phận không phải tay gắp và (b) chỉ kẹt/tựa vào thân robot (không chạm sân) đều tính là ĐANG CẦM và tính vào giới hạn mang (vượt giới hạn → vi phạm Luật 6.4).",
+      "keywords": [
+        "faq",
+        "3f",
+        "caught",
+        "carrying limit",
+        "vuong than",
+        "gioi han mang",
+        "6.4"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "6.4"
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "FAQ-3g",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 4,
+      "title_en": "FAQ 3g (Rule 3.4.5, 4.4, 6.1.1): Valid TR stance on Ramp/Stairs/Transfer Area; hooks/suction/airborne banned",
+      "title_vi": "Tư thế hợp lệ của TR khi giao khối: cấm chạm Ground, cấm móc/hút thành L1, cấm thả khi nhảy",
+      "body_en": "Q: How may TR place objects on the Transfer Area? May it stand on the ramp or the stairs, hook onto the Transfer Area or the L1 Side Wall, or release an object while jumping?\nA: The ramp and the stairs are not part of the Ground Area. TR may place an object on the Transfer Area, or hand it to BR, only while it is on the ramp, the stairs and/or the Transfer Area and does not touch the Ground Area floor (Rule 3.4.5). TR may not place objects in the Transfer Area or hand them directly to BR while suspended by hooks attached to the floor surfaces of the ramp, stairs, or Transfer Area or to the L1 Side Wall, or supported by suction against their side walls. TR may not release an object while airborne. It does not have to be entirely on the Transfer Area floor, but no part of it may cross into Level 1 beyond the Transfer Area (Rule 6.1.1).",
+      "body_vi": "Ramp và Stairs không thuộc Ground Area. TR chỉ được đặt khối lên Transfer Area hoặc trao cho BR khi đang đứng trên Ramp / Stairs / Transfer Area và 0% chạm sàn Ground Area. CẤM treo bằng móc vào mặt sàn/thành bên L1, CẤM dùng giác hút bám thành bên, CẤM thả khối lúc đang nhảy trên không. TR không cần nằm gọn 100% trong Transfer Area nhưng 0% bộ phận nào được lấn qua mép sang Level 1 (Luật 6.1.1).",
+      "keywords": [
+        "faq",
+        "3g",
+        "transfer area",
+        "ramp",
+        "stairs",
+        "hook",
+        "suction",
+        "airborne",
+        "moc thanh l1",
+        "giac hut",
+        "nhay",
+        "ground area"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.4.5",
+        "6.1.1"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png"
+    },
+    {
+      "id": "FAQ-3h",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 4,
+      "title_en": "FAQ 3h (Rule 3.4.5): Simultaneous TR & BR contact required for Mustika handover",
+      "title_vi": "Trao Mustika: bắt buộc có khoảnh khắc CẢ TR và BR cùng chạm đồng thời",
+      "body_en": "Q: When handing over the Mustika, must there be a moment when both TR and BR hold it?\nA: TR may release the Mustika only when BR supports it. There must be a moment when TR and BR touch the Mustika at the same time. TR may not drop or throw it into BR (Rule 3.4.5).",
+      "body_vi": "TR chỉ được nhả Mustika khi BR đã đỡ nó — bắt buộc có khoảnh khắc cả TR và BR cùng chạm vào Mustika đồng thời. Cấm thả rơi hoặc ném Mustika vào BR.",
+      "keywords": [
+        "faq",
+        "3h",
+        "mustika",
+        "handover",
+        "simultaneous",
+        "trao tay",
+        "cung cham"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.4.5"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png"
+    },
+    {
+      "id": "FAQ-3i",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 5,
+      "title_en": "FAQ 3i (Rule 3.4.5, 4.4.3, 6.2, 8.1): Throwing or launching game objects is prohibited",
+      "title_vi": "Cấm ném hoặc phóng vật phẩm (phải đặt hoặc trao tay)",
+      "body_en": "Q: May robots throw or launch game objects?\nA: No. Game objects must not be thrown or launched. They must be placed or handed over.",
+      "body_vi": "Không. Cấm tuyệt đối hành vi ném hoặc phóng vật phẩm; mọi vật phẩm đều phải được đặt hoặc trao tay.",
+      "keywords": [
+        "faq",
+        "3i",
+        "throw",
+        "launch",
+        "nem",
+        "phong",
+        "vat pham"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.4.5",
+        "4.4.3"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png"
+    },
+    {
+      "id": "FAQ-3j",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 5,
+      "title_en": "FAQ 3j (Rule 3.4.5, 4.4.3, 8.1): Valid transfer when one robot stands outside Transfer Area",
+      "title_vi": "Trao tay hợp lệ dù 1 robot đứng ngoài Transfer Area (miễn khối & điểm chạm ở bên trong)",
+      "body_en": "Q: Is a transfer valid if one robot is outside the Transfer Area, but the parts in contact with the block and the block are inside it?\nA: Yes, provided TR is on the ramp, the stairs and/or the Transfer Area and does not touch the Ground Area floor (see 3 g).",
+      "body_vi": "Hợp lệ, miễn phần tiếp xúc + khối nằm trong Transfer Area và TR đang ở trên Ramp/Stairs/Transfer Area (không chạm sàn Ground Area — xem FAQ 3g).",
+      "keywords": [
+        "faq",
+        "3j",
+        "transfer",
+        "outside",
+        "ngoai transfer area",
+        "diem cham"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "4.4.3"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png"
+    },
+    {
+      "id": "FAQ-3k",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 5,
+      "title_en": "FAQ 3k (Rule 3.5.4): BR may place two blocks at the same time",
+      "title_vi": "BR được phép đặt 2 khối cùng lúc (vd 2 Earth Block xếp chồng)",
+      "body_en": "Q: May BR place two blocks at the same time, for instance two stacked Earth Blocks?\nA: Yes. BR may place two blocks at the same time, provided the order Earth Block, Earth Block, Sky Block is kept and the carrying limit is respected. Each block is scored for its layer.",
+      "body_vi": "Được phép. BR có thể đặt 2 khối cùng lúc (vd 2 Earth Block xếp chồng) miễn giữ đúng thứ tự Earth–Earth–Sky và không vượt giới hạn mang (BR tối đa 2 khối). Mỗi khối tính điểm theo đúng tầng của nó.",
+      "keywords": [
+        "faq",
+        "3k",
+        "two blocks",
+        "2 khoi cung luc",
+        "xep chong",
+        "br"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.5.4"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png"
+    },
+    {
+      "id": "FAQ-3l",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 5,
+      "title_en": "FAQ 3l (Rule 3.5.4): Definition of \"physically present on Level 2\"",
+      "title_vi": "Định nghĩa \"hiện diện vật lý trên Level 2\" (cấm chạm L1/thành bên, cấm móc/nhảy)",
+      "body_en": "Q: What does 'physically present on Level 2' (Rule 3.5.4) mean?\nA: BR is physically present on Level 2 when all parts of BR in contact with the Game Field touch the floor of Level 2 and touch neither Level 1 nor a side wall. Parts of BR may extend into the airspace above its own L1 area. A BR that hangs from the edge of Level 2, lifts itself off Level 1 by hooking onto Level 2, or is in the process of jumping is not considered physically present on Level 2. This applies both to placing blocks and to flipping a Sky Block on a tower in the L2 Shared Area.",
+      "body_vi": "BR được tính là hiện diện vật lý trên L2 khi MỌI điểm chạm sân đều chạm mặt sàn L2 (không chạm L1, không chạm thành đứng 300mm). Phần trên không được nhô ra vùng trời L1 đội mình. Treo mép L2, móc lên L2 để nhấc mình khỏi L1, hoặc đang nhảy đều KHÔNG tính. Áp dụng cho cả đặt khối và lật Sky Block ở L2.",
+      "keywords": [
+        "faq",
+        "3l",
+        "physically present",
+        "level 2",
+        "l2",
+        "hien dien vat ly",
+        "thanh dung",
+        "nhay",
+        "moc"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.5.4"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq2_level2_presence.png"
+    },
+    {
+      "id": "FAQ-3m",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 5,
+      "title_en": "FAQ 3m (Rule 3.5.4): Penalty when placing a block without being physically present on L2",
+      "title_vi": "Hình phạt khi đặt khối ở L2 mà chưa hiện diện vật lý trên L2",
+      "body_en": "Q: What if BR places a block while it is not 'physically present on Level 2'?\nA: If BR is not 'physically present on Level 2' and places a Sky Block, a Forced Retry will be declared for BR. The Sky Block will become invalid. If BR places an Earth Block under the same conditions, a Failure will be declared. Any invalid blocks will be removed from the Game Field by the referees or competition assistants when it is safe to do so.",
+      "body_vi": "Nếu BR chưa hiện diện vật lý trên L2 mà đặt Sky Block → Forced Retry + Sky Block bị hủy; nếu đặt Earth Block → lỗi Failure + gỡ bỏ khối khỏi sân khi an toàn.",
+      "keywords": [
+        "faq",
+        "3m",
+        "level 2",
+        "sky block",
+        "earth block",
+        "forced retry",
+        "failure",
+        "hinh phat"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.5.4",
+        "5.1.4",
+        "6.3"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq2_level2_presence.png"
+    },
+    {
+      "id": "FAQ-3n",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 5,
+      "title_en": "FAQ 3n (Rule 3.5.4): Rule 3.5.4 also applies to Earth Blocks in L2",
+      "title_vi": "Luật 3.5.4 (hiện diện trên L2) áp dụng cho cả Earth Block ở L2",
+      "body_en": "Q: Does Rule 3.5.4 also apply when placing an Earth Block in L2?\nA: Yes.",
+      "body_vi": "Có. Điều kiện hiện diện vật lý trên Level 2 áp dụng cho cả khi đặt Earth Block tại L2 (không chỉ Sky Block).",
+      "keywords": [
+        "faq",
+        "3n",
+        "earth block",
+        "level 2",
+        "3.5.4"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.5.4"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq2_level2_presence.png"
+    },
+    {
+      "id": "FAQ-3o",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 5,
+      "title_en": "FAQ 3o (Rule 3.5.4): BR on L1 may NOT place an Earth Block onto L2 Building Spot",
+      "title_vi": "Cấm BR đứng trên L1 vươn tay đặt Earth Block lên Building Spot ở L2",
+      "body_en": "Q: May BR place an Earth Block on a Building Spot in the L2 Shared Area while it is on Level 1?\nA: No. BR must be physically present on Level 2 to place any block on a Building Spot in the L2 Shared Area.",
+      "body_vi": "Không được phép. BR bắt buộc phải hiện diện vật lý trên Level 2 để đặt bất kỳ khối nào (Earth hoặc Sky) lên Building Spot ở L2 Shared Area.",
+      "keywords": [
+        "faq",
+        "3o",
+        "earth block",
+        "l1",
+        "l2",
+        "vuon tay",
+        "building spot"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.5.4"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq2_level2_presence.png"
+    },
+    {
+      "id": "FAQ-3p",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 5,
+      "title_en": "FAQ 3p (Rule 3.5.5, 5.1.4): Repositioning own Earth Blocks to another spot or Transfer Area",
+      "title_vi": "Được nhấc Earth Block của mình để chuyển ô hoặc trả về Transfer Area (không cộng lại điểm giao)",
+      "body_en": "Q: May a team reposition its own Earth Blocks, including onto another Building Spot or back to the Transfer Area?\nA: Under Rule 3.5.5, a robot may lift its own Earth Blocks from a Building Spot if no Sky Block or opponent's Earth Block is resting on them. It may place them again on the same or another Building Spot in the correct order. A team may not lift a Sky Block whose top surface shows its own color. Lifted blocks count toward the carrying limit (BR: two). A lifted Earth Block that touches the floor outside the permitted areas is a Failure (Rule 5.1.4). BR may also put them on the floor of the Transfer Area, without additional transfer points.",
+      "body_vi": "Đội được nhấc Earth Block của mình khỏi Building Spot nếu chưa có Sky Block hay Earth Block đối phương đè lên, để đặt lại đúng ô đó, chuyển ô khác, hoặc đặt lại sàn Transfer Area (không cộng thêm điểm giao). Khối nhấc lên tính vào giới hạn mang (BR: 2); làm rơi chạm sàn ngoài vùng cho phép → Failure. Cấm nhấc Sky Block đang ngửa màu mình.",
+      "keywords": [
+        "faq",
+        "3p",
+        "reposition",
+        "earth block",
+        "nhac khoi",
+        "chuyen o",
+        "transfer area"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.5.5",
+        "5.1.4"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png"
+    },
+    {
+      "id": "FAQ-3q",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 6,
+      "title_en": "FAQ 3q (Rule 3.5.5, 3.5.6, 3.5.8): Rotated (non-square) blocks are valid if resting flat",
+      "title_vi": "Khối đặt xoay chéo (không vuông góc ô Building Spot) vẫn hợp lệ nếu nằm phẳng",
+      "body_en": "Q: Is a Sky Block or an Earth Block that is not square with the Building Spot correctly placed? May the opponent turn and flip the Sky Block?\nA: Yes. A block that is not square with the Building Spot is correctly placed if it rests flat. A bottom Earth Block must also be entirely inside the Building Spot (see 8 b). The opponent's BR may lift a Sky Block to flip it (it may be rotated during the flip) and must place it back on the same tower (Rule 3.5.8).",
+      "body_vi": "Hợp lệ. Khối xoay chéo không cần song song cạnh Building Spot miễn nằm phẳng (riêng Earth Block đáy phải nằm gọn 100% trong Building Spot — xem FAQ 8b). Đối phương được xoay khi lật Sky Block nhưng phải trả lại đúng tháp đó.",
+      "keywords": [
+        "faq",
+        "3q",
+        "not square",
+        "xoay cheo",
+        "flat",
+        "nam phang",
+        "building spot"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.5.6",
+        "3.5.8"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png"
+    },
+    {
+      "id": "FAQ-3r",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 6,
+      "title_en": "FAQ 3r (Rule 3.5.8, 4.6.3, 8.6.1): End-of-match contact with opponent's scoring object & unfinished flip",
+      "title_vi": "Cuối trận: chạm khối ghi điểm của đối phương không hủy điểm; cú lật chưa xong giữ màu cũ",
+      "body_en": "Q: What happens at the end of the match to an object that a robot is touching, or to a flip that is not finished?\nA: Rules 4.6.3 and 8.6.1 apply to objects touched by the robot of the team that would score them. A robot that touches an opponent's scoring object at the end of the match does not cancel the opponent's points. An unfinished flip does not change the score. The points stay with the team whose color last faced upward (Rule 3.5.8).",
+      "body_vi": "Luật 4.6.3 & 8.6.1 chỉ áp dụng khi robot của chính đội hưởng điểm chạm vào khối. Robot chạm khối ghi điểm của đối phương lúc hết giờ KHÔNG hủy điểm đối phương. Cú lật chưa xong không đổi điểm (điểm giữ cho màu ngửa cuối cùng).",
+      "keywords": [
+        "faq",
+        "3r",
+        "end of match",
+        "unfinished flip",
+        "het gio",
+        "huy diem",
+        "lat chua xong"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "4.6.3",
+        "8.6.1"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png"
+    },
+    {
+      "id": "FAQ-3s",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 6,
+      "title_en": "FAQ 3s (Rule 3.5.8): Moving Sky Block inside BR body to flip OK; hoarding it banned",
+      "title_vi": "Được đưa Sky Block vào trong thân BR để xoay lật, nhưng cấm giữ giấu đối phương",
+      "body_en": "Q: Rule 3.5.8: may BR (1) move a lifted Sky Block into its body to rotate it, or (2) hold it inside its body to keep it from the opponent?\nA: (1) Yes, moving the Sky Block into BR's body to rotate it is part of the flip. (2) No. A Sky Block may be lifted from a tower only to flip it and must be placed back on the same tower (Rule 3.5.8). A team may not lift a Sky Block whose top surface shows its own color.",
+      "body_vi": "(1) ĐƯỢC: đưa Sky Block vào trong thân BR để xoay lật là một phần hợp lệ của thao tác lật. (2) CẤM: không được giữ trong thân để giấu đối phương; chỉ được nhấc để lật và phải đặt lại đúng tháp cũ; cấm nhấc Sky Block đang ngửa màu mình.",
+      "keywords": [
+        "faq",
+        "3s",
+        "sky block",
+        "inside body",
+        "flip",
+        "trong than",
+        "xoay lat",
+        "giau khoi"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.5.8"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png"
+    },
+    {
+      "id": "FAQ-3t",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 6,
+      "title_en": "FAQ 3t (Rule 3.6.6, 3.6.8): Refilling Mustika Pillar when 1000×1000 mm area is clear",
+      "title_vi": "Nạp lại Mustika Pillar khi vùng 1000×1000 mm quanh trụ trống (không có thời gian chờ cố định)",
+      "body_en": "Q: What does 'when it is safe to do so' mean for refilling the Mustika Pillar?\nA: 'When it is safe to do so' means when a referee or competition assistant can approach the Mustika Pillar without risk. The next Mustika is placed when no robot is inside the Ground Shared Area around the pillar (1000 mm x 1000 mm). There is no fixed waiting time. A TR may enter that area only after its team has fulfilled the Sanctuary Mandate and while its team is not holding a Mustika. If a robot enters this area without meeting the above conditions, a Forced Retry will be declared for that robot.",
+      "body_vi": "Quả Mustika tiếp theo được nạp khi không có robot nào trong vùng Ground Shared Area quanh trụ (1000×1000 mm), không có thời gian chờ cố định. TR chỉ được vào vùng này sau khi đội đã đạt Sanctuary Mandate và không đang cầm Mustika; vào sai điều kiện → Forced Retry.",
+      "keywords": [
+        "faq",
+        "3t",
+        "mustika pillar",
+        "refill",
+        "1000",
+        "sanctuary mandate",
+        "nap lai"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.6.6",
+        "3.6.8"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png"
+    },
+    {
+      "id": "FAQ-3u",
+      "section": "FAQ-3",
+      "chapter": "FAQ V1.0 — Section 3: Game Outline",
+      "chapter_vi": "FAQ V1.0 · 3. Luật chơi & Vật phẩm",
+      "source": "FAQ V1.0",
+      "page": 6,
+      "title_en": "FAQ 3u (Rule 3.6.7, 3.6.8): Handling an invalidated Mustika after opponent enshrines theirs",
+      "title_vi": "Xử lý Mustika bị vô hiệu sau khi đối phương dâng trước (cấm vứt/mang thêm khối; muốn bỏ phải Retry)",
+      "body_en": "Q: What happens to a Mustika that becomes invalid because the opponent has enshrined theirs? May the robot drop it, or carry blocks with it?\nA: Once a Mustika is enshrined, any other Mustika becomes invalid (Rule 3.6.8). An invalid Mustika is treated like any other Mustika. The robot holding it may not carry any block (Rule 3.6.7), and if it drops the Mustika, a Forced Retry is declared. To get rid of it, the team can request a retry and the team members hand the Mustika to the referee or competition assistant.",
+      "body_vi": "Khi đối phương đã dâng Mustika, quả Mustika còn lại thành vô hiệu NHƯNG vẫn bị áp luật như Mustika thường: robot đang giữ nó CẤM mang thêm bất kỳ khối nào, đánh rơi vẫn bị Forced Retry. Muốn bỏ đi, đội phải xin Retry để đội viên giao lại cho trọng tài/trợ lý.",
+      "keywords": [
+        "faq",
+        "3u",
+        "invalid mustika",
+        "mustika vo hieu",
+        "drop",
+        "retry"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.6.7",
+        "3.6.8"
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "FAQ-4a",
+      "section": "FAQ-4",
+      "chapter": "FAQ V1.0 — Section 4: Game Procedure",
+      "chapter_vi": "FAQ V1.0 · 4. Quy trình trận đấu",
+      "source": "FAQ V1.0",
+      "page": 7,
+      "title_en": "FAQ 4a (Rule 4.1.3): Initial placement & offset stacking of 20 Earth Blocks in Setup",
+      "title_vi": "Xếp 20 Earth Block lúc Setup: trợ lý đặt sẵn 2×5×2, đội được xếp lệch (tối đa 2 tầng)",
+      "body_en": "Q: How are the 20 Earth Blocks placed in the Storage Area at the start?\nA: The competition assistants will place the 20 Earth Blocks in the Storage Area before the setup time (2 x 5 columns, two high). During the setup, teams may rearrange them. All 20 blocks must be completely inside the Storage Area and no column may be more than two blocks high (Rule 4.1.3). Blocks that do not conform at the end of the setup are corrected by the competition assistants before the start signal. Blocks may be stacked in an offset pattern, as long as no stack is more than two blocks high.",
+      "body_vi": "Trước setup, trợ lý xếp sẵn 20 Earth Block (2×5 cột, cao 2 tầng). Trong setup đội được xếp lại (kể cả xếp lệch/offset) miễn cả 20 khối gọn trong Storage Area và cao tối đa 2 tầng (sai quy chuẩn trợ lý chỉnh lại trước còi).",
+      "keywords": [
+        "faq",
+        "4a",
+        "setup",
+        "20 earth blocks",
+        "offset",
+        "xep lech",
+        "storage area"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "4.1.3"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-4b",
+      "section": "FAQ-4",
+      "chapter": "FAQ V1.0 — Section 4: Game Procedure",
+      "chapter_vi": "FAQ V1.0 · 4. Quy trình trận đấu",
+      "source": "FAQ V1.0",
+      "page": 7,
+      "title_en": "FAQ 4b (Rule 4.3.3, 6.1): Robot extending over Game Field Boundary in the air",
+      "title_vi": "Robot được phép nhô trên không ra ngoài biên sân (nếu không chạm gì/ai bên ngoài)",
+      "body_en": "Q: May a robot extend over the Game Field Boundary in the air?\nA: Yes, extending over the Game Field Boundary in the air is not a violation, as long as the robot does not touch anything outside the Game Field. However, if the referees determine that the robot is interfering with the opposing team's activities or posing a safety risk, or if the robot or any game object held by the robot comes into contact with anything outside the Game Field or with any person, it will be considered a violation, and a Forced Retry will be declared for the robot involved. In such cases, any game object that came into contact will be invalidated.",
+      "body_vi": "Được phép nhô trên không ra ngoài biên sân (Game Field Boundary) miễn không chạm bất kỳ vật gì hoặc người ngoài sân và không gây cản trở/mất an toàn. Nếu chạm → Forced Retry + hủy vật phẩm bị chạm.",
+      "keywords": [
+        "faq",
+        "4b",
+        "boundary",
+        "extend",
+        "nho ngoai bien san",
+        "airspace"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "4.3.3",
+        "6.1.1"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-4c",
+      "section": "FAQ-4",
+      "chapter": "FAQ V1.0 — Section 4: Game Procedure",
+      "chapter_vi": "FAQ V1.0 · 4. Quy trình trận đấu",
+      "source": "FAQ V1.0",
+      "page": 7,
+      "title_en": "FAQ 4c (Rule 4.4): Carrying limit during direct TR-to-BR handover counts toward TR",
+      "title_vi": "Khối cả TR & BR đang cùng cầm khi trao tay tính vào giới hạn mang của TR",
+      "body_en": "Q: When a block is handed directly from TR to BR, which robot's carrying limit does the block count toward while both TR and BR are holding it?\nA: A block held by both TR and BR is counted toward TR's carrying limit, not BR's. Once TR releases the block and only BR is holding it, the block is counted toward BR's carrying limit.",
+      "body_vi": "Khi cả TR và BR đang cùng cầm 1 khối lúc trao tay, khối đó tính vào giới hạn mang của TR (chưa tính cho BR). Chỉ khi TR nhả hẳn và chỉ còn BR cầm thì mới tính cho BR.",
+      "keywords": [
+        "faq",
+        "4c",
+        "carrying limit",
+        "handover",
+        "trao tay",
+        "gioi han mang"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "4.4.2"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png"
+    },
+    {
+      "id": "FAQ-5a",
+      "section": "FAQ-5",
+      "chapter": "FAQ V1.0 — Section 5: Retry",
+      "chapter_vi": "FAQ V1.0 · 5. Luật Retry",
+      "source": "FAQ V1.0",
+      "page": 7,
+      "title_en": "FAQ 5a (Rule 4.1.2, 5.3.1, 5.3.2, 11.5): Only floor-contact parts must be inside Retry Zone at restart",
+      "title_vi": "Restart sau Retry: chỉ phần CHẠM SÀN cần nằm trong Retry Zone (phần trên không được nhô ra)",
+      "body_en": "Q: When a robot restarts after a retry, must it and the blocks it holds fit within the Retry Zone?\nA: The robot does not need to be completely inside the zone, including the airspace above it. When restarting after a retry or Forced Retry, all parts of the robot in contact with the floor must be within the Start/Retry Zone (or the L1 Retry Zone in the case of BR). For BR restarting from the L1 Retry Zone, it is not a violation for part of BR to enter the airspace above the Ground Area, but only until all parts of BR in contact with the floor have completely left the L1 Retry Zone.",
+      "body_vi": "Khi restart sau Retry/Forced Retry, robot KHÔNG cần nằm gọn cả vùng trời trong Retry Zone — chỉ mọi bộ phận CHẠM SÀN phải nằm trong Start/Retry Zone (hoặc L1 Retry Zone). BR restart từ L1 Retry Zone được nhô vào vùng trời Ground Area cho đến khi toàn bộ phần chạm sàn rời hẳn L1 Retry Zone.",
+      "keywords": [
+        "faq",
+        "5a",
+        "retry zone",
+        "restart",
+        "floor contact",
+        "cham san",
+        "l1 retry zone"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "5.3.1",
+        "5.3.2"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-5b",
+      "section": "FAQ-5",
+      "chapter": "FAQ V1.0 — Section 5: Retry",
+      "chapter_vi": "FAQ V1.0 · 5. Luật Retry",
+      "source": "FAQ V1.0",
+      "page": 7,
+      "title_en": "FAQ 5b (Rule 5.1.3, 6.2): Mustika held during Forced Retry becomes invalid and refilled",
+      "title_vi": "Mustika đang cầm khi Forced Retry bị thu hồi và nạp lại lên trụ",
+      "body_en": "Q: Does a Mustika being carried by a robot become invalid when a Forced Retry is called?\nA: Yes. As at any retry, the Mustika is removed from the Game Field and the Mustika Pillar is refilled (Rules 5.1.3, 6.2).",
+      "body_vi": "Có. Giống mọi lần Retry khác, Mustika đang được robot cầm sẽ bị thu hồi khỏi sân và nạp lại lên Mustika Pillar.",
+      "keywords": [
+        "faq",
+        "5b",
+        "mustika",
+        "forced retry",
+        "thu hoi",
+        "nap lai"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "5.1.3",
+        "6.2"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-5c",
+      "section": "FAQ-5",
+      "chapter": "FAQ V1.0 — Section 5: Retry",
+      "chapter_vi": "FAQ V1.0 · 5. Luật Retry",
+      "source": "FAQ V1.0",
+      "page": 7,
+      "title_en": "FAQ 5c (Rule 5.1.4): During match TR may stack Earth Blocks 3+ high inside Storage Area",
+      "title_vi": "Trong trận đấu, TR được xếp chồng Earth Block ≥ 3 tầng trong Storage Area",
+      "body_en": "Q: During the match, may TR move Earth Blocks within the Storage Area so that a stack becomes three blocks high?\nA: Yes. The two-block limit applies to the setup. During the match TR may lift and place Earth Blocks within its Storage Area, including making stacks higher than two blocks. A block that touches the floor outside the Storage Area is a Failure (Rule 5.1.4).",
+      "body_vi": "Được phép. Giới hạn tối đa 2 tầng chỉ áp dụng trong 1 phút Setup. Trong trận đấu, TR được nhấc và xếp chồng Earth Block cao ≥ 3 tầng bên trong Storage Area (nhưng làm rơi chạm sàn ngoài Storage Area vẫn là Failure).",
+      "keywords": [
+        "faq",
+        "5c",
+        "storage area",
+        "3 tang",
+        "three blocks high",
+        "xep chong"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "4.1.3",
+        "5.1.4"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-5d",
+      "section": "FAQ-5",
+      "chapter": "FAQ V1.0 — Section 5: Retry",
+      "chapter_vi": "FAQ V1.0 · 5. Luật Retry",
+      "source": "FAQ V1.0",
+      "page": 7,
+      "title_en": "FAQ 5d (Rule 5.3.1): Robot may use either unoccupied Start/Retry Zone after retry",
+      "title_vi": "Sau Retry, robot được dùng bất kỳ 1 trong 2 Start/Retry Zone còn trống",
+      "body_en": "Q: After a retry, must a robot return to the Start/Retry Zone it started from?\nA: No. Each robot may use either of the team's two Start/Retry Zones, as long as the zone is not occupied by the other robot. BR may also use the L1 Retry Zone once it has completely entered Level 1 (Rule 5.3.1).",
+      "body_vi": "Không bắt buộc về lại ô xuất phát ban đầu. Mỗi robot được chọn bất kỳ 1 trong 2 Start/Retry Zone của đội miễn ô đó chưa có robot kia đứng. BR được dùng L1 Retry Zone sau khi đã vào hoàn toàn L1.",
+      "keywords": [
+        "faq",
+        "5d",
+        "start retry zone",
+        "chon o",
+        "unoccupied"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "5.3.1"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-5e",
+      "section": "FAQ-5",
+      "chapter": "FAQ V1.0 — Section 5: Retry",
+      "chapter_vi": "FAQ V1.0 · 5. Luật Retry",
+      "source": "FAQ V1.0",
+      "page": 8,
+      "title_en": "FAQ 5e (Rule 5.3.2): Keeping held blocks at retry; unkept blocks become invalid",
+      "title_vi": "Giữ khối khi Retry/Forced Retry: đội được chọn giữ (khối không giữ bị hủy), đội viên được cố định lại",
+      "body_en": "Q: At a retry, may the robot keep the blocks it is holding? What happens to blocks it does not keep, and to blocks already placed?\nA: Yes. Under Rule 5.3.2 the team may choose whether the robot keeps the blocks it was holding at the time of the retry, within the carrying limit. This also applies to a Forced Retry, except for blocks that have become invalid. A block that the robot does not keep at the restart, Earth Block or Sky Block, becomes invalid. During the retry, team members may secure the blocks that the robot keeps. Objects already correctly placed on a Building Spot or on the floor of the Transfer Area, and not touched by the robot at the time of the retry, remain in place (Rule 5.3.2).",
+      "body_vi": "Đội được quyền chọn giữ lại các khối đang cầm lúc Retry (kể cả Forced Retry, trong giới hạn mang, trừ khối đã vô hiệu) và đội viên được cố định lại khối trên robot. Khối nào không giữ lại (Earth hay Sky) đều bị HỦY. Khối đã đặt đúng trên Building Spot hoặc sàn Transfer Area (không bị robot chạm lúc Retry) được giữ nguyên.",
+      "keywords": [
+        "faq",
+        "5e",
+        "keep blocks",
+        "giu khoi",
+        "retry",
+        "forced retry",
+        "invalid"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "5.3.2"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-6a",
+      "section": "FAQ-6",
+      "chapter": "FAQ V1.0 — Section 6: Violation",
+      "chapter_vi": "FAQ V1.0 · 6. Vi phạm & Bảo vệ tháp",
+      "source": "FAQ V1.0",
+      "page": 8,
+      "title_en": "FAQ 6a (Rule 6.1): BR re-entering Ground/Ramp/Stairs airspace after entering Transfer/L1 is a violation",
+      "title_vi": "BR đã lên Transfer/L1 mà lùi bộ phận vào vùng trời Ground/Ramp/Stairs → VI PHẠM",
+      "body_en": "Q: After BR has completely entered the Transfer Area or L1, including the airspace above them, is it a violation if any part of BR subsequently enters the airspace above the Ground Area, ramp, or stairs?\nA: Yes. Under Rules 4.3.2 and 4.3.3, it is a violation if any part of BR enters the airspace above the Ground Area, ramp, or stairs under the conditions described in the question (except when restarting from the L1 Retry Zone). However, objects held by BR entering the airspace above the Ground Area do not, by themselves, constitute a violation.",
+      "body_vi": "Có — VI PHẠM. Sau khi BR đã vào hoàn toàn Transfer Area hoặc L1, bất kỳ bộ phận nào của BR quay lại vùng trời Ground Area / Ramp / Stairs đều phạm luật (trừ lúc restart từ L1 Retry Zone). Lưu ý: riêng vật phẩm BR đang cầm nhô vào vùng trời Ground không tự thành lỗi.",
+      "keywords": [
+        "faq",
+        "6a",
+        "airspace",
+        "br",
+        "vung troi",
+        "ground area",
+        "ramp",
+        "stairs",
+        "violation"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "6.1.2",
+        "4.3.2"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png"
+    },
+    {
+      "id": "FAQ-6b",
+      "section": "FAQ-6",
+      "chapter": "FAQ V1.0 — Section 6: Violation",
+      "chapter_vi": "FAQ V1.0 · 6. Vi phạm & Bảo vệ tháp",
+      "source": "FAQ V1.0",
+      "page": 8,
+      "title_en": "FAQ 6b (Rule 6.1.2): BR on L2 extending into opponent's L1 airspace is a violation",
+      "title_vi": "BR trên L2 nhô bộ phận sang vùng trời L1 của đối phương → VI PHẠM Luật 6.1.2",
+      "body_en": "Q: If BR is entirely within L2, and then part of BR enters the airspace above the opposing team's L1, is this considered a violation of Rule 6.1.2?\nA: Yes.",
+      "body_vi": "Có. BR đang nằm hoàn toàn trong L2 mà bất kỳ bộ phận nào nhô sang vùng trời L1 của đối phương đều vi phạm Luật 6.1.2.",
+      "keywords": [
+        "faq",
+        "6b",
+        "l2",
+        "opponent l1",
+        "airspace",
+        "vung troi doi phuong",
+        "6.1.2"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "6.1.2"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png"
+    },
+    {
+      "id": "FAQ-6c",
+      "section": "FAQ-6",
+      "chapter": "FAQ V1.0 — Section 6: Violation",
+      "chapter_vi": "FAQ V1.0 · 6. Vi phạm & Bảo vệ tháp",
+      "source": "FAQ V1.0",
+      "page": 8,
+      "title_en": "FAQ 6c (Rule 6.3): Extra Sky Block on top of a Complete Tower (3rd layer keeps points)",
+      "title_vi": "Đặt thêm Sky Block tầng 4 lên Tháp hoàn chỉnh: Forced Retry + hủy khối tầng 4, tầng 3 vẫn giữ điểm",
+      "body_en": "Q: If a Sky Block is placed on top of a Complete Tower, does the Sky Block of the tower keep its points? Does it matter which team placed the extra Sky Block?\nA: The upper Sky Block is out of sequence: a Forced Retry is declared for the robot that placed it and it becomes invalid (Rule 6.3). The Sky Block in the third layer keeps its points. The answer is the same whichever team placed the upper Sky Block.",
+      "body_vi": "Sky Block tầng 4 đặt sai thứ tự → Forced Retry cho robot đặt + hủy khối tầng 4. Sky Block tầng 3 của tháp VẪN GIỮ NGUYÊN ĐIỂM (bất kể đội nào đặt khối tầng 4).",
+      "keywords": [
+        "faq",
+        "6c",
+        "complete tower",
+        "extra sky block",
+        "tang 4",
+        "giu diem",
+        "6.3"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "6.3"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png"
+    },
+    {
+      "id": "FAQ-6d",
+      "section": "FAQ-6",
+      "chapter": "FAQ V1.0 — Section 6: Violation",
+      "chapter_vi": "FAQ V1.0 · 6. Vi phạm & Bảo vệ tháp",
+      "source": "FAQ V1.0",
+      "page": 8,
+      "title_en": "FAQ 6d (Rule 6.5): No first-in priority in Ground Shared Area or around Mustika Pillar",
+      "title_vi": "Không có luật ưu tiên vào trước ở Ground Shared Area & vùng quanh Mustika Pillar",
+      "body_en": "Q: Is there any rule giving priority to the team whose TR enters first in the Ground Shared Area or the area around the Mustika Pillar?\nA: No. The TRs of both teams may enter the area at the same time (for the area around the Mustika Pillar, provided that the team has fulfilled the Sanctuary Mandate and is not holding a Mustika). However, if a TR touches a game object held by the opposing team's TR, a Forced Retry will be declared for that TR (see 3 d). In addition, if the contact clearly interferes with the opposing team's activities, it constitutes a violation of Rule 6.5.",
+      "body_vi": "Không có ưu tiên vào trước ở Ground Shared Area và vùng quanh Mustika Pillar — TR 2 đội được vào cùng lúc (với Mustika Pillar phải đạt Sanctuary Mandate & không cầm Mustika). Nhưng chạm vật đối phương đang cầm → Forced Retry; cản trở rõ rệt → vi phạm Luật 6.5.",
+      "keywords": [
+        "faq",
+        "6d",
+        "priority",
+        "ground shared area",
+        "mustika pillar",
+        "uu tien"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "6.5"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png"
+    },
+    {
+      "id": "FAQ-6e",
+      "section": "FAQ-6",
+      "chapter": "FAQ V1.0 — Section 6: Violation",
+      "chapter_vi": "FAQ V1.0 · 6. Vi phạm & Bảo vệ tháp",
+      "source": "FAQ V1.0",
+      "page": 9,
+      "title_en": "FAQ 6e (Rule 6.5): First-in priority rules for L1 Shared Area & each L2 Building Spot (no priority for Central Pillar)",
+      "title_vi": "Luật Ưu tiên vào trước cho L1 Shared Area & từng Building Spot ở L2 (Central Pillar không có ưu tiên)",
+      "body_en": "Q: Are there any priority rules in the L1 Shared Area or L2, such as giving priority to the team whose BR enters first?\nA: The following rules apply. Priority is established for the entire L1 Shared Area and for each Building Spot in L2. Priority is given to the team whose BR, or a block held by its BR, first enters the area, including the airspace above it. Priority ends when both the BR and any blocks held by it have completely left the area, including the airspace above it. If any part of a team's BR, or a block held by its BR, enters an area where the opposing team has priority, including the airspace above it, a Forced Retry will be declared for that BR. If it cannot be determined which team's BR entered first, a Forced Retry will be declared for both teams' BRs. There is no priority for the Central Pillar.",
+      "body_vi": "Ưu tiên áp dụng cho toàn bộ mỗi ô L1 Shared Area và từng Building Spot trên L2: đội có BR (hoặc khối BR cầm) vào khu/vùng trời trước có quyền ưu tiên cho tới khi rời hoàn toàn. Đối phương xâm nhập → Forced Retry; không xác định được ai vào trước → CẢ 2 BR Forced Retry. KHÔNG có ưu tiên cho Central Pillar.",
+      "keywords": [
+        "faq",
+        "6e",
+        "priority",
+        "l1 shared area",
+        "l2",
+        "building spot",
+        "central pillar",
+        "uu tien vao truoc",
+        "6.5"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "6.5"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png"
+    },
+    {
+      "id": "FAQ-6f",
+      "section": "FAQ-6",
+      "chapter": "FAQ V1.0 — Section 6: Violation",
+      "chapter_vi": "FAQ V1.0 · 6. Vi phạm & Bảo vệ tháp",
+      "source": "FAQ V1.0",
+      "page": 9,
+      "title_en": "FAQ 6f (Rule 6.5): Recovery of BR blocks dropped due to opponent's priority violation",
+      "title_vi": "Khối của BR rơi do đối phương phạm luật ưu tiên: không hủy, trọng tài đặt hộ & tính điểm hoặc cho nạp lại",
+      "body_en": "Q: If BR drops a block it was holding because of a priority violation by the opposing team, how will the dropped blocks be handled? Also, how will objects dropped by BR due to a violation by the opposing team in L2, outside the Building Spots, be handled?\nA: In either case, the dropped objects will not be considered invalid or treated as a Failure, and a Forced Retry will be declared for the opposing team's BR. In this case, blocks that can be placed on the Building Spot where BR was attempting to place them (including blocks still held by BR) will be correctly placed by a referee or competition assistant when it is safe to do so. These blocks will be considered to have been placed by the affected team, and the corresponding points will be awarded (Rule 8.2). Blocks that cannot be placed on the Building Spot may be reloaded onto BR by team members at its current position while BR is frozen under the referee's instructions. In L2, outside the Building Spots, dropped objects may similarly be reloaded onto BR. If correctly placed blocks collapse, the Tower Protection rule (Rule 6.6) will apply.",
+      "body_vi": "Khối rơi do đối phương phạm luật ưu tiên/cản trở KHÔNG bị hủy và KHÔNG tính Failure (BR đối phương bị Forced Retry). Khối đang định đặt lên Building Spot sẽ được trọng tài đặt hộ & tính điểm; khối không đặt được (hoặc rơi ngoài Building Spot ở L2) được đội viên nạp lại ngay tại chỗ khi BR đang Freeze theo lệnh trọng tài.",
+      "keywords": [
+        "faq",
+        "6f",
+        "dropped blocks",
+        "priority violation",
+        "reload",
+        "nap lai khoi",
+        "dat ho"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "6.5",
+        "6.6.1"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png"
+    },
+    {
+      "id": "FAQ-6g",
+      "section": "FAQ-6",
+      "chapter": "FAQ V1.0 — Section 6: Violation",
+      "chapter_vi": "FAQ V1.0 · 6. Vi phạm & Bảo vệ tháp",
+      "source": "FAQ V1.0",
+      "page": 9,
+      "title_en": "FAQ 6g (Rule 6.5): Recovery of TR objects dropped due to opponent TR violation",
+      "title_vi": "Vật phẩm của TR rơi do TR đối phương phạm luật: không hủy, được nạp lại tại chỗ",
+      "body_en": "Q: If TR drops game objects it was holding because of a violation by the opposing team's TR in the Ground Shared Area or the area around the Mustika Pillar, how will the dropped objects be handled?\nA: The dropped game objects will not be considered invalid or treated as a Failure, and a Forced Retry will be declared for the opposing team's TR. Team members may also reload the dropped game objects onto TR at its current position while TR is stopped under the referee's instructions.",
+      "body_vi": "Vật phẩm rơi do TR đối phương phạm luật ở Ground Shared Area / Mustika Pillar KHÔNG bị hủy và KHÔNG tính Failure (TR đối phương Forced Retry); đội viên được nạp lại vật phẩm lên TR ngay tại chỗ khi TR dừng theo lệnh trọng tài.",
+      "keywords": [
+        "faq",
+        "6g",
+        "tr",
+        "dropped",
+        "reload",
+        "nap lai",
+        "ground shared area"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "6.5"
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "FAQ-6h",
+      "section": "FAQ-6",
+      "chapter": "FAQ V1.0 — Section 6: Violation",
+      "chapter_vi": "FAQ V1.0 · 6. Vi phạm & Bảo vệ tháp",
+      "source": "FAQ V1.0",
+      "page": 9,
+      "title_en": "FAQ 6h (Rule 6.5): TR may NOT wait near Mustika Pillar before Sanctuary Mandate",
+      "title_vi": "Cấm TR đứng chờ trong vùng 1000×1000 mm quanh Mustika Pillar trước khi đạt Sanctuary Mandate",
+      "body_en": "Q: May TR wait near the Mustika Pillar before its team has fulfilled the Sanctuary Mandate?\nA: A TR may enter the Ground Shared Area around the Mustika Pillar (1000 mm x 1000 mm) only after its team has fulfilled the Sanctuary Mandate and while its team is not holding a Mustika. Before that, it may not wait in the area.",
+      "body_vi": "Không. TR chỉ được vào vùng 1000×1000 mm quanh Mustika Pillar sau khi đội đã hoàn thành Sanctuary Mandate và không đang cầm Mustika; trước đó cấm đứng chờ trong vùng này.",
+      "keywords": [
+        "faq",
+        "6h",
+        "mustika pillar",
+        "wait",
+        "dung cho",
+        "sanctuary mandate"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "3.6.6",
+        "6.5"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png"
+    },
+    {
+      "id": "FAQ-6i",
+      "section": "FAQ-6",
+      "chapter": "FAQ V1.0 — Section 6: Violation",
+      "chapter_vi": "FAQ V1.0 · 6. Vi phạm & Bảo vệ tháp",
+      "source": "FAQ V1.0",
+      "page": 10,
+      "title_en": "FAQ 6i (Rule 6.6): Entering space above Building Spot & shifting vs collapsing tower",
+      "title_vi": "Vào vùng trời trên Building Spot & phân biệt tháp xê dịch (OK) vs đổ tháp (Forced Retry)",
+      "body_en": "Q: When part of BR enters the space above a Building Spot, is it a violation if (1) the spot is empty, (2) BR does not touch the tower, (3) the tower shifts but the bottom Earth Block stays inside the spot, (4) a block of the tower touches the floor outside the spot?\nA: 1) and 2) Not a violation. 3) Not a collapse, as long as the bottom Earth Block stays flat within the Building Spot. 4) That is a collapse: Forced Retry, and the tower is restored (Rule 6.6).",
+      "body_vi": "(1) Ô trống, (2) không chạm tháp, (3) tháp xê dịch nhưng Earth Block đáy vẫn nằm phẳng trong Building Spot → KHÔNG phạm luật. (4) Khối của tháp chạm sàn ngoài ô → Đổ tháp (Forced Retry + khôi phục tháp).",
+      "keywords": [
+        "faq",
+        "6i",
+        "tower protection",
+        "collapse",
+        "shift",
+        "xe dich",
+        "do thap",
+        "6.6"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "6.6.1"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png"
+    },
+    {
+      "id": "FAQ-6j",
+      "section": "FAQ-6",
+      "chapter": "FAQ V1.0 — Section 6: Violation",
+      "chapter_vi": "FAQ V1.0 · 6. Vi phạm & Bảo vệ tháp",
+      "source": "FAQ V1.0",
+      "page": 10,
+      "title_en": "FAQ 6j (Rule 6.6): Complete checklist of Tower Protection cases",
+      "title_vi": "Danh mục chi tiết các trường hợp áp dụng Bảo vệ Tháp (Luật 6.6)",
+      "body_en": "Q: Under what circumstances does Rule 6.6, \"Tower Protection,\" apply? Please provide specific examples.\nA: Tower Protection applies in the following cases:\n1. Opponent's Earth Blocks: Holds an Earth Block correctly placed by the opposing team; causes it to touch the Game Field outside the Building Spot; causes it to no longer lie flat.\n2. Own Earth Blocks: Causes its own correctly placed Earth Block to touch the Game Field outside the Building Spot without holding it; causes it to no longer lie flat; holds its own correctly placed Earth Block while a Sky Block or an opponent's block is stacked on top of it.\n3. Sky Blocks: Holds a Sky Block from the top of a tower and, instead of returning it to its original tower, causes it to touch the Game Field or places it on another tower; holds a Sky Block when its entire top surface shows the team's own color.\nMere contact, or a block shifting within its Building Spot or on the correctly placed block, is not a collapse.",
+      "body_vi": "Bảo vệ Tháp áp dụng khi BR: (1) Cầm/làm đổ ra ngoài ô/làm nghiêng Earth Block đối phương; (2) Làm đổ ra ngoài ô/làm nghiêng Earth Block mình (khi không cầm), hoặc cầm Earth Block mình khi đã có Sky Block/khối đối phương đè lên; (3) Nhấc Sky Block rồi làm chạm sàn hoặc đặt sang tháp khác, hoặc nhấc Sky Block đang ngửa toàn bộ mặt màu mình. Chạm nhẹ hay xê dịch trong ô không tính là đổ.",
+      "keywords": [
+        "faq",
+        "6j",
+        "tower protection",
+        "bao ve thap",
+        "sky block",
+        "earth block",
+        "6.6"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "6.6.1",
+        "6.6.2"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png"
+    },
+    {
+      "id": "FAQ-6k",
+      "section": "FAQ-6",
+      "chapter": "FAQ V1.0 — Section 6: Violation",
+      "chapter_vi": "FAQ V1.0 · 6. Vi phạm & Bảo vệ tháp",
+      "source": "FAQ V1.0",
+      "page": 10,
+      "title_en": "FAQ 6k (Rule 6.6.3, 7.1, 7.3): Dislodged Mustika restored & buzzer-beater Mustika counts",
+      "title_vi": "Hất rơi Mustika bị khôi phục & Mustika thả trước còi rơi vào ổ sau còi (buzzer beater) VẪN TÍNH ĐIỂM",
+      "body_en": "Q: What happens if an enshrined Mustika is knocked off or touched by a robot before the end of the match? Does a Mustika still moving at the buzzer count?\nA: If a robot displaces an enshrined Mustika, that robot gets a Forced Retry and the Mustika is restored (Rule 6.6.3). The restored Mustika remains valid. If it cannot be restored before the end of the match, the referees restore it during the evaluation. A robot touching the opponent's enshrined Mustika does not invalidate it. Deliberately dislodging it may be treated as intentional damage or unsportsmanlike conduct (Rules 7.1, 7.3). A Mustika released before the buzzer also counts if it comes to rest in the receptacle by itself after the buzzer, like a buzzer beater in basketball.",
+      "body_vi": "Hất rơi Mustika đã dâng → Forced Retry + khôi phục (cố tình phá có thể xử lỗi phi thể thao); chạm vào Mustika đối phương không hủy điểm. Đặc biệt: Mustika được thả TRƯỚC tiếng còi mà tự lăn/rơi vào ổ SAU tiếng còi (như buzzer beater bóng rổ) VẪN TÍNH ĐIỂM.",
+      "keywords": [
+        "faq",
+        "6k",
+        "mustika",
+        "buzzer beater",
+        "knocked off",
+        "hat roi",
+        "sau coi"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "6.6.3"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png"
+    },
+    {
+      "id": "FAQ-8a",
+      "section": "FAQ-8",
+      "chapter": "FAQ V1.0 — Section 8: Scoring",
+      "chapter_vi": "FAQ V1.0 · 8. Tính điểm",
+      "source": "FAQ V1.0",
+      "page": 10,
+      "title_en": "FAQ 8a (Rule 8.1): Stacking blocks in Transfer Area is permitted and scored",
+      "title_vi": "TR được xếp chồng khối lên nhau trong Transfer Area (vẫn tính điểm giao)",
+      "body_en": "Q: May TR deliver a block by placing it on top of other blocks already in the Transfer Area?\nA: Permitted. A block stacked on other objects in the Transfer Area is delivered if it is released by TR and remains entirely within the vertical boundaries of the Transfer Area (Rule 8.1).",
+      "body_vi": "Được phép. Khối xếp chồng lên khối khác trong Transfer Area vẫn tính là đã giao nếu TR đã nhả ra và khối nằm gọn trong biên thẳng đứng của Transfer Area.",
+      "keywords": [
+        "faq",
+        "8a",
+        "transfer area",
+        "stack",
+        "xep chong",
+        "8.1"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "8.1"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png"
+    },
+    {
+      "id": "FAQ-8b",
+      "section": "FAQ-8",
+      "chapter": "FAQ V1.0 — Section 8: Scoring",
+      "chapter_vi": "FAQ V1.0 · 8. Tính điểm",
+      "source": "FAQ V1.0",
+      "page": 11,
+      "title_en": "FAQ 8b (Rule 8.2): Upper two blocks may overhang Building Spot; bottom Earth Block must be 100% inside",
+      "title_vi": "Khối tầng 2 & Sky Block ĐƯỢC PHÉP nhô ra ngoài viền Building Spot (chỉ Earth Block đáy phải 100% trong ô)",
+      "body_en": "Q: When is a block considered correctly placed on a Building Spot? Must the upper blocks also be within the Building Spot?\nA: A block is considered correctly placed when both of the following conditions are met: (1) The robot has released the block, and the block is at rest. (2) Bottom Earth Block: It must lie flat on the Building Spot, entirely inside it. Middle Earth Block: It must lie flat on a correctly placed bottom Earth Block. Sky Block: It must lie flat on a correctly placed middle Earth Block. The upper two blocks may extend beyond the Building Spot. Blocks resting on an invalid block do not score. The orientation of an Earth Block does not matter. Once a block has been correctly placed, it is subject to Tower Protection.",
+      "body_vi": "Khối đặt đúng khi (1) robot đã nhả & khối đứng yên; (2) Earth Block đáy nằm phẳng và 100% trong Building Spot (hướng xoay không quan trọng); Earth Block tầng 2 & Sky Block nằm phẳng trên khối dưới hợp lệ và ĐƯỢC PHÉP nhô ra ngoài biên Building Spot. Khối nằm trên khối lỗi không có điểm.",
+      "keywords": [
+        "faq",
+        "8b",
+        "correctly placed",
+        "overhang",
+        "nho ra ngoai",
+        "building spot",
+        "8.2"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "8.2"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png"
+    },
+    {
+      "id": "FAQ-11a",
+      "section": "FAQ-11",
+      "chapter": "FAQ V1.0 — Section 11: Robot",
+      "chapter_vi": "FAQ V1.0 · 11. Robot & Radio",
+      "source": "FAQ V1.0",
+      "page": 11,
+      "title_en": "FAQ 11a (Section 11): Wired controller for TR is NOT permitted",
+      "title_vi": "CẤM điều khiển TR bằng tay cầm có dây",
+      "body_en": "Q: May TR be controlled through a wired controller?\nA: No. Wired control of TR is not permitted.",
+      "body_vi": "Không. Cấm điều khiển TR bằng tay cầm có dây (chỉ được điều khiển vô tuyến theo Luật 11.9).",
+      "keywords": [
+        "faq",
+        "11a",
+        "wired controller",
+        "tay cam co day",
+        "tr"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "11.9"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-11b",
+      "section": "FAQ-11",
+      "chapter": "FAQ V1.0 — Section 11: Robot",
+      "chapter_vi": "FAQ V1.0 · 11. Robot & Radio",
+      "source": "FAQ V1.0",
+      "page": 11,
+      "title_en": "FAQ 11b (Rule 11.8): Freeze/Resume device & setup-only AP excluded from 60 kg; backpack AP allowed",
+      "title_vi": "Freeze/Resume & AP chỉ dùng setup KHÔNG tính vào 60 kg; đội viên được đeo AP trên lưng",
+      "body_en": "Q: Are (1) the Freeze/Resume device and (2) a Wi-Fi access point used only for setup excluded from the 60 kg limit? May team members carry an access point on their backs?\nA: (1) Yes. The Freeze/Resume device is not included in the weight. (2) Yes. An access point used only for setup or a retry, and not mounted on a robot, is not included. An access point used during the match for TR control is included (Rule 11.8). Team members may carry an access point on their backs, as long as they stay in the designated area.",
+      "body_vi": "(1) Thiết bị Freeze/Resume KHÔNG tính vào 60 kg. (2) Access Point chỉ dùng lúc setup/retry (không gắn trên robot) KHÔNG tính vào 60 kg; AP dùng điều khiển TR trong trận CÓ tính. Đội viên được đeo AP trên lưng miễn đứng đúng khu vực quy định.",
+      "keywords": [
+        "faq",
+        "11b",
+        "60 kg",
+        "freeze",
+        "access point",
+        "ap",
+        "deo lung",
+        "11.8"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "11.8"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-11c",
+      "section": "FAQ-11",
+      "chapter": "FAQ V1.0 — Section 11: Robot",
+      "chapter_vi": "FAQ V1.0 · 11. Robot & Radio",
+      "source": "FAQ V1.0",
+      "page": 11,
+      "title_en": "FAQ 11c (Rule 11.8): Connecting laptop/controller to BR during setup or retry is permitted",
+      "title_vi": "Được cắm laptop/thiết bị ngoài vào BR lúc Setup hoặc Retry để chỉnh tham số/nạp code",
+      "body_en": "Q: May team members connect a laptop or controller to BR during the setup time or a retry?\nA: Yes. During the setup time and during a retry or Forced Retry, until the robot restarts, team members may operate devices mounted on BR and connect external devices to BR to send information, for instance to adjust parameters or update software. External devices must be removed before the robot restarts (Rule 11.8).",
+      "body_vi": "Được phép. Trong lúc setup và khi Retry/Forced Retry (trước khi robot chạy lại), đội viên được thao tác thiết bị trên BR và cắm laptop/thiết bị ngoài để chỉnh tham số hoặc cập nhật phần mềm (phải rút ra trước khi robot khởi động lại).",
+      "keywords": [
+        "faq",
+        "11c",
+        "laptop",
+        "retry",
+        "setup",
+        "br",
+        "update software",
+        "nap code"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "11.8"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-11d",
+      "section": "FAQ-11",
+      "chapter": "FAQ V1.0 — Section 11: Robot",
+      "chapter_vi": "FAQ V1.0 · 11. Robot & Radio",
+      "source": "FAQ V1.0",
+      "page": 11,
+      "title_en": "FAQ 11d (Rule 11.9, 11.10): Wi-Fi HaLow (IEEE 802.11ah) is permitted for radio control",
+      "title_vi": "Wi-Fi HaLow (IEEE 802.11ah) ĐƯỢC PHÉP dùng cho điều khiển vô tuyến",
+      "body_en": "Q: Is Wi-Fi HaLow (IEEE 802.11ah) permitted for radio control?\nA: Yes. Wi-Fi HaLow (IEEE 802.11ah) belongs to IEEE 802.11 and is permitted under Rule 11.9, provided the equipment complies with the radio regulations of Indonesia. The organizer does not guarantee signal quality (Rule 11.10).",
+      "body_vi": "Được phép. Wi-Fi HaLow (IEEE 802.11ah) thuộc họ IEEE 802.11 nên hợp lệ theo Luật 11.9 (phải tuân thủ quy định tần số Indonesia; BTC không đảm bảo chất lượng sóng).",
+      "keywords": [
+        "faq",
+        "11d",
+        "wifi halow",
+        "802.11ah",
+        "radio",
+        "11.9"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "11.9",
+        "11.10"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-11e",
+      "section": "FAQ-11",
+      "chapter": "FAQ V1.0 — Section 11: Robot",
+      "chapter_vi": "FAQ V1.0 · 11. Robot & Radio",
+      "source": "FAQ V1.0",
+      "page": 11,
+      "title_en": "FAQ 11e (Rule 11.9, 11.11): BR may NOT send status/telemetry to team members, TR controller, or PC",
+      "title_vi": "CẤM BR gửi trạng thái (telemetry) về tay cầm TR, PC hay đội viên trong trận",
+      "body_en": "Q: May BR send its status to a display for team members, such as the TR controller or a PC?\nA: No. BR may not send its status to team members or to TR during the match, because team members could relay it to TR (Rule 11.11). Radio communication is allowed only for TR manual control, the BR start switch and the Freeze/Resume function (Rule 11.9).",
+      "body_vi": "Cấm tuyệt đối. BR không được gửi trạng thái/telemetry về màn hình tay cầm TR, PC hay đội viên trong trận (tránh đội viên truyền tin gián tiếp cho TR). Sóng radio chỉ được dùng cho: điều khiển tay TR, nút start BR và Freeze/Resume.",
+      "keywords": [
+        "faq",
+        "11e",
+        "telemetry",
+        "status",
+        "br",
+        "trang thai",
+        "cam giao tiep",
+        "11.11"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "11.9",
+        "11.11"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-11f",
+      "section": "FAQ-11",
+      "chapter": "FAQ V1.0 — Section 11: Robot",
+      "chapter_vi": "FAQ V1.0 · 11. Robot & Radio",
+      "source": "FAQ V1.0",
+      "page": 11,
+      "title_en": "FAQ 11f: Protective frame (bumper) is NOT required on robots",
+      "title_vi": "KHÔNG bắt buộc lắp khung bảo vệ (bumper) trên robot",
+      "body_en": "Q: Is it correct that a protective frame (bumper) is not required on the robots?\nA: Correct. A protective frame is not required in ABU Robocon 2027. All robots must comply with the safety rules in Section 12.",
+      "body_vi": "Đúng. ABU Robocon 2027 không bắt buộc lắp khung bảo vệ (bumper), nhưng robot vẫn phải tuân thủ đầy đủ quy tắc an toàn ở Mục 12.",
+      "keywords": [
+        "faq",
+        "11f",
+        "bumper",
+        "protective frame",
+        "khung bao ve",
+        "an toan"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "12.1"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
+    },
+    {
+      "id": "FAQ-11g",
+      "section": "FAQ-11",
+      "chapter": "FAQ V1.0 — Section 11: Robot",
+      "chapter_vi": "FAQ V1.0 · 11. Robot & Radio",
+      "source": "FAQ V1.0",
+      "page": 12,
+      "title_en": "FAQ 11g (Rule 11.4): During Freeze, BR may continue holding a block via suction or gripper",
+      "title_vi": "Khi Freeze, BR phải dừng chạy/tay nhưng ĐƯỢC PHÉP tiếp tục giữ khối bằng giác hút/cơ cấu kẹp",
+      "body_en": "Q: Regarding Rule 11.4, when the referees instruct BR to Freeze, may BR continue holding a block using a suction mechanism or other holding mechanism, provided that its movement and mechanical operations are stopped?\nA: Yes. When the referees instruct BR to Freeze, BR must stop moving and operating its mechanisms, such as arms. However, BR may continue holding a block using a suction mechanism or other holding mechanism.",
+      "body_vi": "Được phép. Khi trọng tài lệnh Freeze, BR phải dừng di chuyển và dừng vận hành các cơ cấu (như tay nâng/gắp), nhưng ĐƯỢC PHÉP tiếp tục giữ khối bằng giác hút hoặc cơ cấu giữ khác.",
+      "keywords": [
+        "faq",
+        "11g",
+        "freeze",
+        "suction",
+        "giac hut",
+        "giu khoi",
+        "11.4"
+      ],
+      "is_redline_v11": false,
+      "is_faq_v10": true,
+      "redline_note": "",
+      "related_ids": [
+        "11.4"
+      ],
+      "conflicts": [],
+      "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png"
     }
   ]
 }

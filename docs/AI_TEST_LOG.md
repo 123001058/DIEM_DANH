@@ -3270,3 +3270,24 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   3. `supabase db query --linked --file supabase/migrations/20261216174000_hide_voting_results_from_students.sql` → **PASS** (exit code 0).
   4. Kiểm tra live DB `pg_get_functiondef('public.get_student_voting_overview()'::regprocedure)` → `rpc_hides_leaderboard: true`, `rpc_hides_published: true`.
 - **Trạng thái:** `PASS` (Backend live đã chặn ngay lập tức; Frontend chờ commit/push lên GitHub Pages để đồng bộ cache trình duyệt).
+
+
+---
+
+## TLOG-093: Cập nhật Luật FAQ V1.0, 5 Ảnh CAD Overlay, Trắc nghiệm & Tự luận thực chiến (TASK-079)
+
+- **Thời gian:** 2026-12-16
+- **Phạm vi thay đổi:**
+  - Tạo mới 5 ảnh minh họa CAD-overlay (2400×1350 PNG) trực tiếp từ CAD Appendix V1.1 tại `images/robocon2027/faq_v1/faq1_transfer_handover.png` → `faq5_retry_and_robot.png`.
+  - `data/robocon_2027_rules_bank.json`: Bổ sung đủ 53 mục `FAQ-1a` → `FAQ-11g` (`total_rules = 227`), gắn liên kết 2 chiều `amended_by` / `faq_note` lên các điều V1.1 gốc và gắn 5 ảnh CAD `faq_v1/`.
+  - `js/robocon.rules.js` & `css/robocon.rules.css`: Hỗ trợ tra cứu mã `FAQ-xx`, bộ lọc `📌 FAQ V1.0`, banner cảnh báo cập nhật FAQ trên điều V1.1 cũ, và xem ảnh CAD trong card & modal.
+  - `data/robocon_2027_quiz_bank.json`: Giữ nguyên `correct_index` của 80 câu cũ (bảo toàn 100% lịch sử thi Supabase), bổ sung giải thích FAQ cho 11 câu cũ, thêm mới 25 câu trắc nghiệm thực chiến `RB27-Q81` → `RB27-Q105` (tổng 105 câu).
+  - `js/admin/robocon.essay.js` & `docs/bo-cau-hoi-tu-luan-robocon-2027-v11.md`: Cập nhật `TL-03`, `TL-32` (sửa điểm bị FAQ 3g đảo ngược), `TL-35` (FAQ 3u), `TL-43` (FAQ 3r & 6k) và thêm 15 câu vấn đáp thực chiến `TL-46` → `TL-60` (tổng 60 câu).
+  - `supabase/migrations/20261216195000_faq_v10_quiz_and_essay_sync.sql`: Migration đồng bộ 25 câu quiz mới, cập nhật giải thích 11 câu quiz cũ, và đồng bộ 19 câu tự luận cập nhật/mới.
+  - Bump cache-buster trong `admin.html` & `checkin.html` (`robocon.rules.css?v=2`, `robocon.rules.js?v=4`, `robocon.essay.js?v=4`).
+- **Lệnh kiểm thử đã chạy:**
+  - `node tests/test_robocon_rules_and_reports.test.js` → **PASS (10/10 checks)**
+  - `node tests/test_robocon_quiz.test.js` → **PASS (17/17 checks, 0 frozen files touched)**
+  - `npx supabase db query --linked --file supabase/migrations/20261216195000_faq_v10_quiz_and_essay_sync.sql` → **PASS (exit code 0)**
+  - Live Supabase Cloud check: `active_quiz = 105` (80 V1.1 + 25 FAQ V1.0), `active_essay = 60` (45 V1.1 + 15 FAQ V1.0).
+- **Trạng thái:** `[VERIFYING]` — Cloud DB & toàn bộ automated tests PASS 100%; chờ commit/push lên GitHub Pages và reload trình duyệt thật.

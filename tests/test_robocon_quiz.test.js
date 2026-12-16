@@ -21,11 +21,11 @@ function check(name, fn) {
 const bankPath = path.join(root, 'data', 'robocon_2027_quiz_bank.json');
 const bank = JSON.parse(fs.readFileSync(bankPath, 'utf8'));
 
-check('Quiz bank has 80 V1.1 questions and >= 25 red-flag knockout questions', () => {
+check('Quiz bank has 105 V1.1 + FAQ V1.0 questions and >= 35 red-flag knockout questions', () => {
   assert(Array.isArray(bank), 'Bank must be an array');
-  assert.strictEqual(bank.length, 80, `Expected 80 questions, got ${bank.length}`);
+  assert.strictEqual(bank.length, 105, `Expected 105 questions (80 V1.1 + 25 FAQ V1.0), got ${bank.length}`);
   const koCount = bank.filter(q => q.is_knockout === true).length;
-  assert(koCount >= 25, `Expected >= 25 knockout questions, got ${koCount}`);
+  assert(koCount >= 35, `Expected >= 35 knockout questions, got ${koCount}`);
   const teamQ = bank.find(q => q.code === 'RB27-Q61');
   assert(teamQ && teamQ.is_knockout === true && /3 sinh viên chính thức/i.test(teamQ.question_text + ' ' + teamQ.options.join(' ')), 'Missing RB27-Q61 on-field member count question');
 });
@@ -102,10 +102,11 @@ check('Client question sanitizer strips correct_index and option_order', () => {
   assert(!body.includes('explanation'), 'Client payload must NOT include explanation before submit');
 });
 
-check('Seed SQL & 80q migration contain all 80 question codes from JSON bank', () => {
+check('Seed SQL, 80q & FAQ V1.0 migrations contain all 105 question codes from JSON bank', () => {
   const mig80 = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261214173000_robocon_quiz_v11_80q_and_knockout.sql'), 'utf8');
+  const migFaq = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261216195000_faq_v10_quiz_and_essay_sync.sql'), 'utf8');
   for (const q of bank) {
-    assert(seedSql.includes(`'${q.code}'`) || mig80.includes(`'${q.code}'`), `SQL migrations missing ${q.code}`);
+    assert(seedSql.includes(`'${q.code}'`) || mig80.includes(`'${q.code}'`) || migFaq.includes(`'${q.code}'`), `SQL migrations missing ${q.code}`);
   }
 });
 

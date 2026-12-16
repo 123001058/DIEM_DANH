@@ -88,11 +88,11 @@ check('Search engine: filter "conflicts" only returns rules with conflicts/excep
   }
 });
 
-// 4. Quiz Bank V1.1 audit assertions
+// 4. Quiz Bank V1.1 + FAQ V1.0 audit assertions
 const quizBank = JSON.parse(fs.readFileSync(path.join(root, 'data', 'robocon_2027_quiz_bank.json'), 'utf8'));
-check('Quiz Bank V1.1 Quality Gate: 80 questions, knockout flags, ratio <= 1.50, balanced correct_index, explicit CAD diagrams, Q35 Mustika exception', () => {
-  assert.strictEqual(quizBank.length, 80, `Expected 80 questions, got ${quizBank.length}`);
-  assert(quizBank.filter(q => q.is_knockout === true).length >= 25, 'Expected >= 25 knockout questions');
+check('Quiz Bank V1.1 + FAQ V1.0 Quality Gate: 105 questions, knockout flags, ratio <= 1.50, balanced correct_index, explicit CAD diagrams, Q35 Mustika exception', () => {
+  assert.strictEqual(quizBank.length, 105, `Expected 105 questions (80 V1.1 + 25 FAQ V1.0), got ${quizBank.length}`);
+  assert(quizBank.filter(q => q.is_knockout === true).length >= 35, 'Expected >= 35 knockout questions');
   const cats = {};
   let diagramCount = 0;
   let streak = 1;
@@ -152,17 +152,17 @@ check('Rules Bank: all 12 colliding rule pairs are linked bidirectionally', () =
 check('admin.html & checkin.html wire Rules Bank + Question Reports + cache-busters', () => {
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   const checkinHtml = fs.readFileSync(path.join(root, 'checkin.html'), 'utf8');
-  assert(adminHtml.includes('css/robocon.rules.css?v=1'), 'admin.html missing robocon.rules.css');
-  assert(adminHtml.includes('js/robocon.rules.js?v=3'), 'admin.html missing robocon.rules.js?v=3');
+  assert(adminHtml.includes('css/robocon.rules.css?v=2'), 'admin.html missing robocon.rules.css?v=2');
+  assert(adminHtml.includes('js/robocon.rules.js?v=4'), 'admin.html missing robocon.rules.js?v=4');
   assert(adminHtml.includes('id="quizTabRulesBtn"'), 'admin.html missing quizTabRulesBtn');
   assert(adminHtml.includes('id="quizTabReportsBtn"'), 'admin.html missing quizTabReportsBtn');
   assert(adminHtml.includes('id="adminRulesBankRoot"'), 'admin.html missing adminRulesBankRoot');
   assert(adminHtml.includes('id="adminQuizReportsList"'), 'admin.html missing adminQuizReportsList');
-  assert(checkinHtml.includes('css/robocon.rules.css?v=1'), 'checkin.html missing robocon.rules.css');
-  assert(checkinHtml.includes('js/robocon.rules.js?v=3'), 'checkin.html missing robocon.rules.js?v=3');
+  assert(checkinHtml.includes('css/robocon.rules.css?v=2'), 'checkin.html missing robocon.rules.css?v=2');
+  assert(checkinHtml.includes('js/robocon.rules.js?v=4'), 'checkin.html missing robocon.rules.js?v=4');
   assert(checkinHtml.includes('js/student.quiz.js?v=10'), 'checkin.html missing student.quiz.js?v=10');
   assert(adminHtml.includes('js/student.quiz.js?v=10'), 'admin.html missing student.quiz.js?v=10');
-  assert(adminHtml.includes('js/admin/robocon.essay.js?v=3'), 'admin.html missing robocon.essay.js?v=3');
+  assert(adminHtml.includes('js/admin/robocon.essay.js?v=4'), 'admin.html missing robocon.essay.js?v=4');
   assert(adminHtml.includes('js/admin/admin.quiz.js?v=10'), 'admin.html missing admin.quiz.js?v=10');
   const studentQuizJs = fs.readFileSync(path.join(root, 'js', 'student.quiz.js'), 'utf8');
   assert(!studentQuizJs.includes('renderQuizImageBlock(q.image_url, false)'), 'Active quiz attempt must NOT render CAD diagrams (prevents leaking dimensions/rules)');
@@ -173,9 +173,34 @@ check('admin.html & checkin.html wire Rules Bank + Question Reports + cache-bust
     const ids = engine.extractRuleIdsFromRef(q.rule_reference);
     assert(ids.length >= 1, `${q.code} rule_reference must contain clickable section ID`);
     for (const id of ids) {
-      assert(validRuleIds.has(id), `${q.code} references unknown rule ID ${id} in robocon_2027_rules_bank.json`);
+      assert(validRuleIds.has(String(id).toUpperCase()), `${q.code} references unknown rule ID ${id} in robocon_2027_rules_bank.json`);
+    }
+    if (q.image_url) {
+      assert(fs.existsSync(path.join(root, q.image_url)), `${q.code} missing image file ${q.image_url}`);
     }
   }
+});
+
+check('FAQ V1.0 integration: 53 FAQ rules, search & filter "faq", 5 CAD PNGs, 60 essay Q&A items', () => {
+  const faqRules = rulesBank.rules.filter(r => r.source === 'FAQ V1.0');
+  assert.strictEqual(faqRules.length, 53, `Expected 53 FAQ V1.0 entries, got ${faqRules.length}`);
+  const faqFilter = engine.searchRoboconRules(rulesBank.rules, '', 'faq');
+  assert(faqFilter.faqCount === 53, `Expected faqCount=53, got ${faqFilter.faqCount}`);
+  const q3g = engine.searchRoboconRules(rulesBank.rules, 'FAQ-3g', 'all');
+  assert(q3g.isSectionMode && q3g.items.some(x => x.rule.id === 'FAQ-3g'), 'Must find FAQ-3g in section mode');
+  for (const img of [
+    'images/robocon2027/faq_v1/faq1_transfer_handover.png',
+    'images/robocon2027/faq_v1/faq2_level2_presence.png',
+    'images/robocon2027/faq_v1/faq3_priority_airspace.png',
+    'images/robocon2027/faq_v1/faq4_tower_protection.png',
+    'images/robocon2027/faq_v1/faq5_retry_and_robot.png'
+  ]) {
+    assert(fs.existsSync(path.join(root, img)), `Missing FAQ CAD overlay PNG: ${img}`);
+  }
+  const essayBox = { window: {}, document: {} };
+  vm.createContext(essayBox);
+  vm.runInContext(fs.readFileSync(path.join(root, 'js', 'admin', 'robocon.essay.js'), 'utf8'), essayBox);
+  assert.strictEqual(essayBox.window.ROBOCON_ESSAY_BANK.length, 60, `Expected 60 essay items (45 V1.1 + 15 FAQ V1.0), got ${essayBox.window.ROBOCON_ESSAY_BANK.length}`);
 });
 
 console.log(`\nSUMMARY: ${passed} checks passed.`);
