@@ -93,34 +93,6 @@
     }
   }
 
-  function renderPublishedSection(r) {
-    const lb = Array.isArray(r.leaderboard) ? r.leaderboard : [];
-    const hasTie = lb.some(x => x.is_tie_at_cutoff);
-
-    const rowsHtml = lb.length
-      ? lb.map(item => `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:${item.is_top_n ? 'rgba(22,163,74,0.06)' : 'var(--surface)'};border:1px solid ${item.is_tie_at_cutoff ? '#f59e0b' : (item.is_top_n ? '#86efac' : 'var(--border)')};">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-              <span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;font-size:12px;font-weight:800;background:${item.is_top_n ? (item.rank <= 3 ? '#fef3c7' : '#dcfce7') : '#f1f5f9'};color:${item.is_top_n ? (item.rank <= 3 ? '#b45309' : '#15803d') : '#64748b'};flex:none;">#${item.rank}</span>
-              <div style="min-width:0;">
-                <div style="font-weight:800;font-size:13.5px;color:var(--text);">${vEscape(item.name)}${item.is_top_n ? ' <span style="font-size:11px;color:#15803d;font-weight:800;">🏆 Top ' + Number(r.top_n) + '</span>' : ''}</div>
-                <div style="font-size:11.5px;color:var(--muted);"><code>${vEscape(item.mssv)}</code></div>
-              </div>
-            </div>
-            <span style="font-size:13px;font-weight:800;color:${item.is_top_n ? '#15803d' : '#475569'};background:${item.is_top_n ? '#dcfce7' : '#f1f5f9'};padding:4px 10px;border-radius:999px;white-space:nowrap;">${item.vote_count} phiếu</span>
-          </div>
-        `).join('')
-      : '<div style="font-size:12.5px;color:var(--muted);">Chưa có phiếu bầu nào.</div>';
-
-    return `
-      <div style="margin-top:14px;padding:14px;border-radius:12px;background:var(--surface-2, #f8fafc);border:1px solid var(--border);">
-        <div style="font-size:13px;font-weight:800;color:var(--primary);margin-bottom:10px;">🏆 KẾT QUẢ BẦU CHỌN — LẤY TOP ${Number(r.top_n)} PHIẾU CAO NHẤT</div>
-        ${hasTie ? '<div style="margin-bottom:8px;padding:8px 10px;border-radius:8px;background:#fef3c7;color:#92400e;font-size:12px;font-weight:700;">⚠️ Có tình huống hòa phiếu ngay mốc Top ' + Number(r.top_n) + ' — Admin sẽ quyết định.</div>' : ''}
-        <div style="display:grid;gap:8px;">${rowsHtml}</div>
-      </div>
-    `;
-  }
-
   function renderStudentVoting() {
     const root = document.getElementById(voteState.rootId);
     if (!root) return;
@@ -172,9 +144,7 @@
 
       const statusBadge = r.is_accepting_votes
         ? '<span style="padding:3px 10px;border-radius:999px;background:#dcfce7;color:#15803d;font-size:11.5px;font-weight:800;">🟢 Đang mở bầu chọn</span>'
-        : (r.is_published
-          ? '<span style="padding:3px 10px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:11.5px;font-weight:800;">📢 Đã công bố kết quả</span>'
-          : '<span style="padding:3px 10px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:11.5px;font-weight:800;">🔒 Đã đóng (chờ công bố)</span>');
+        : '<span style="padding:3px 10px;border-radius:999px;background:#f1f5f9;color:#475569;font-size:11.5px;font-weight:800;">🔒 Đã đóng bầu chọn</span>';
 
       const myVoteBanner = hasVoted
         ? `<div style="margin:10px 0;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:13px;font-weight:700;">
@@ -223,7 +193,8 @@
         `
         : '';
 
-      const publishedHtml = r.is_published ? renderPublishedSection(r) : '';
+      // Sinh viên không được xem kết quả / số phiếu bầu; chỉ Admin xem trên trang quản trị.
+      const publishedHtml = '';
 
       return `
         <div class="card" style="padding:18px 20px;margin-bottom:14px;">

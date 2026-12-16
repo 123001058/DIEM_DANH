@@ -153,7 +153,7 @@
           <span class="badge" style="background:#f3e8ff;color:#6b21a8;font-weight:700">☑️ Mỗi bạn bầu đủ ${Number(cur.max_choices || 10)} người</span>
           <span class="badge" style="background:${cur.allow_self_vote ? '#dcfce7' : '#f1f5f9'};color:${cur.allow_self_vote ? '#15803d' : '#475569'};font-weight:700">${cur.allow_self_vote ? '✅ Được tự bầu' : '🚫 Không tự bầu'}</span>
           <span>Mở: ${vaFmtDate(cur.opens_at)} → Hạn: ${vaFmtDate(cur.closes_at)}</span>
-          <span>Trạng thái: <b>${cur.is_open ? 'Đang mở' : 'Đã đóng'}</b> · <b>${cur.is_published ? 'Đã công bố SV' : 'Đang ẩn với SV'}</b></span>
+          <span>Trạng thái: <b>${cur.is_open ? 'Đang mở' : 'Đã đóng'}</b> · <b>🔒 Chỉ Admin xem số phiếu</b></span>
         `;
       }
       if (btnOpen) {
@@ -161,9 +161,7 @@
         btnOpen.textContent = cur.is_open ? '🔒 Đóng bầu chọn' : '🔓 Mở lại';
       }
       if (btnPub) {
-        btnPub.style.display = 'inline-flex';
-        btnPub.textContent = cur.is_published ? '🙈 Ẩn kết quả SV' : '📢 Công bố kết quả cho SV';
-        btnPub.className = cur.is_published ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
+        btnPub.style.display = 'none';
       }
       if (btnDel) btnDel.style.display = 'inline-flex';
     } else {

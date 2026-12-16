@@ -3258,3 +3258,15 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   2. Cập nhật `tests/test_admin_scheduled_checkout.js` (kèm assertion đảm bảo khoảng nghỉ tuyệt đối không trùng mốc giữa các ca liền kề) và chạy toàn bộ 11 bộ test trong `tests/*.js`.
 - **Kết quả thực tế:** `TOTAL_FAILED=0` — **11/11** test suites PASS.
 - **Kết luận:** PASS
+
+---
+
+## TLOG-092: Ẩn kết quả và số phiếu bầu khỏi sinh viên (TASK-078)
+- **Ngày:** 2026-12-16
+- **Phạm vi:** `supabase/migrations/20261216174000_hide_voting_results_from_students.sql`, `js/student.voting.js`, `js/admin/admin.voting.js`, `checkin.html` (`?v=6`), `admin.html` (`?v=6`).
+- **Kết quả kiểm thử:**
+  1. `node --check js/student.voting.js && node --check js/admin/admin.voting.js` → **PASS** (exit code 0).
+  2. Unit test VM (`renderStudentVoting` với payload giả lập `is_published: true` + `leaderboard` có `24 phiếu`) → **PASS**: form bầu chọn vẫn hiển thị đầy đủ, không xuất hiện `KẾT QUẢ BẦU CHỌN` hay số phiếu.
+  3. `supabase db query --linked --file supabase/migrations/20261216174000_hide_voting_results_from_students.sql` → **PASS** (exit code 0).
+  4. Kiểm tra live DB `pg_get_functiondef('public.get_student_voting_overview()'::regprocedure)` → `rpc_hides_leaderboard: true`, `rpc_hides_published: true`.
+- **Trạng thái:** `PASS` (Backend live đã chặn ngay lập tức; Frontend chờ commit/push lên GitHub Pages để đồng bộ cache trình duyệt).
