@@ -1954,6 +1954,69 @@ function formatPastSessionDateTime(value) {
   }).format(date);
 }
 
+function formatShortFineVnd(vnd) {
+  const n = Math.max(0, Math.round(Number(vnd) || 0));
+  if (n === 0) return '0đ';
+  if (n >= 1000 && n % 1000 === 0) return (n / 1000) + 'k';
+  if (n >= 1000 && n % 100 === 0) return (n / 1000) + 'k';
+  return n.toLocaleString('vi-VN') + 'đ';
+}
+
+function buildShortStudentNameMap(allStudents) {
+  const lastWordCount = new Map();
+  const list = Array.isArray(allStudents) ? allStudents : [];
+  for (const s of list) {
+    const parts = String(s.name || s.mssv || '').trim().split(/\s+/).filter(Boolean);
+    const last = (parts[parts.length - 1] || '').toLowerCase();
+    lastWordCount.set(last, (lastWordCount.get(last) || 0) + 1);
+  }
+  const map = new Map();
+  for (const s of list) {
+    const parts = String(s.name || s.mssv || '').trim().split(/\s+/).filter(Boolean);
+    const last = parts[parts.length - 1] || String(s.mssv || '');
+    const isDup = (lastWordCount.get(last.toLowerCase()) || 0) > 1;
+    const shortName = isDup && parts.length >= 2 ? parts.slice(-2).join(' ') : last;
+    map.set(String(s.mssv), shortName);
+  }
+  return map;
+}
+
+function buildQuickFineSummaryLine(finedEntries, allStudents) {
+  const valid = (finedEntries || []).filter(e => Number(e.fineVnd) > 0);
+  if (!valid.length) return 'Không có ai bị phạt (0đ)';
+  const shortMap = buildShortStudentNameMap(allStudents);
+  const sorted = [...valid].sort((a, b) => (b.fineVnd - a.fineVnd) || String(a.name).localeCompare(String(b.name), 'vi'));
+  return sorted.map(e => `${shortMap.get(String(e.mssv)) || e.name} ${formatShortFineVnd(e.fineVnd)}`).join(' - ');
+}
+
+function getAttendanceExportSortRank(st, category, fineVnd) {
+  if (st === 'vắng có phép' && (category === 'Học trường' || category === 'Lịch ngoài')) return 0; // Đi học
+  if (st === 'vắng có phép') return 1; // Vắng có phép (0đ)
+  if ((st === 'có mặt' || st === 'đi muộn') && fineVnd === 0) return 2; // Có mặt / miễn phạt 0đ
+  if (fineVnd > 0) return 3; // BỊ PHẠT (> 0đ) — gom chung 1 cụm ngay trên TỔNG CỘNG
+  return 4; // Chưa quét (0đ)
+}
+
+window.copyFineSummaryLine = async function() {
+  if (!currentSession) return toast('warn', 'Chưa có phiên', 'Vui lòng mở hoặc chọn một phiên điểm danh trước.');
+  const activeList = (students || []).filter(s => s.is_active !== false);
+  const fined = [];
+  for (const s of activeList) {
+    const a = attendanceMap[s.mssv];
+    const fine = typeof computeAttendanceFineSnapshot === 'function' ? computeAttendanceFineSnapshot(a) : { totalFineVnd: 0 };
+    if (fine.totalFineVnd > 0) {
+      fined.push({ mssv: s.mssv, name: s.name || s.mssv, fineVnd: fine.totalFineVnd });
+    }
+  }
+  const line = buildQuickFineSummaryLine(fined, activeList);
+  try {
+    await navigator.clipboard.writeText(line);
+    toast('ok', 'Đã sao chép dòng phạt', line);
+  } catch (_) {
+    window.prompt('Copy dòng phạt nhanh bên dưới:', line);
+  }
+};
+
 function getAttendanceExportStatus(status, category) {
   return status === 'vắng có phép' && (category === 'Học trường' || category === 'Lịch ngoài') ? 'Đi học' : status;
 }
@@ -2166,47 +2229,68 @@ window.exportPastSessionExcel = async function(sid, button) {
     (attData || []).forEach(row => {
       if (!studentByMssv.has(String(row.mssv))) studentByMssv.set(String(row.mssv), { mssv: row.mssv, name: row.full_name || row.mssv });
     });
-    const studentList = Array.from(studentByMssv.values()).sort((a, b) =>
-      String(a.name || a.mssv).localeCompare(String(b.name || b.mssv), 'vi')
-    );
+    const rawEntries = Array.from(studentByMssv.values()).map(student => {
+      const row = rowsByMssv.get(String(student.mssv));
+      const cleanNoteRaw = typeof getStudentCleanNote === 'function' ? getStudentCleanNote(row?.note) : (row?.note || '');
+      let st = row?.status || 'Chưa điểm danh';
+      let cat = row?.category || '';
+      // Nếu chưa điểm danh hoặc vắng K.phép mà ghi chú có ghi "có phép" -> hiểu là Vắng có phép (0đ)
+      if ((st === 'Chưa điểm danh' || st === 'vắng không phép') && /có phép/i.test(cleanNoteRaw)) {
+        st = 'vắng có phép';
+        cat = 'Xin nghỉ';
+      }
+      const effectiveRow = row ? { ...row, status: st, category: cat } : (st === 'vắng có phép' ? { status: st, category: cat, total_fine_vnd: 0 } : null);
+      const fine = typeof computeAttendanceFineSnapshot === 'function'
+        ? computeAttendanceFineSnapshot(effectiveRow)
+        : { lateMinutes: 0, lateFineVnd: 0, earlyLeave: false, earlyLeaveFineVnd: 0, absentFineVnd: st === 'vắng không phép' ? 100000 : 0, totalFineVnd: st === 'vắng không phép' ? 100000 : 0 };
+      const rank = getAttendanceExportSortRank(st, cat, fine.totalFineVnd);
+      return { student, row, st, cat, cleanNoteRaw, fine, rank };
+    });
+
+    // Gom nhóm: Đi học -> Vắng có phép -> Có mặt (0đ) -> BỊ PHẠT (giảm dần tiền phạt) -> Chưa quét (0đ)
+    rawEntries.sort((a, b) => {
+      if (a.rank !== b.rank) return a.rank - b.rank;
+      if (a.rank === 3 && a.fine.totalFineVnd !== b.fine.totalFineVnd) {
+        return b.fine.totalFineVnd - a.fine.totalFineVnd;
+      }
+      return String(a.student.name || a.student.mssv).localeCompare(String(b.student.name || b.student.mssv), 'vi');
+    });
 
     let countPresent = 0, countLate = 0, countExcused = 0, countUnexcused = 0, countCheckedOut = 0;
     let sumLateFine = 0, sumEarlyFine = 0, sumAbsentFine = 0, sumTotalFine = 0;
+    const finedForSummary = [];
 
     const rowStates = [];
-    const tableRows = studentList.map((student, idx) => {
-      const row = rowsByMssv.get(String(student.mssv));
-      const st = row?.status || 'Chưa điểm danh';
+    const tableRows = rawEntries.map((entry, idx) => {
+      const { student, row, st, cat, cleanNoteRaw, fine } = entry;
       if (st === 'có mặt') countPresent++;
       else if (st === 'đi muộn') countLate++;
       else if (st === 'vắng có phép') countExcused++;
       else if (st === 'vắng không phép') countUnexcused++;
       if (row?.checked_out_at) countCheckedOut++;
 
-      const fine = typeof computeAttendanceFineSnapshot === 'function'
-        ? computeAttendanceFineSnapshot(row)
-        : { lateMinutes: 0, lateFineVnd: 0, earlyLeave: false, earlyLeaveFineVnd: 0, absentFineVnd: st === 'vắng không phép' ? 100000 : 0, totalFineVnd: st === 'vắng không phép' ? 100000 : 0 };
-
       sumLateFine += fine.lateFineVnd;
       sumEarlyFine += fine.earlyLeaveFineVnd;
       sumAbsentFine += fine.absentFineVnd;
       sumTotalFine += fine.totalFineVnd;
+      if (fine.totalFineVnd > 0) {
+        finedForSummary.push({ mssv: student.mssv, name: student.name || row?.full_name || student.mssv, fineVnd: fine.totalFineVnd });
+      }
 
-      const cleanNote = typeof getStudentCleanNote === 'function' ? getStudentCleanNote(row?.note) : (row?.note || '');
       const fineReason = fine.fineOverride && fine.fineOverrideReason ? fine.fineOverrideReason : '';
-      const exportNote = [cleanNote, fineReason && !cleanNote.includes(fineReason) ? `[Chỉnh phạt: ${fineReason}]` : ''].filter(Boolean).join(' · ');
+      const exportNote = [cleanNoteRaw, fineReason && !cleanNoteRaw.includes(fineReason) ? `[Chỉnh phạt: ${fineReason}]` : ''].filter(Boolean).join(' · ');
       const checkinClock = (st === 'có mặt' || st === 'đi muộn') && row?.created_at ? formatShortClockVn(row.created_at) : '—';
       const checkoutClock = row?.checked_out_at
         ? formatShortClockVn(row.checked_out_at)
         : (fine.earlyLeave ? 'Về sớm' : ((st === 'có mặt' || st === 'đi muộn') ? 'Chưa CO' : '—'));
 
-      rowStates.push({ status: row?.status, category: row?.category });
+      rowStates.push({ status: st, category: cat });
       return [
         idx + 1,
         String(student.mssv || ''),
         String(student.name || row?.full_name || student.mssv || ''),
-        getAttendanceExportStatus(st, row?.category),
-        getAttendanceExportCategory(row?.category, st),
+        getAttendanceExportStatus(st, cat),
+        getAttendanceExportCategory(cat, st),
         checkinClock,
         checkoutClock,
         fine.lateMinutes > 0 ? fine.lateMinutes : 0,
@@ -2218,14 +2302,16 @@ window.exportPastSessionExcel = async function(sid, button) {
       ];
     });
 
-    const totalSv = studentList.length;
+    const totalSv = rawEntries.length;
     const attended = countPresent + countLate;
     const pRate = totalSv ? Math.round(attended * 100 / totalSv) : 0;
+    const quickFineLine = buildQuickFineSummaryLine(finedForSummary, rawEntries.map(e => e.student));
 
     const totalRow = [
       '', 'TỔNG CỘNG', `${totalSv} sinh viên`, `Có mặt: ${attended}`, `Đã CO: ${countCheckedOut}`, '', '', '',
       sumLateFine, sumEarlyFine, sumAbsentFine, sumTotalFine, ''
     ];
+    const quickCopyRow = ['COPY PHẠT:', quickFineLine, null, null, null, null, null, null, null, null, null, null, null];
 
     const sheetData = [
       ['BÁO CÁO ĐIỂM DANH & TIỀN PHẠT PHIÊN — LH-NAVIX ROBOCON'],
@@ -2234,7 +2320,9 @@ window.exportPastSessionExcel = async function(sid, button) {
       [],
       ['STT', 'MSSV', 'Họ và tên', 'Trạng thái', 'Phân loại', 'Giờ vào', 'Giờ Checkout', 'Trễ (phút)', 'Phạt trễ (đ)', 'Phạt về sớm (đ)', 'Phạt vắng (đ)', 'Tổng phạt (đ)', 'Ghi chú'],
       ...tableRows,
-      totalRow
+      totalRow,
+      [],
+      quickCopyRow
     ];
 
     const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
@@ -2262,6 +2350,8 @@ window.exportPastSessionExcel = async function(sid, button) {
     const dataStartIdx = 5;
     const dataEndIdx = 5 + tableRows.length - 1;
     const totalRowIdx = 5 + tableRows.length;
+    const quickCopyRowIdx = totalRowIdx + 2;
+    worksheet['!merges'].push({ s: { r: quickCopyRowIdx, c: 1 }, e: { r: quickCopyRowIdx, c: 12 } });
     worksheet['!autofilter'] = { ref: 'A5:M' + Math.max(5, dataEndIdx + 1) };
 
     styleAttendanceWorksheet(worksheet, {
@@ -2278,6 +2368,26 @@ window.exportPastSessionExcel = async function(sid, button) {
       totalFineColIdx: 11,
       rowStates
     });
+
+    // Style 1-click quick-copy fine summary row
+    const qcLabelAddr = XLSX.utils.encode_cell({ r: quickCopyRowIdx, c: 0 });
+    const qcValAddr = XLSX.utils.encode_cell({ r: quickCopyRowIdx, c: 1 });
+    if (worksheet[qcLabelAddr]) {
+      worksheet[qcLabelAddr].s = {
+        font: { bold: true, color: { rgb: '92400E' }, sz: 10 },
+        fill: { patternType: 'solid', fgColor: { rgb: 'FDE68A' } },
+        alignment: { horizontal: 'center', vertical: 'center' }
+      };
+    }
+    for (let c = 1; c < 13; c++) {
+      const addr = XLSX.utils.encode_cell({ r: quickCopyRowIdx, c });
+      if (!worksheet[addr]) worksheet[addr] = { t: 's', v: '' };
+      worksheet[addr].s = {
+        font: { bold: true, color: { rgb: '78350F' }, sz: 11 },
+        fill: { patternType: 'solid', fgColor: { rgb: 'FEF3C7' } },
+        alignment: { horizontal: 'left', vertical: 'center', wrapText: true }
+      };
+    }
 
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Điểm danh & Phạt');

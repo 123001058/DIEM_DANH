@@ -2777,12 +2777,38 @@ function openEditNoteModal(mssv, customStudentName = null) {
   const modal = document.getElementById('noteEditModal');
   const infoEl = document.getElementById('noteEditStudentInfo');
   const input = document.getElementById('noteEditInput');
+  const excusedWrap = document.getElementById('noteEditExcusedWrap');
+  const excusedChk = document.getElementById('noteEditExcusedCheck');
+  const existing = attendanceMap[mssv];
+  const alreadyPresent = existing && (existing.status === 'có mặt' || existing.status === 'đi muộn');
   if (infoEl) infoEl.innerHTML = '<b>' + escapeHtml(studentName) + '</b> (MSSV: ' + escapeHtml(mssv) + ')';
   if (input) input.value = currentNote;
+  if (excusedWrap) excusedWrap.style.display = alreadyPresent ? 'none' : 'flex';
+  if (excusedChk) excusedChk.checked = !alreadyPresent && (existing?.status === 'vắng có phép' || /có phép/i.test(currentNote));
   if (modal) modal.classList.add('show');
   if (input) setTimeout(() => input.focus(), 100);
 }
 window.openEditNoteModal = openEditNoteModal;
+
+function onNoteEditInputChange(val) {
+  const excusedWrap = document.getElementById('noteEditExcusedWrap');
+  const excusedChk = document.getElementById('noteEditExcusedCheck');
+  if (excusedWrap && excusedWrap.style.display !== 'none' && excusedChk && /có phép/i.test(String(val || ''))) {
+    excusedChk.checked = true;
+  }
+}
+window.onNoteEditInputChange = onNoteEditInputChange;
+
+function setNoteEditPreset(text, markExcused) {
+  const input = document.getElementById('noteEditInput');
+  if (input) { input.value = text; input.focus(); }
+  const excusedWrap = document.getElementById('noteEditExcusedWrap');
+  const excusedChk = document.getElementById('noteEditExcusedCheck');
+  if (excusedWrap && excusedWrap.style.display !== 'none' && excusedChk) {
+    excusedChk.checked = !!markExcused;
+  }
+}
+window.setNoteEditPreset = setNoteEditPreset;
 
 function closeNoteEditModal() {
   const modal = document.getElementById('noteEditModal');
@@ -2796,6 +2822,9 @@ async function saveStudentNote() {
   const { mssv, studentName, sessionId } = _pendingNoteEdit;
   const input = document.getElementById('noteEditInput');
   const newNote = (input?.value || '').trim();
+  const excusedWrap = document.getElementById('noteEditExcusedWrap');
+  const excusedChk = document.getElementById('noteEditExcusedCheck');
+  const markExcused = Boolean(excusedWrap && excusedWrap.style.display !== 'none' && excusedChk?.checked);
   const btn = document.getElementById('noteEditConfirmBtn');
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Đang lưu...'; }
 
@@ -2803,7 +2832,8 @@ async function saveStudentNote() {
     const { data, error } = await supabase.rpc('admin_update_attendance_note', {
       p_session_id: String(sessionId),
       p_mssv: String(mssv),
-      p_note: newNote
+      p_note: newNote,
+      p_mark_excused: markExcused
     });
     if (error) throw error;
     if (!data?.ok) throw new Error(data?.message || 'Không có dòng điểm danh nào được cập nhật.');
@@ -2828,6 +2858,11 @@ async function saveStudentNote() {
       };
     } else {
       attendanceMap[mssv].note = data.note ?? newNote;
+      if (data.status) attendanceMap[mssv].status = data.status;
+      if (data.category) attendanceMap[mssv].category = data.category;
+      if (data.absent_fine_vnd !== undefined) attendanceMap[mssv].absentFineVnd = Number(data.absent_fine_vnd || 0);
+      if (data.total_fine_vnd !== undefined) attendanceMap[mssv].totalFineVnd = Number(data.total_fine_vnd || 0);
+      if (data.fine_override !== undefined) attendanceMap[mssv].fineOverride = !!data.fine_override;
     }
     renderAll();
     toast('ok', 'Đã lưu ghi chú', `Cập nhật ghi chú cho ${studentName}`);

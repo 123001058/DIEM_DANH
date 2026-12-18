@@ -496,6 +496,7 @@
                     <button class="btn btn-secondary" onclick="syncApprovedLeavesToSession(true)" title="Đồng bộ danh sách đơn xin nghỉ phép đã duyệt hôm nay vào phiên điểm danh">🔄 Đồng bộ đơn nghỉ</button>
                     <button class="btn" style="background:#16a34a;color:#fff;border:none" onclick="exportPastSessionExcel(currentSession?.id, this)" title="Xuất bảng điểm danh & tiền phạt ra file Excel (.xlsx)">📊 Xuất Excel</button>
                     <button class="btn" style="background:#0ea5e9;color:#fff;border:none" onclick="copyAttendanceList()">📋 Copy</button>
+                    <button class="btn" style="background:#f59e0b;color:#fff;border:none;font-weight:700" onclick="copyFineSummaryLine()" title="Sao chép nhanh 1 dòng danh sách tiền phạt (VD: Tú 10k - Anh Tuấn 30k) để dán sang sheet khác">💰 Copy phạt</button>
                   </div>
                 </div>
               </div>
@@ -2803,8 +2804,17 @@
     </div>
     <div class="form-field" style="margin-bottom:14px">
       <label for="noteEditInput" style="display:block;font-size:11.5px;font-weight:700;margin-bottom:5px;color:var(--muted)">NỘI DUNG GHI CHÚ (LÝ DO XIN NGHỈ, GHI CHÚ BUỔI HỌC...):</label>
-      <textarea id="noteEditInput" rows="3" placeholder="Nhập ghi chú cho sinh viên này..." style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;outline:none;font-family:inherit;resize:vertical;background:var(--surface);color:var(--text)"></textarea>
-      <div style="font-size:11px;color:var(--muted);margin-top:5px">📌 Cột Lịch học (TKB) được tự động cố định từ hệ thống ME, độc lập hoàn toàn với cột Ghi chú này.</div>
+      <textarea id="noteEditInput" rows="3" placeholder="Nhập ghi chú cho sinh viên này..." oninput="onNoteEditInputChange(this.value)" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border-strong);border-radius:8px;font-size:13px;outline:none;font-family:inherit;resize:vertical;background:var(--surface);color:var(--text)"></textarea>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+        <button type="button" class="btn btn-secondary btn-sm" style="font-size:11px" onclick="setNoteEditPreset('Vắng có phép', true)">Vắng có phép</button>
+        <button type="button" class="btn btn-secondary btn-sm" style="font-size:11px" onclick="setNoteEditPreset('Vắng có phép - bận việc gia đình', true)">Có phép (việc gia đình)</button>
+        <button type="button" class="btn btn-secondary btn-sm" style="font-size:11px" onclick="setNoteEditPreset('Đi học / trùng lịch', true)">Đi học / trùng lịch</button>
+      </div>
+      <label id="noteEditExcusedWrap" style="display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:8px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:12.5px;font-weight:700;color:#166534;cursor:pointer">
+        <input type="checkbox" id="noteEditExcusedCheck" style="width:16px;height:16px;accent-color:#16a34a;cursor:pointer">
+        <span>Đánh dấu Vắng có phép (0đ — không tính phạt)</span>
+      </label>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">📌 Cột Lịch học (TKB) được tự động cố định từ hệ thống ME, độc lập hoàn toàn với cột Ghi chú này.</div>
     </div>
     <div class="modal-actions" style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end">
       <button onclick="closeNoteEditModal()" style="padding:10px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;font-family:inherit;font-weight:600">Huỷ</button>
@@ -3241,8 +3251,8 @@
 <script src="js/admin/admin.core.js?v=9"></script>
 <script src="js/admin/admin.leave.js?v=9"></script>
 <script src="js/admin/admin.schedules.js?v=3"></script>
-<script src="js/admin/admin.tasks.js?v=14"></script>
-<script src="js/admin/admin.students.js?v=18"></script>
+<script src="js/admin/admin.tasks.js?v=15"></script>
+<script src="js/admin/admin.students.js?v=19"></script>
 <script src="js/admin/admin.attendance.js?v=5"></script>
 <script src="js/admin/admin.face.js?v=21"></script>
 <script src="js/admin/admin.performance.calc.js?v=1"></script>
