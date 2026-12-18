@@ -3291,3 +3291,22 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - `npx supabase db query --linked --file supabase/migrations/20261216195000_faq_v10_quiz_and_essay_sync.sql` → **PASS (exit code 0)**
   - Live Supabase Cloud check: `active_quiz = 105` (80 V1.1 + 25 FAQ V1.0), `active_essay = 60` (45 V1.1 + 15 FAQ V1.0).
 - **Trạng thái:** `[VERIFYING]` — Cloud DB & toàn bộ automated tests PASS 100%; chờ commit/push lên GitHub Pages và reload trình duyệt thật.
+
+
+---
+
+## TLOG-094: Sửa lỗi sửa ghi chú, chỉnh tiền phạt & xuất Excel (TASK-080)
+
+- **Thời gian:** 2026-12-18
+- **Nguyên nhân gốc rễ đã phát hiện & sửa:**
+  1. `js/admin/admin.tasks.js` (`openEditFineModal`): gán `className = 'modal-overlay'` (không tồn tại trong `css/admin.css`) khiến popup chỉnh tiền phạt không hiện giữa màn hình → đổi sang `modal-bg` (class chuẩn) + layout inline khớp `noteEditModal`.
+  2. `js/admin/admin.students.js` (`exportPastSessionExcel`): câu query `.select(...)` thiếu `fine_override,fine_override_reason` nên khi xuất Excel, `computeAttendanceFineSnapshot` luôn bỏ qua tiền phạt Admin đã chỉnh và tự tính lại mức phạt gốc → đã bổ sung `fine_override,fine_override_reason` và gộp lý do chỉnh phạt `[Chỉnh phạt: ...]` vào cột Ghi chú trên cả `exportPastSessionExcel` và `exportAttendanceByGroups` (`js/admin/admin.attendance.js`).
+  3. `admin_update_attendance_note` & `admin_set_attendance_fine` (`supabase/migrations/20261218082000_upsert_note_and_fine_for_unmarked.sql`): trước đây báo lỗi `NOT_FOUND` với SV `Chưa điểm danh` (chưa có dòng `attendance`) → chuyển sang **UPSERT** (nếu phiên đang mở & chỉ thêm ghi chú thì giữ phạt `0đ` để không nhảy phạt 100k sớm) và đồng bộ khởi tạo `attendanceMap[mssv]` ở frontend.
+  4. Bump cache-buster trong `admin.html` (`admin.tasks.js?v=14`, `admin.students.js?v=18`, `admin.attendance.js?v=5`).
+- **Kết quả kiểm thử:**
+  - `npx supabase db query --linked --file supabase/migrations/20261218082000_upsert_note_and_fine_for_unmarked.sql` → **PASS (exit code 0)**
+  - `node --check` (`admin.tasks.js`, `admin.students.js`, `admin.attendance.js`) → **PASS**
+  - `node tests/test_checkout_fines_and_excel.js` → **PASS**
+  - `node tests/test_admin_scheduled_checkout.js` → **PASS**
+  - `node tests/test_p0_bugfixes_tdd.js` → **PASS (7/7)**
+- **Trạng thái:** `[VERIFYING]` — Backend live & tests cục bộ PASS; chờ commit/push lên GitHub Pages và test trực tiếp trên trình duyệt thật.

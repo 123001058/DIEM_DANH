@@ -139,7 +139,9 @@ async function exportAttendanceByGroups(){
           ? computeAttendanceFineSnapshot(a)
           : { lateMinutes: 0, earlyLeave: false, totalFineVnd: 0 };
         teamFineSum += fine.totalFineVnd;
-        const note = typeof getStudentCleanNote === 'function' ? getStudentCleanNote(a?.note) : (a?.note || '');
+        const rawNote = typeof getStudentCleanNote === 'function' ? getStudentCleanNote(a?.note) : (a?.note || '');
+        const fineReason = fine.fineOverride && fine.fineOverrideReason ? fine.fineOverrideReason : '';
+        const note = [rawNote, fineReason && !rawNote.includes(fineReason) ? `[Chỉnh phạt: ${fineReason}]` : ''].filter(Boolean).join(' · ');
         const checkinTime = (rawStatus === 'có mặt' || rawStatus === 'đi muộn') ? (a?.time || '—') : '—';
         const checkoutTime = a?.checkedOutAt
           ? (typeof formatShortClockVn === 'function' ? formatShortClockVn(a.checkedOutAt) : fmtClock(new Date(a.checkedOutAt)))

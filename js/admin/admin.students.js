@@ -2146,7 +2146,7 @@ window.exportPastSessionExcel = async function(sid, button) {
 
     const [{ data: attData, error: attError }, { data: sessionData }] = await Promise.all([
       supabase.from('attendance')
-        .select('mssv,full_name,status,category,note,created_at,late_minutes,late_fine_vnd,checked_out_at,early_leave,early_leave_fine_vnd,absent_fine_vnd,total_fine_vnd')
+        .select('mssv,full_name,status,category,note,created_at,late_minutes,late_fine_vnd,checked_out_at,early_leave,early_leave_fine_vnd,absent_fine_vnd,total_fine_vnd,fine_override,fine_override_reason')
         .eq('session_id', sid)
         .order('mssv'),
       supabase.from('sessions')
@@ -2193,6 +2193,8 @@ window.exportPastSessionExcel = async function(sid, button) {
       sumTotalFine += fine.totalFineVnd;
 
       const cleanNote = typeof getStudentCleanNote === 'function' ? getStudentCleanNote(row?.note) : (row?.note || '');
+      const fineReason = fine.fineOverride && fine.fineOverrideReason ? fine.fineOverrideReason : '';
+      const exportNote = [cleanNote, fineReason && !cleanNote.includes(fineReason) ? `[Chỉnh phạt: ${fineReason}]` : ''].filter(Boolean).join(' · ');
       const checkinClock = (st === 'có mặt' || st === 'đi muộn') && row?.created_at ? formatShortClockVn(row.created_at) : '—';
       const checkoutClock = row?.checked_out_at
         ? formatShortClockVn(row.checked_out_at)
@@ -2212,7 +2214,7 @@ window.exportPastSessionExcel = async function(sid, button) {
         fine.earlyLeaveFineVnd,
         fine.absentFineVnd,
         fine.totalFineVnd,
-        cleanNote || '—'
+        exportNote || '—'
       ];
     });
 
