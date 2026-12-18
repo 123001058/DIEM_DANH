@@ -92,7 +92,7 @@ check('Search engine: filter "conflicts" only returns rules with conflicts/excep
 const quizBank = JSON.parse(fs.readFileSync(path.join(root, 'data', 'robocon_2027_quiz_bank.json'), 'utf8'));
 check('Quiz Bank V1.1 + FAQ V1.0 Quality Gate: 105 questions, knockout flags, ratio <= 1.50, balanced correct_index, explicit CAD diagrams, Q35 Mustika exception', () => {
   assert.strictEqual(quizBank.length, 105, `Expected 105 questions (80 V1.1 + 25 FAQ V1.0), got ${quizBank.length}`);
-  assert(quizBank.filter(q => q.is_knockout === true).length >= 35, 'Expected >= 35 knockout questions');
+  assert(quizBank.filter(q => q.is_knockout === true).length >= 30, 'Expected >= 30 knockout questions');
   const cats = {};
   let diagramCount = 0;
   let streak = 1;
@@ -153,16 +153,16 @@ check('admin.html & checkin.html wire Rules Bank + Question Reports + cache-bust
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   const checkinHtml = fs.readFileSync(path.join(root, 'checkin.html'), 'utf8');
   assert(adminHtml.includes('css/robocon.rules.css?v=2'), 'admin.html missing robocon.rules.css?v=2');
-  assert(adminHtml.includes('js/robocon.rules.js?v=4'), 'admin.html missing robocon.rules.js?v=4');
+  assert(adminHtml.includes('js/robocon.rules.js?v=5'), 'admin.html missing robocon.rules.js?v=5');
   assert(adminHtml.includes('id="quizTabRulesBtn"'), 'admin.html missing quizTabRulesBtn');
   assert(adminHtml.includes('id="quizTabReportsBtn"'), 'admin.html missing quizTabReportsBtn');
   assert(adminHtml.includes('id="adminRulesBankRoot"'), 'admin.html missing adminRulesBankRoot');
   assert(adminHtml.includes('id="adminQuizReportsList"'), 'admin.html missing adminQuizReportsList');
   assert(checkinHtml.includes('css/robocon.rules.css?v=2'), 'checkin.html missing robocon.rules.css?v=2');
-  assert(checkinHtml.includes('js/robocon.rules.js?v=4'), 'checkin.html missing robocon.rules.js?v=4');
+  assert(checkinHtml.includes('js/robocon.rules.js?v=5'), 'checkin.html missing robocon.rules.js?v=5');
   assert(checkinHtml.includes('js/student.quiz.js?v=10'), 'checkin.html missing student.quiz.js?v=10');
   assert(adminHtml.includes('js/student.quiz.js?v=10'), 'admin.html missing student.quiz.js?v=10');
-  assert(adminHtml.includes('js/admin/robocon.essay.js?v=4'), 'admin.html missing robocon.essay.js?v=4');
+  assert(adminHtml.includes('js/admin/robocon.essay.js?v=5'), 'admin.html missing robocon.essay.js?v=5');
   assert(adminHtml.includes('js/admin/admin.quiz.js?v=10'), 'admin.html missing admin.quiz.js?v=10');
   const studentQuizJs = fs.readFileSync(path.join(root, 'js', 'student.quiz.js'), 'utf8');
   assert(!studentQuizJs.includes('renderQuizImageBlock(q.image_url, false)'), 'Active quiz attempt must NOT render CAD diagrams (prevents leaking dimensions/rules)');

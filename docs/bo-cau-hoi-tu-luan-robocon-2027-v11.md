@@ -332,7 +332,7 @@
   - Hiện diện vật lý trên L2 (FAQ 3l): MỌI bộ phận tiếp xúc sân của BR phải chạm mặt sàn L2 — không chạm L1 và không chạm thành đứng 300mm của L2. Tay/phần trên được phép nhô ra vùng trời L1 của chính đội mình.
   - KHÔNG tính là hiện diện trên L2: đứng L1 vươn tay lên (FAQ 3o), treo mép/móc lên L2, chạm thành đứng, hoặc đang nhảy trên không (FAQ 3l). Áp dụng cho cả đặt khối lẫn lật Sky Block ở L2.
   - Hình phạt (FAQ 3m): đặt Sky Block → Forced Retry + hủy khối; đặt Earth Block → lỗi Failure + gỡ bỏ khối khỏi sân.
-- **Đáp án mẫu:** Theo FAQ 3l–3o, BR chỉ được tính là hiện diện vật lý trên Level 2 khi toàn bộ điểm tiếp xúc sân của BR nằm trên mặt sàn L2 (không chạm L1, không chạm thành đứng 300mm, không bám mép hay nhảy), nhưng phần trên không được nhô vào vùng trời L1 đội mình. Nếu vi phạm: đặt Sky Block bị Forced Retry + hủy khối, còn đặt Earth Block bị Failure + gỡ khối.
+- **Đáp án mẫu:** Theo FAQ 3l–3o, BR chỉ được tính là hiện diện vật lý trên Level 2 khi toàn bộ điểm tiếp xúc sân của BR nằm trên mặt sàn L2 (không chạm L1, không chạm thành đứng 300mm, không bám mép hay nhảy), trong khi tay máy/khung phía trên cao ĐƯỢC PHÉP vươn ra vùng trời L1 của chính đội mình. Nếu vi phạm: đặt Sky Block bị Forced Retry + hủy khối, còn đặt Earth Block bị Failure + gỡ khối.
 - **Căn cứ luật:** FAQ V1.0 · FAQ-3l; FAQ-3m; FAQ-3n; FAQ-3o; Rulebook V1.1 · Sec. 3.5.4
 
 ### TL-49. Luật Ưu tiên vào trước (Priority) áp dụng ở những khu vực nào trên sân và KHÔNG áp dụng ở đâu? Nếu 2 BR vào cùng lúc không phân định được thì xử lý sao?
@@ -398,10 +398,10 @@
 ### TL-56. Khi Restart sau Retry/Forced Retry, quy định vị trí trong Retry Zone, chọn ô và giữ khối khác gì so với lúc Setup đầu trận?
 - **Mức độ:** Tình huống thực chiến
 - **Ý chấm chính:**
-  - Vị trí (FAQ 5a): khác với Setup (lọt gọn 100% hình chiếu đứng), khi Restart sau Retry chỉ cần MỌI BỘ PHẬN CHẠM SÀN nằm trong Retry Zone (phần tay/khung trên không được nhô ra).
+  - Vị trí (FAQ 5a): khác với Setup (lọt gọn 100% hình chiếu đứng), khi Restart sau Retry chỉ cần MỌI BỘ PHẬN CHẠM SÀN nằm trong Retry Zone (tay máy/khung phía trên cao ĐƯỢC PHÉP vươn ra ngoài ô).
   - Chọn ô (FAQ 5d): robot được dùng bất kỳ 1 trong 2 Start/Retry Zone còn trống (không bắt buộc về lại ô xuất phát ban đầu).
   - Giữ khối (FAQ 5e): đội được chọn giữ lại khối đang cầm (trong giới hạn mang, trừ khối vô hiệu) và được cố định lại; khối nào không giữ (Earth/Sky) sẽ bị HỦY. Mustika luôn bị thu hồi & nạp lại trụ (FAQ 5b).
-- **Đáp án mẫu:** Theo FAQ 5a, 5d & 5e: khi Restart sau Retry/Forced Retry, chỉ các bộ phận chạm sàn cần nằm trong Retry Zone (phần trên không được nhô ra), và robot được chọn 1 trong 2 Start/Retry Zone còn trống. Đội được chọn giữ khối đang cầm và cố định lại trên xe; khối không giữ bị hủy, còn Mustika luôn bị thu hồi và nạp lại trụ.
+- **Đáp án mẫu:** Theo FAQ 5a, 5d & 5e: khi Restart sau Retry/Forced Retry, chỉ các bộ phận chạm sàn cần nằm trong Retry Zone (tay máy/khung phía trên cao ĐƯỢC PHÉP vươn ra ngoài ô), và robot được chọn 1 trong 2 Start/Retry Zone còn trống. Đội được chọn giữ khối đang cầm và cố định lại trên xe; khối không giữ bị hủy, còn Mustika luôn bị thu hồi và nạp lại trụ.
 - **Căn cứ luật:** FAQ V1.0 · FAQ-5a; FAQ-5b; FAQ-5d; FAQ-5e; Rulebook V1.1 · Sec. 5.3
 
 ### TL-57. Trong trận đấu TR có được xếp chồng Earth Block cao 3 tầng trong Storage Area và xếp chồng khối trong Transfer Area không?

@@ -5899,7 +5899,7 @@
       "title_en": "FAQ 3l (Rule 3.5.4): Definition of \"physically present on Level 2\"",
       "title_vi": "Định nghĩa \"hiện diện vật lý trên Level 2\" (cấm chạm L1/thành bên, cấm móc/nhảy)",
       "body_en": "Q: What does 'physically present on Level 2' (Rule 3.5.4) mean?\nA: BR is physically present on Level 2 when all parts of BR in contact with the Game Field touch the floor of Level 2 and touch neither Level 1 nor a side wall. Parts of BR may extend into the airspace above its own L1 area. A BR that hangs from the edge of Level 2, lifts itself off Level 1 by hooking onto Level 2, or is in the process of jumping is not considered physically present on Level 2. This applies both to placing blocks and to flipping a Sky Block on a tower in the L2 Shared Area.",
-      "body_vi": "BR được tính là hiện diện vật lý trên L2 khi MỌI điểm chạm sân đều chạm mặt sàn L2 (không chạm L1, không chạm thành đứng 300mm). Phần trên không được nhô ra vùng trời L1 đội mình. Treo mép L2, móc lên L2 để nhấc mình khỏi L1, hoặc đang nhảy đều KHÔNG tính. Áp dụng cho cả đặt khối và lật Sky Block ở L2.",
+      "body_vi": "BR được tính là hiện diện vật lý trên L2 khi MỌI điểm chạm sân đều chạm mặt sàn L2 (không chạm L1, không chạm thành đứng 300mm). Tay máy/khung phía trên cao ĐƯỢC PHÉP vươn ra vùng trời L1 đội mình. Treo mép L2, móc lên L2 để nhấc mình khỏi L1, hoặc đang nhảy đều KHÔNG tính. Áp dụng cho cả đặt khối và lật Sky Block ở L2.",
       "keywords": [
         "faq",
         "3l",
@@ -6280,7 +6280,7 @@
       "source": "FAQ V1.0",
       "page": 7,
       "title_en": "FAQ 5a (Rule 4.1.2, 5.3.1, 5.3.2, 11.5): Only floor-contact parts must be inside Retry Zone at restart",
-      "title_vi": "Restart sau Retry: chỉ phần CHẠM SÀN cần nằm trong Retry Zone (phần trên không được nhô ra)",
+      "title_vi": "Restart sau Retry: chỉ phần CHẠM SÀN cần nằm trong Retry Zone (tay/khung trên cao ĐƯỢC PHÉP vươn ra ngoài)",
       "body_en": "Q: When a robot restarts after a retry, must it and the blocks it holds fit within the Retry Zone?\nA: The robot does not need to be completely inside the zone, including the airspace above it. When restarting after a retry or Forced Retry, all parts of the robot in contact with the floor must be within the Start/Retry Zone (or the L1 Retry Zone in the case of BR). For BR restarting from the L1 Retry Zone, it is not a violation for part of BR to enter the airspace above the Ground Area, but only until all parts of BR in contact with the floor have completely left the L1 Retry Zone.",
       "body_vi": "Khi restart sau Retry/Forced Retry, robot KHÔNG cần nằm gọn cả vùng trời trong Retry Zone — chỉ mọi bộ phận CHẠM SÀN phải nằm trong Start/Retry Zone (hoặc L1 Retry Zone). BR restart từ L1 Retry Zone được nhô vào vùng trời Ground Area cho đến khi toàn bộ phần chạm sàn rời hẳn L1 Retry Zone.",
       "keywords": [

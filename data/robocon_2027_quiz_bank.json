@@ -227,7 +227,7 @@
     "question_text": "Phạm vi hoạt động hợp lệ của Transporter Robot (TR) trong suốt trận đấu là khu vực nào?",
     "options": [
       "Chỉ được hoạt động ở Ground Area, không được tiến vào Transfer Area",
-      "Được hoạt động ở Ground Area và tiến vào Transfer Area; cấm vào phần còn lại của L1 và L2",
+      "Hoạt động ở Ground Area, Ramp, Stairs và Transfer Area; cấm sang phần còn lại của L1, L2",
       "Được hoạt động ở Ground Area, Transfer Area và toàn bộ phần sân riêng trên L1",
       "Được tự do di chuyển giữa Ground Area và L1 miễn là không leo lên L2"
     ],
@@ -312,7 +312,7 @@
     "question_text": "Để đặt một Khối Trời (Sky Block) lên tháp tại Khu vực Chung Tầng 2 (L2 Shared Area), BR phải đáp ứng yêu cầu vị trí nào?",
     "options": [
       "BR có thể đứng hoàn toàn trên L1 và vươn tay máy lên L2 để đặt",
-      "BR bắt buộc phải hiện diện trực tiếp bằng toàn bộ thân xe trên Tầng 2 (L2)",
+      "BR phải hiện diện vật lý trên sàn L2 (mọi điểm chạm sân đều nằm trên mặt L2)",
       "BR chỉ cần có hình chiếu đứng chạm vào mép ngoài của L2",
       "TR và BR phải cùng đứng trên L1 để phối hợp nâng khối lên L2"
     ],
@@ -1215,7 +1215,7 @@
       "Được phép, miễn sao khối đặt nằm gọn trong ranh giới ô Transfer Area",
       "Chỉ được phép với Khối Đất nặng, còn Khối Trời thì không được phép",
       "Được phép bất cứ lúc nào nếu robot BR vẫn chưa leo lên tới Level 1",
-      "Không được phép — khi chạm Ground Area, TR không được đặt khối lên TA"
+      "Không được phép — còn chạm Ground Area thì TR cấm đặt khối lên Transfer Area"
     ],
     "correct_index": 3,
     "explanation": "Điều 3.4.5 quy định rõ: \"While touching the Ground Area, TR cannot place objects on the Transfer Area.\" TR phải leo lên khỏi Ground Area (ví dụ lên đường dốc/Transfer Area) mới được đặt khối. (FAQ 3g: cấm móc vào sàn/thành L1, cấm giác hút bám thành bên để nâng thân không chạm đất, và cấm thả khối lúc đang bay trên không.)",
@@ -1264,7 +1264,7 @@
     "question_text": "Khi Đội Đỏ đã an vị thành công quả Mustika đầu tiên lên Trụ Trung tâm (Central Pillar), quả Mustika mà Đội Xanh đang cầm trên tay được xử lý thế nào?",
     "options": [
       "Đội Xanh vẫn được phép đẩy quả của Đội Đỏ ra để đặt quả của mình lên",
-      "Quả thứ hai lập tức vô hiệu và bị thu hồi — chỉ quả đầu tiên hợp lệ",
+      "Quả thứ hai lập tức vô hiệu, không tính điểm (muốn bỏ đi đội phải xin Retry)",
       "Đội Xanh vẫn nhận thêm một nửa số điểm (125 điểm) nếu đặt cạnh trụ",
       "Trọng tài thổi còi kết thúc sớm toàn bộ trận đấu ngay tại thời điểm đó"
     ],
@@ -1408,7 +1408,7 @@
     "explanation": "FAQ 3g: Ramp và Stairs không thuộc Ground Area. TR đặt khối lên Transfer Area hoặc trao cho BR đều hợp lệ khi đứng trên Ramp/Stairs/Transfer Area và 0% chạm Ground Area, không lấn qua L1.",
     "rule_reference": "FAQ V1.0 · FAQ-3g; FAQ-3a; Rulebook V1.1 · Sec. 3.4.5",
     "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q84",
@@ -1425,7 +1425,7 @@
     "explanation": "FAQ 3g cấm đích danh việc đặt khối hoặc trao tay cho BR khi TR đang treo bằng móc gắn vào sàn/thành L1 hoặc bám giác hút vào thành bên.",
     "rule_reference": "FAQ V1.0 · FAQ-3g; Rulebook V1.1 · Sec. 3.4.5",
     "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q85",
@@ -1442,7 +1442,7 @@
     "explanation": "FAQ 3h: TR chỉ được nhả Mustika khi BR đã đỡ được nó — bắt buộc có khoảnh khắc cả TR và BR cùng chạm vào Mustika đồng thời (cấm thả rơi hay ném vào BR).",
     "rule_reference": "FAQ V1.0 · FAQ-3h; Rulebook V1.1 · Sec. 3.4.5",
     "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q86",
@@ -1490,10 +1490,10 @@
       "Phạm luật trừ khi phần tay nhô ra cao hơn 600 mm so với mặt sàn L1"
     ],
     "correct_index": 0,
-    "explanation": "FAQ 3l: BR hiện diện vật lý trên L2 khi mọi điểm chạm sân ở mặt sàn L2 (không chạm L1/thành đứng 300mm). Bộ phận trên không được phép nhô ra vùng trời L1 của đội mình.",
+    "explanation": "FAQ 3l: BR hiện diện vật lý trên L2 khi mọi điểm chạm sân ở mặt sàn L2 (không chạm L1/thành đứng 300mm). Tay máy/khung phía trên cao ĐƯỢC PHÉP vươn ra vùng trời L1 của đội mình.",
     "rule_reference": "FAQ V1.0 · FAQ-3l; Rulebook V1.1 · Sec. 3.5.4",
     "image_url": "images/robocon2027/faq_v1/faq2_level2_presence.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q89",
@@ -1510,7 +1510,7 @@
     "explanation": "FAQ 3m, 3n, 3o: Luật 3.5.4 áp dụng cho cả Earth Block và Sky Block ở L2. Đặt Sky Block khi chưa hiện diện trên L2 → Forced Retry + hủy khối; đặt Earth Block → Failure + gỡ khối.",
     "rule_reference": "FAQ V1.0 · FAQ-3m; FAQ-3n; FAQ-3o; Rulebook V1.1 · Sec. 3.5.4",
     "image_url": "images/robocon2027/faq_v1/faq2_level2_presence.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q90",
@@ -1527,7 +1527,7 @@
     "explanation": "FAQ 6e: Ưu tiên vào trước áp dụng cho toàn bộ L1 Shared Area và từng Building Spot trên L2 (tính cả BR hoặc khối đang cầm + vùng trời). Đối phương xâm nhập → Forced Retry; không rõ ai vào trước → cả 2 BR Forced Retry.",
     "rule_reference": "FAQ V1.0 · FAQ-6e; Rulebook V1.1 · Sec. 6.5",
     "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q91",
@@ -1544,7 +1544,7 @@
     "explanation": "FAQ 6d & 6e: Không có luật ưu tiên vào trước tại Central Pillar và Ground Shared Area (cả vùng quanh Mustika Pillar).",
     "rule_reference": "FAQ V1.0 · FAQ-6d; FAQ-6e; Rulebook V1.1 · Sec. 6.5",
     "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q92",
@@ -1561,7 +1561,7 @@
     "explanation": "FAQ 6f: Khi BR rơi khối do đối phương phạm luật ưu tiên, khối không bị hủy/Failure (đối phương bị Forced Retry). Khối đặt được lên Building Spot sẽ do trọng tài đặt hộ & tính điểm; khối khác được nạp lại tại chỗ khi BR Freeze.",
     "rule_reference": "FAQ V1.0 · FAQ-6f; Rulebook V1.1 · Sec. 6.5",
     "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q93",
@@ -1578,7 +1578,7 @@
     "explanation": "FAQ 6a: Sau khi BR vào hoàn toàn Transfer/L1, bất kỳ bộ phận nào của BR quay lại vùng trời Ground/Ramp/Stairs đều vi phạm (trừ lúc restart từ L1 Retry Zone). Riêng khối BR cầm nhô ra vùng trời Ground không tự thành lỗi.",
     "rule_reference": "FAQ V1.0 · FAQ-6a; FAQ-3b; Rulebook V1.1 · Sec. 6.1.2",
     "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q94",
@@ -1595,7 +1595,7 @@
     "explanation": "FAQ 6b: BR trên L2 chỉ được nhô vào vùng trời L1 đội mình (FAQ 3l); nhô sang vùng trời L1 của đối phương là vi phạm Luật 6.1.2.",
     "rule_reference": "FAQ V1.0 · FAQ-6b; Rulebook V1.1 · Sec. 6.1.2",
     "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q95",
@@ -1612,7 +1612,7 @@
     "explanation": "FAQ 8b & 3q: Earth Block đáy chỉ cần nằm phẳng và 100% trong Building Spot (xoay góc tùy ý). Earth Block tầng 2 và Sky Block nằm phẳng trên khối dưới hợp lệ và được phép nhô ra ngoài viền Building Spot.",
     "rule_reference": "FAQ V1.0 · FAQ-8b; FAQ-3q; Rulebook V1.1 · Sec. 8.2",
     "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q96",
@@ -1629,7 +1629,7 @@
     "explanation": "FAQ 3s: Đưa Sky Block vào trong thân BR để xoay lật là hợp lệ, nhưng bắt buộc trả lại đúng tháp đó; cấm giữ giấu trong thân hay đặt sang tháp khác.",
     "rule_reference": "FAQ V1.0 · FAQ-3s; Rulebook V1.1 · Sec. 3.5.8",
     "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q97",
@@ -1646,7 +1646,7 @@
     "explanation": "FAQ 6c: Sky Block tầng 4 đặt sai thứ tự → Forced Retry cho robot đặt và khối tầng 4 bị hủy. Sky Block tầng 3 vẫn giữ nguyên điểm bất kể đội nào đặt khối tầng 4.",
     "rule_reference": "FAQ V1.0 · FAQ-6c; Rulebook V1.1 · Sec. 6.3",
     "image_url": "images/robocon2027/faq_v1/faq4_tower_protection.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q98",
@@ -1688,16 +1688,16 @@
     "difficulty": "medium",
     "question_text": "Khi robot khởi động lại (Restart) sau một lần Retry hoặc Forced Retry, yêu cầu vị trí của robot trong Retry Zone khác gì so với lúc Setup đầu trận?",
     "options": [
-      "Chỉ mọi bộ phận chạm sàn cần nằm trong Retry Zone (phần trên không được nhô ra)",
+      "Chỉ phần chạm sàn cần trong Retry Zone; tay/khung trên cao ĐƯỢC PHÉP vươn ra ngoài",
       "Giống hệt lúc Setup: 100% hình chiếu đứng và khối cầm phải lọt trong ô 700×700 mm",
       "Chỉ cần ít nhất 2 bánh xe chạm vạch của Retry Zone là đủ điều kiện chạy lại",
       "Bắt buộc phải quay về đúng ô Start/Retry Zone đã xuất phát từ đầu trận"
     ],
     "correct_index": 0,
-    "explanation": "FAQ 5a & 5d: Khi restart sau Retry/Forced Retry, chỉ các phần tiếp xúc sàn cần nằm trong Retry Zone (phần trên không được nhô ra); robot được chọn bất kỳ 1 trong 2 Start/Retry Zone còn trống.",
+    "explanation": "FAQ 5a & 5d: Khác với lúc Setup (phải lọt gọn 100% hình chiếu đứng), khi Restart sau Retry/Forced Retry chỉ cần mọi phần chạm sàn (bánh xe) nằm trong Retry Zone — tay máy, khung phía trên cao và khối đang cầm ĐƯỢC PHÉP vươn ra ngoài ô. Robot cũng được chọn bất kỳ 1 trong 2 Start/Retry Zone còn trống.",
     "rule_reference": "FAQ V1.0 · FAQ-5a; FAQ-5d; Rulebook V1.1 · Sec. 5.3.1",
     "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q101",
@@ -1714,7 +1714,7 @@
     "explanation": "FAQ 5e: Khi Retry/Forced Retry, đội được chọn giữ khối đang cầm (trong giới hạn mang, trừ khối đã vô hiệu) và được cố định lại; khối không giữ lại (Earth hay Sky) đều trở thành vô hiệu.",
     "rule_reference": "FAQ V1.0 · FAQ-5e; Rulebook V1.1 · Sec. 5.3.2",
     "image_url": "images/robocon2027/faq_v1/faq5_retry_and_robot.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q102",
@@ -1731,12 +1731,12 @@
     "explanation": "FAQ 3u: Mustika vô hiệu vẫn áp luật như Mustika thường — cấm mang thêm khối và đánh rơi vẫn bị Forced Retry. Muốn bỏ đi phải xin Retry để đội viên giao cho trọng tài.",
     "rule_reference": "FAQ V1.0 · FAQ-3u; Rulebook V1.1 · Sec. 3.6.7",
     "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q103",
     "category": "Đội tuyển, Robot & An toàn",
-    "difficulty": "medium",
+    "difficulty": "easy",
     "question_text": "BR có được gửi dữ liệu trạng thái (pin, số khối, vị trí cảm biến) về màn hình tay cầm TR hoặc laptop đội viên trong trận đấu không?",
     "options": [
       "Được phép miễn dùng chuẩn Wi-Fi hoặc Bluetooth hợp lệ theo Luật 11.9",

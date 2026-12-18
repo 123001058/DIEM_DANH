@@ -21,11 +21,18 @@ function check(name, fn) {
 const bankPath = path.join(root, 'data', 'robocon_2027_quiz_bank.json');
 const bank = JSON.parse(fs.readFileSync(bankPath, 'utf8'));
 
-check('Quiz bank has 105 V1.1 + FAQ V1.0 questions and >= 35 red-flag knockout questions', () => {
+check('Quiz bank has 105 V1.1 + FAQ V1.0 questions, >= 30 red-flag knockout questions, and knockout ONLY on easy questions', () => {
   assert(Array.isArray(bank), 'Bank must be an array');
   assert.strictEqual(bank.length, 105, `Expected 105 questions (80 V1.1 + 25 FAQ V1.0), got ${bank.length}`);
-  const koCount = bank.filter(q => q.is_knockout === true).length;
-  assert(koCount >= 35, `Expected >= 35 knockout questions, got ${koCount}`);
+  const koList = bank.filter(q => q.is_knockout === true);
+  assert(koList.length >= 30, `Expected >= 30 knockout questions, got ${koList.length}`);
+  const nonEasyKo = koList.filter(q => q.difficulty !== 'easy').map(q => q.code);
+  assert.strictEqual(nonEasyKo.length, 0, `is_knockout=true must ONLY be used on easy foundational questions, found on: ${nonEasyKo.join(', ')}`);
+  for (const q of bank) {
+    const joined = [q.question_text, ...q.options, q.explanation].join(' | ');
+    assert(!/trên không\s+(được|cấm|bị|phải)/i.test(joined), `${q.code} contains ambiguous Vietnamese phrasing "trên không + verb"`);
+    assert(!/\bTA\b/.test(q.question_text + ' ' + q.options.join(' ')), `${q.code} contains unexplained acronym "TA"`);
+  }
   const teamQ = bank.find(q => q.code === 'RB27-Q61');
   assert(teamQ && teamQ.is_knockout === true && /3 sinh viên chính thức/i.test(teamQ.question_text + ' ' + teamQ.options.join(' ')), 'Missing RB27-Q61 on-field member count question');
 });

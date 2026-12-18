@@ -131,7 +131,7 @@
         'Cả hai robot cấm đi vào phần sân đội bạn (trừ Shared Areas).',
         'Tiêu chí chấm (Điều 4.3.3): xét theo hình chiếu thẳng đứng của BẤT KỲ bộ phận nào của robot vượt qua ranh giới khu vực bị cấm.'
       ],
-      model_answer: 'TR chỉ được ở Ground Area và Transfer Area (cấm vào L1 ngoài TA và L2). BR hoạt động ở Transfer Area, L1 và L2 (chỉ chạm Ground khi Retry hoặc lúc mới leo từ Ground lên L1 qua dốc/cầu thang). Hai đội không được vào phần sân riêng của nhau. Trọng tài chấm vi phạm khu vực (Điều 6.1) dựa trên hình chiếu thẳng đứng của bất kỳ bộ phận nào của robot lọt vào vùng cấm — robot vi phạm nhận Forced Retry.',
+      model_answer: 'TR hoạt động ở Ground Area, đường dốc (Ramp), cầu thang (Stairs) và Transfer Area — cấm vượt sang phần còn lại của L1 và L2 (FAQ 3a & 3g). BR hoạt động ở Transfer Area, L1 và L2 (chỉ đi qua Ground/Ramp/Stairs lúc xuất phát hoặc sau khi Restart từ Start/Retry Zone cho tới khi vào hoàn toàn Transfer/L1). Hai đội không được vào phần sân riêng của nhau. Trọng tài chấm vi phạm khu vực (Điều 6.1) dựa trên hình chiếu thẳng đứng của bất kỳ bộ phận nào của robot lọt vào vùng cấm — robot vi phạm nhận Forced Retry.',
       rule_ref: 'Rulebook V1.1 · Điều 3.2, Điều 4.3.1–4.3.3 & Điều 6.1'
     },
     {
@@ -145,7 +145,7 @@
         'Với Mustika: BẮT BUỘC trao trực tiếp trên không từ TR sang BR trong Transfer Area (không được đặt xuống sàn; TR chỉ thả khi BR đã đỡ). Chạm sàn là Dropped Mustika.',
         'Tiếp xúc vật lý TR–BR được phép nếu phần tiếp xúc nằm trong phạm vi Transfer Area.'
       ],
-      model_answer: 'TR mang tối đa 3 khối, BR tối đa 2 khối; hễ mang Mustika thì không được mang thêm bất kỳ khối nào. Tại Transfer Area, khối Đất/Trời có thể trao thẳng hoặc đặt xuống sàn TA cho BR nhặt (lưu ý: TR không được đặt lên TA nếu bánh xe/chân còn chạm mặt đất Ground Area). Riêng Mustika bắt buộc phải trao trực tiếp TR → BR trong TA mà không chạm sàn — nếu chạm sàn bị tính là rơi Mustika, phải loại bỏ và nạp quả mới lên Trụ Mustika.',
+      model_answer: 'TR mang tối đa 3 khối, BR tối đa 2 khối; hễ mang Mustika thì không được mang thêm bất kỳ khối nào. Tại Transfer Area, khối Đất/Trời có thể trao thẳng hoặc đặt xuống sàn Transfer Area cho BR nhặt (theo Điều 3.4.5 & FAQ 3g: TR không được đặt khối lẫn trao tay nếu còn chạm mặt sàn Ground Area; đứng trên Ramp/Stairs/Transfer Area thì hợp lệ). Riêng Mustika bắt buộc trao trực tiếp TR → BR mà không chạm sàn và phải có khoảnh khắc cả TR lẫn BR cùng chạm Mustika (FAQ 3h) — chạm sàn bị tính là rơi Mustika, phải loại bỏ và nạp quả mới lên Trụ Mustika.',
       rule_ref: 'Rulebook V1.1 · Điều 3.4.3–3.4.6 & Điều 4.4.2–4.4.3'
     },
     {
@@ -185,7 +185,7 @@
         'Cấm đẩy/kéo/trượt khối trên mặt sàn đến Building Spot hay Transfer Area; phải nhấc/mang khối (Điều 3.5.3, 4.4.1).',
         'Chỉnh sửa Khối Đất (Điều 3.5.5): Cấm chạm/dịch chuyển Khối Đất đã đặt đúng của đối phương; chỉ được chỉnh lại Khối Đất của chính đội mình nếu phía trên chưa có Sky Block của đối phương.'
       ],
-      model_answer: 'Mọi tháp phải xếp đúng thứ tự Earth → Earth → Sky và khối bắt buộc phải được nhấc mang, tuyệt đối không đẩy hoặc kéo trượt trên sàn tới Building Spot/TA. Đối với Khối Đất đã đặt trên Building Spot, đội không được chạm vào khối của đối thủ, và chỉ được tự chỉnh Khối Đất do chính đội mình đặt khi phía trên nó chưa có Khối Trời của đội bạn.',
+      model_answer: 'Mọi tháp phải xếp đúng thứ tự Earth → Earth → Sky và khối bắt buộc phải được nhấc mang, tuyệt đối không đẩy hoặc kéo trượt trên sàn tới Building Spot hay Transfer Area. Đối với Khối Đất trên sân, robot không được cầm Khối Đất của đối thủ (chạm nhẹ trên sân không cản trở thì không lỗi — FAQ 3c), và chỉ được nhấc/chỉnh lại Khối Đất do chính đội mình đặt khi phía trên nó CHƯA có bất kỳ Khối Trời nào hay khối của đối phương đè lên (FAQ 3p & 6j).',
       rule_ref: 'Rulebook V1.1 · Điều 3.5.2–3.5.5 & Điều 4.4.1'
     },
 
@@ -658,7 +658,7 @@
         'KHÔNG tính là hiện diện trên L2: đứng L1 vươn tay lên (FAQ 3o), treo mép/móc lên L2, chạm thành đứng, hoặc đang nhảy trên không (FAQ 3l). Áp dụng cho cả đặt khối lẫn lật Sky Block ở L2.',
         'Hình phạt (FAQ 3m): đặt Sky Block → Forced Retry + hủy khối; đặt Earth Block → lỗi Failure + gỡ bỏ khối khỏi sân.'
       ],
-      model_answer: 'Theo FAQ 3l–3o, BR chỉ được tính là hiện diện vật lý trên Level 2 khi toàn bộ điểm tiếp xúc sân của BR nằm trên mặt sàn L2 (không chạm L1, không chạm thành đứng 300mm, không bám mép hay nhảy), nhưng phần trên không được nhô vào vùng trời L1 đội mình. Nếu vi phạm: đặt Sky Block bị Forced Retry + hủy khối, còn đặt Earth Block bị Failure + gỡ khối.',
+      model_answer: 'Theo FAQ 3l–3o, BR chỉ được tính là hiện diện vật lý trên Level 2 khi toàn bộ điểm tiếp xúc sân của BR nằm trên mặt sàn L2 (không chạm L1, không chạm thành đứng 300mm, không bám mép hay nhảy), trong khi tay máy/khung phía trên cao ĐƯỢC PHÉP vươn ra vùng trời L1 của chính đội mình. Nếu vi phạm: đặt Sky Block bị Forced Retry + hủy khối, còn đặt Earth Block bị Failure + gỡ khối.',
       rule_ref: 'FAQ V1.0 · FAQ-3l; FAQ-3m; FAQ-3n; FAQ-3o; Rulebook V1.1 · Sec. 3.5.4'
     },
     {
@@ -755,11 +755,11 @@
       level: 'Tình huống thực chiến',
       question: 'Khi Restart sau Retry/Forced Retry, quy định vị trí trong Retry Zone, chọn ô và giữ khối khác gì so với lúc Setup đầu trận?',
       key_points: [
-        'Vị trí (FAQ 5a): khác với Setup (lọt gọn 100% hình chiếu đứng), khi Restart sau Retry chỉ cần MỌI BỘ PHẬN CHẠM SÀN nằm trong Retry Zone (phần tay/khung trên không được nhô ra).',
+        'Vị trí (FAQ 5a): khác với Setup (lọt gọn 100% hình chiếu đứng), khi Restart sau Retry chỉ cần MỌI BỘ PHẬN CHẠM SÀN nằm trong Retry Zone (tay máy/khung phía trên cao ĐƯỢC PHÉP vươn ra ngoài ô).',
         'Chọn ô (FAQ 5d): robot được dùng bất kỳ 1 trong 2 Start/Retry Zone còn trống (không bắt buộc về lại ô xuất phát ban đầu).',
         'Giữ khối (FAQ 5e): đội được chọn giữ lại khối đang cầm (trong giới hạn mang, trừ khối vô hiệu) và được cố định lại; khối nào không giữ (Earth/Sky) sẽ bị HỦY. Mustika luôn bị thu hồi & nạp lại trụ (FAQ 5b).'
       ],
-      model_answer: 'Theo FAQ 5a, 5d & 5e: khi Restart sau Retry/Forced Retry, chỉ các bộ phận chạm sàn cần nằm trong Retry Zone (phần trên không được nhô ra), và robot được chọn 1 trong 2 Start/Retry Zone còn trống. Đội được chọn giữ khối đang cầm và cố định lại trên xe; khối không giữ bị hủy, còn Mustika luôn bị thu hồi và nạp lại trụ.',
+      model_answer: 'Theo FAQ 5a, 5d & 5e: khi Restart sau Retry/Forced Retry, chỉ các bộ phận chạm sàn cần nằm trong Retry Zone (tay máy/khung phía trên cao ĐƯỢC PHÉP vươn ra ngoài ô), và robot được chọn 1 trong 2 Start/Retry Zone còn trống. Đội được chọn giữ khối đang cầm và cố định lại trên xe; khối không giữ bị hủy, còn Mustika luôn bị thu hồi và nạp lại trụ.',
       rule_ref: 'FAQ V1.0 · FAQ-5a; FAQ-5b; FAQ-5d; FAQ-5e; Rulebook V1.1 · Sec. 5.3'
     },
     {

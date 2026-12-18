@@ -37,7 +37,7 @@
   async function loadRulesBank() {
     if (rulesBankCache) return rulesBankCache;
     if (!rulesBankPromise) {
-      rulesBankPromise = fetch('data/robocon_2027_rules_bank.json?v=3')
+      rulesBankPromise = fetch('data/robocon_2027_rules_bank.json?v=4')
         .then(res => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json();
