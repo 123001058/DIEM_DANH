@@ -168,7 +168,7 @@ assert.match(morning.p_name, /Sáng/);
 const afternoon = schedCtx.buildScheduledPresetPayload(testDate, 'afternoon');
 assert.equal(afternoon.p_shift_code, 'afternoon');
 assert.equal(afternoon.p_open_at, '2026-12-10T12:30:00+07:00');
-assert.equal(afternoon.p_shift_start_at, '2026-12-10T13:00:00+07:00');
+assert.equal(afternoon.p_shift_start_at, '2026-12-10T13:30:00+07:00');
 assert.equal(afternoon.p_checkout_start_at, '2026-12-10T19:30:00+07:00');
 assert.equal(afternoon.p_close_at, '2026-12-10T20:00:00+07:00');
 assert.match(afternoon.p_name, /Chiều tối/);

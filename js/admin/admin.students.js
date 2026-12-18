@@ -1105,7 +1105,7 @@ const SCHEDULED_SHIFT_PRESETS = {
     shift_code: 'afternoon',
     label: 'Ca Chiều tối',
     openTime: '12:30',
-    startTime: '13:00',
+    startTime: '13:30',
     checkoutTime: '19:30',
     closeTime: '20:00'
   }
@@ -1536,7 +1536,7 @@ async function createFullDayScheduledSessions() {
   const today = typeof getVietnamDateKey === 'function' ? getVietnamDateKey(0) : getVnDateKey();
   const dateKey = document.getElementById('schedDate')?.value?.trim() || today;
   const [yyyy, mm, dd] = dateKey.split('-');
-  if (!confirm(`Tạo nhanh cả 2 ca (Sáng 08:00–12:00, Chiều tối 13:00–20:00) cho ngày ${dd}/${mm}/${yyyy}?`)) return;
+  if (!confirm(`Tạo nhanh cả 2 ca (Sáng 08:00–12:00, Chiều tối 13:30–20:00) cho ngày ${dd}/${mm}/${yyyy}?`)) return;
 
   if (btn) btn.disabled = true;
   let created = 0;
