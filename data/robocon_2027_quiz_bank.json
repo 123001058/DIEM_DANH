@@ -14,7 +14,7 @@
     "explanation": "Sân thi đấu có kích thước tổng thể 11000 mm × 11000 mm, chia đối xứng thành hai phần sân rộng 5500 mm cho mỗi đội Đỏ và Xanh.",
     "rule_reference": "Rulebook V1.1 · Sec. 2.1 Game Field (p. 7); Appendix V1.1 · Sec. APP-3.1 (p. 4)",
     "image_url": "images/robocon2027/fig1_field_overview.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q02",
@@ -31,7 +31,7 @@
     "explanation": "Mỗi đội có hai Start/Retry Zone kích thước 700 mm × 700 mm ở Ground Area, dùng cho cả xuất phát đầu trận và Retry; đội tự chọn vùng nào cho TR và vùng nào cho BR.",
     "rule_reference": "Rulebook V1.1 · Sec. 2.3 Start/Retry Zone (p. 7); Appendix V1.1 · Sec. APP-3.2 (p. 5)",
     "image_url": "images/robocon2027/fig1_field_overview.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q03",
@@ -48,7 +48,7 @@
     "explanation": "Storage Area nằm riêng ở phần sân Ground Area của từng đội, kích thước 1000 mm × 2000 mm và chứa 20 Khối Đất (Earth Block) của đội đó.",
     "rule_reference": "Rulebook V1.1 · Sec. 2.5 Storage Area (p. 8); Appendix V1.1 · Sec. APP-3.2 (p. 5)",
     "image_url": "images/robocon2027/fig2_field_dimensions.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q04",
@@ -65,7 +65,7 @@
     "explanation": "Earth Block là hộp carton sóng 3 lớp dạng lập phương 350 mm × 350 mm × 350 mm, nặng khoảng 600 g, dùng làm tầng đáy và tầng giữa của tháp.",
     "rule_reference": "Rulebook V1.1 · Sec. 2.10 Earth Block (p. 8); Appendix V1.1 · Sec. APP-2 (p. 3)",
     "image_url": "images/robocon2027/fig5_appendix_objects.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q05",
@@ -82,7 +82,7 @@
     "explanation": "Toàn sân có 12 Sky Block dùng chung đặt tại Ground Shared Area, kích thước 200 mm × 200 mm × 200 mm (nặng ~220 g), có một phía màu đỏ và phía đối diện màu xanh để hai đội có thể lật đổi điểm.",
     "rule_reference": "Rulebook V1.1 · Sec. 2.11 Sky Block (p. 8); Appendix V1.1 · Sec. APP-2 (p. 3)",
     "image_url": "images/robocon2027/fig5_appendix_objects.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q06",
@@ -99,7 +99,7 @@
     "explanation": "Mustika là bóng chuyền Mikasa V300W cỡ 5 nguyên bản (không sơn hay phủ thêm lớp nào), đường kính xấp xỉ 210 mm, chu vi 65–67 cm, nặng 260–280 g.",
     "rule_reference": "Rulebook V1.1 · Sec. 2.12 Mustika (p. 9) & Sec. 14.1 (p. 31)",
     "image_url": "images/robocon2027/fig5_appendix_objects.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q07",
@@ -133,7 +133,7 @@
     "explanation": "Building Spot là các ô vuông màu xanh lá (RGB 40-100-50) kích thước 500 mm × 500 mm có dung sai tích hợp, đặt trên cả Level 1 và Level 2.",
     "rule_reference": "Rulebook V1.1 · Sec. 2.16 Building Spot (p. 9) & Sec. 14.1 (p. 30–31)",
     "image_url": "images/robocon2027/fig6_appendix_level1.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q09",
@@ -235,7 +235,7 @@
     "explanation": "TR chỉ được hoạt động ở Ground Area và đi vào Transfer Area; nghiêm cấm bất kỳ bộ phận nào của TR vượt sang phần còn lại của Level 1 hoặc Level 2. (FAQ 3a & 3g xác nhận Ramp và Stairs thuộc vùng hoạt động của TR, nhưng 0% bộ phận TR được lấn qua mép Transfer Area sang L1.)",
     "rule_reference": "Rulebook V1.1 · Sec. 3.2.1 (p. 11) & Sec. 4.3.1 TR Operating Areas (p. 15); FAQ V1.0 · FAQ-3a; FAQ-3g",
     "image_url": "images/robocon2027/fig3_labeled_areas.png",
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q15",
@@ -252,7 +252,7 @@
     "explanation": "Tại mọi thời điểm, TR được mang tối đa 3 khối và BR tối đa 2 khối. Robot đang mang Mustika bị cấm mang theo bất kỳ khối nào khác cùng lúc.",
     "rule_reference": "Rulebook V1.1 · Sec. 3.4.3, 3.4.4, 3.4.6 (p. 12) & Sec. 4.4.2 Carry Limit (p. 16)",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q16",
@@ -320,7 +320,7 @@
     "explanation": "Theo Mục 3.5.4, BR không được đứng từ L1 với tay lên L2 để đặt Sky Block; robot bắt buộc phải hiện diện trực tiếp về mặt vật lý trên sàn Level 2. (FAQ 3l–3n: mọi điểm chạm sân của BR phải ở mặt L2, không chạm L1/thành đứng 300mm, áp dụng cho cả Earth Block, Sky Block và lật Sky Block ở L2.)",
     "rule_reference": "Rulebook V1.1 · Sec. 3.5.4 L2 Sky Block Placement (p. 12); FAQ V1.0 · FAQ-3l; FAQ-3m; FAQ-3n",
     "image_url": "images/robocon2027/fig7_appendix_pillars.png",
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q20",
@@ -337,7 +337,7 @@
     "explanation": "Theo Mục 3.5.8, Sky Block chỉ được nhấc khỏi tháp để lật và bắt buộc đặt lại đúng tháp cũ (không được chuyển sang tháp khác). Điểm tháp chỉ thay đổi khi thao tác lật hoàn tất, không phải lúc mới nhấc lên. (FAQ 3s: BR được đưa Sky Block vào trong thân để xoay lật rồi đặt lại đúng tháp đó; cấm giữ giấu trong thân hay nhấc Sky Block đang ngửa màu mình.)",
     "rule_reference": "Rulebook V1.1 · Sec. 3.5.8 Flipping a Sky Block (p. 13); FAQ V1.0 · FAQ-3s; FAQ-3q",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q21",
@@ -490,7 +490,7 @@
     "explanation": "Mục 4.2.4 cấm chạm robot/sân/vật phẩm sau khi bắt đầu trận, trừ lúc Retry được phép hoặc bấm nút STOP vì an toàn/lệnh trọng tài. Mục 11.19 bổ sung quyền bấm công tắc khởi động BR lúc bắt đầu hoặc khi Retry được xác nhận.",
     "rule_reference": "Rulebook V1.1 · Sec. 4.2.4 Touching Prohibition (p. 15) & Sec. 11.19 BR Start Switch (p. 27)",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q30",
@@ -507,7 +507,7 @@
     "explanation": "Theo Mục 11.4, Freeze/Resume chỉ được kích hoạt và chạy lại khi trọng tài hướng dẫn hoặc cho phép (ví dụ khi có thành viên vào Shared Area để Retry), và việc này không bị coi là can thiệp thủ công hay giao tiếp trái phép. (FAQ 11g: khi Freeze, BR dừng chạy và dừng cơ cấu tay nhưng ĐƯỢC PHÉP giữ khối đang cầm bằng giác hút hoặc kẹp.)",
     "rule_reference": "Rulebook V1.1 · Sec. 11.4 BR Freeze/Resume Function (p. 26); FAQ V1.0 · FAQ-11g",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q31",
@@ -677,7 +677,7 @@
     "explanation": "Mục 7 quy định 4 nhóm lỗi bị Truất quyền (0 điểm): cố ý gây hư hại (7.1), vi phạm an toàn (7.2), hành vi phi thể thao gồm cố ý hủy Sky Block (7.3), và tự ý chạm robot/sân/vật phẩm không có phép trọng tài hoặc tuyên bố Retry (7.4). Ba phương án còn lại chỉ bị Failure hoặc Forced Retry.",
     "rule_reference": "Rulebook V1.1 · Sec. 7.1, 7.2, 7.3, 7.4 Disqualifications (p. 21)",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q41",
@@ -694,7 +694,7 @@
     "explanation": "Theo Mục 8.1, mỗi khối được TR thả gọn trong Transfer Area nhận 5 điểm ngay lập tức và giữ vĩnh viễn dù BR lấy đi sau đó. Mỗi khối chỉ tính 1 lần duy nhất nên nhấc lên thả lại không cộng thêm điểm.",
     "rule_reference": "Rulebook V1.1 · Sec. 8.1 Transfer Points (p. 22)",
     "image_url": "images/robocon2027/fig3_labeled_areas.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q42",
@@ -711,7 +711,7 @@
     "explanation": "Theo bảng điểm Mục 8.2: trên L1 gồm Earth 1 (10) + Earth 2 (20) + Sky (40) = 70 điểm; trên L2 gấp đôi gồm Earth 1 (20) + Earth 2 (40) + Sky (80) = 140 điểm. Tổng hai tháp là 210 điểm.",
     "rule_reference": "Rulebook V1.1 · Sec. 8.2 Individual Block Scoring (p. 22)",
     "image_url": "images/robocon2027/fig6_appendix_level1.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q43",
@@ -898,7 +898,7 @@
     "explanation": "Theo Mục 11.2–11.4, TR có thể điều khiển thủ công hoặc tự động; BR bắt buộc phải tự động hoàn toàn không can thiệp thủ công, đồng thời phải có chức năng Freeze/Resume từ xa chỉ dùng khi trọng tài cho phép.",
     "rule_reference": "Rulebook V1.1 · Sec. 11.2, 11.3, 11.4 TR & BR Control Modes (p. 26)",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q54",
@@ -932,7 +932,7 @@
     "explanation": "Mục 11.8 giới hạn tổng trọng lượng TR + BR (gồm pin, tay cầm và cáp dùng trong trận) tối đa 60 kg. Các thiết bị chỉ dùng để setup, kích hoạt và retry (như laptop, nút bấm ngoài) được loại trừ và phải mang khỏi sân trước khi robot chạy. (FAQ 11b: thiết bị Freeze/Resume & Access Point chỉ dùng setup/retry được miễn trừ 60 kg; AP dùng điều khiển TR trong trận CÓ tính vào 60 kg.)",
     "rule_reference": "Rulebook V1.1 · Sec. 11.8 Total Weight Limit (p. 26); FAQ V1.0 · FAQ-11b",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q56",
@@ -949,7 +949,7 @@
     "explanation": "Theo Mục 11.9–11.10, chỉ cho phép Wi-Fi (IEEE 802.11), Zigbee (IEEE 802.15.4) và Bluetooth; Ban tổ chức không kiểm soát hay đảm bảo chất lượng môi trường sóng tại nhà thi đấu. (FAQ 11a & 11d: cấm tay cầm có dây cho TR; Wi-Fi HaLow IEEE 802.11ah thuộc họ 802.11 nên ĐƯỢC PHÉP dùng.)",
     "rule_reference": "Rulebook V1.1 · Sec. 11.9, 11.10 Permitted RF Communication (p. 26); FAQ V1.0 · FAQ-11a; FAQ-11d",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q57",
@@ -966,7 +966,7 @@
     "explanation": "Theo Mục 11.11, cấm mọi hình thức giao tiếp (kể cả gửi tín hiệu/thông tin mã hóa có chủ đích) giữa TR và BR; tuy nhiên BR được phép dùng cảm biến trên thân tự quan sát trạng thái sân, vật phẩm và robot khác để ra quyết định độc lập. (FAQ 11e: cấm BR gửi trạng thái/telemetry về tay cầm TR, PC hay đội viên trong trận.)",
     "rule_reference": "Rulebook V1.1 · Sec. 11.11 No TR-BR Communication (p. 26–27); FAQ V1.0 · FAQ-11e",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q58",
@@ -983,7 +983,7 @@
     "explanation": "Mục 11.13 quy định điện áp danh định pin (bao gồm tổng khi mắc nối tiếp) ≤ 24V. Mục 11.14 quy định điện áp thực tế tối đa trong mạch động lực ≤ 42V, áp dụng riêng trên từng mạch cách ly nếu có nhiều hệ thống cách ly.",
     "rule_reference": "Rulebook V1.1 · Sec. 11.13, 11.14 Voltage Limits (p. 27)",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q59",
@@ -1000,7 +1000,7 @@
     "explanation": "Theo Mục 11.15, hệ thống khí nén tối đa 600 kPa (dùng bình chuyên dụng hoặc chai nhựa nguyên vẹn an toàn). Theo Mục 11.16.2, nếu dùng laser thì bắt buộc phải là sản phẩm Class 1 hoặc Class 2 đạt chuẩn IEC 60825-1.",
     "rule_reference": "Rulebook V1.1 · Sec. 11.15 Compressed Air & Sec. 11.16.2 Laser Safety (p. 27)",
     "image_url": null,
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q60",
@@ -1119,7 +1119,7 @@
     "explanation": "Appendix V1.1 Sec. APP-3.6 quy định L1 Perimeter Barrier dày 30 mm, cao 50 mm, đặt bên trong khung 6000 × 6000 mm và CHỈ mở tại hai Khu vực Chuyển giao (Transfer Area).",
     "rule_reference": "Appendix V1.1 · Sec. APP-3.6 (p. 9)",
     "image_url": "images/robocon2027/fig6_appendix_level1.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q67",
@@ -1153,7 +1153,7 @@
     "explanation": "Mỗi đội có 1 Transfer Area kích thước 1000 mm × 1000 mm tại mép Level 1 (cao 600 mm so với Ground Area), nối giữa đường dốc (Ramp) và cầu thang (Stairs).",
     "rule_reference": "Appendix V1.1 · Sec. APP-3.3 & APP-3.5 (p. 6, 8)",
     "image_url": "images/robocon2027/fig6_appendix_level1.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q69",
@@ -1187,7 +1187,7 @@
     "explanation": "Toàn sân có 10 Building Spot (500 × 500 mm): 6 ô ở Level 1 (2 ô góc riêng cho Đỏ, 2 ô góc riêng cho Xanh, 2 ô nằm trên L1 Shared Area) và 4 ô ở 4 góc Level 2 (đều thuộc L2 Shared Area).",
     "rule_reference": "Appendix V1.1 · Sec. APP-3.3 & APP-3.4 (p. 6–7)",
     "image_url": "images/robocon2027/fig6_appendix_level1.png",
-    "is_knockout": true
+    "is_knockout": false
   },
   {
     "code": "RB27-Q71",
@@ -1425,7 +1425,7 @@
     "explanation": "FAQ 3g cấm đích danh việc đặt khối hoặc trao tay cho BR khi TR đang treo bằng móc gắn vào sàn/thành L1 hoặc bám giác hút vào thành bên.",
     "rule_reference": "FAQ V1.0 · FAQ-3g; Rulebook V1.1 · Sec. 3.4.5",
     "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png",
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q85",
@@ -1442,7 +1442,7 @@
     "explanation": "FAQ 3h: TR chỉ được nhả Mustika khi BR đã đỡ được nó — bắt buộc có khoảnh khắc cả TR và BR cùng chạm vào Mustika đồng thời (cấm thả rơi hay ném vào BR).",
     "rule_reference": "FAQ V1.0 · FAQ-3h; Rulebook V1.1 · Sec. 3.4.5",
     "image_url": "images/robocon2027/faq_v1/faq1_transfer_handover.png",
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q86",
@@ -1527,7 +1527,7 @@
     "explanation": "FAQ 6e: Ưu tiên vào trước áp dụng cho toàn bộ L1 Shared Area và từng Building Spot trên L2 (tính cả BR hoặc khối đang cầm + vùng trời). Đối phương xâm nhập → Forced Retry; không rõ ai vào trước → cả 2 BR Forced Retry.",
     "rule_reference": "FAQ V1.0 · FAQ-6e; Rulebook V1.1 · Sec. 6.5",
     "image_url": "images/robocon2027/faq_v1/faq3_priority_airspace.png",
-    "is_knockout": false
+    "is_knockout": true
   },
   {
     "code": "RB27-Q91",

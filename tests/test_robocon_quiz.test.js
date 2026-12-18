@@ -21,13 +21,13 @@ function check(name, fn) {
 const bankPath = path.join(root, 'data', 'robocon_2027_quiz_bank.json');
 const bank = JSON.parse(fs.readFileSync(bankPath, 'utf8'));
 
-check('Quiz bank has 105 V1.1 + FAQ V1.0 questions, >= 30 red-flag knockout questions, and knockout ONLY on easy questions', () => {
+check('Quiz bank has 105 V1.1 + FAQ V1.0 questions, >= 30 risk-based knockout questions, and ZERO field-dimension knockout questions', () => {
   assert(Array.isArray(bank), 'Bank must be an array');
   assert.strictEqual(bank.length, 105, `Expected 105 questions (80 V1.1 + 25 FAQ V1.0), got ${bank.length}`);
   const koList = bank.filter(q => q.is_knockout === true);
-  assert(koList.length >= 30, `Expected >= 30 knockout questions, got ${koList.length}`);
-  const nonEasyKo = koList.filter(q => q.difficulty !== 'easy').map(q => q.code);
-  assert.strictEqual(nonEasyKo.length, 0, `is_knockout=true must ONLY be used on easy foundational questions, found on: ${nonEasyKo.join(', ')}`);
+  assert(koList.length >= 30 && koList.length <= 40, `Expected 30..40 risk-based knockout questions, got ${koList.length}`);
+  const fieldDimKo = koList.filter(q => q.category === 'Sân & Cấu kiện').map(q => q.code);
+  assert.strictEqual(fieldDimKo.length, 0, `Field/object dimension questions ("Sân & Cấu kiện") must NEVER be knockout, found: ${fieldDimKo.join(', ')}`);
   for (const q of bank) {
     const joined = [q.question_text, ...q.options, q.explanation].join(' | ');
     assert(!/trên không\s+(được|cấm|bị|phải)/i.test(joined), `${q.code} contains ambiguous Vietnamese phrasing "trên không + verb"`);
