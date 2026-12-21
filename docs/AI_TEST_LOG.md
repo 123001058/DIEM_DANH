@@ -3332,3 +3332,11 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - `node tests/test_p0_bugfixes_tdd.js` → **PASS (7/7 checks)**
   - `git diff --check` → **PASS**
 - **Trạng thái:** `[VERIFYING]` — Backend live & toàn bộ automated tests PASS 100%; chờ người dùng xác nhận giao diện trên trình duyệt.
+
+- **Bổ sung (2026-12-21 11:50 UTC+7 — Loại trừ `123001058` & đặt mặc định `14/12` → `21/12`):**
+  - Migration `supabase/migrations/20261221115000_diligence_exclude_admin_and_set_dec14_21.sql` áp dụng lên Supabase Cloud → **PASS (exit code 0)**.
+  - Kết quả truy vấn live `public._calc_diligence_ranking()` (`2026-12-14` → `2026-12-21`, tổng `15` phiên, đã loại `123001058`):
+    - `#1 Bùi Trần Thanh Sang (123000722)`: `14/15 buổi` (`13` Có mặt, `1` Đi muộn, `1` Vắng K.P)
+    - `#2 Phạm Đinh Tài Lộc (123000375)`: `13/15 buổi` (`4` Có mặt, `9` Đi muộn, `2` Vắng K.P)
+    - `#3 Nguyễn Ngọc Bình An (124000534)`: `11/15 buổi` (`11` Có mặt, `0` Đi muộn, `3` Có phép, `1` Vắng K.P)
+  - `node tests/test_team_voting.test.js` → **PASS (5/5 checks)**; `git diff --check` → **PASS**.

@@ -80,10 +80,22 @@ check('Diligence ranking & UI ignore checkout and fines completely (TASK-081)', 
     path.join(root, 'supabase', 'migrations', '20261221114000_diligence_ignore_checkout_and_fines.sql'),
     'utf8'
   );
+  const migDil2 = fs.readFileSync(
+    path.join(root, 'supabase', 'migrations', '20261221115000_diligence_exclude_admin_and_set_dec14_21.sql'),
+    'utf8'
+  );
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
   const adminVotingJs = fs.readFileSync(path.join(root, 'js', 'admin', 'admin.voting.js'), 'utf8');
 
   assert(migDil.includes('FUNCTION public._calc_diligence_ranking('), 'Missing _calc_diligence_ranking in migration');
+  assert(
+    migDil2.includes("st.mssv <> '123001058'"),
+    'Diligence ranking must exclude Nguyễn Khánh Hòa (123001058)'
+  );
+  assert(
+    migDil2.includes("DATE '2026-12-14'") && migDil2.includes("DATE '2026-12-21'"),
+    'Diligence ranking must default to 2026-12-14 -> 2026-12-21'
+  );
   assert(
     migDil.includes('attended_count DESC') && migDil.includes('present_count DESC'),
     'Diligence ranking must sort by attended_count DESC, present_count DESC'

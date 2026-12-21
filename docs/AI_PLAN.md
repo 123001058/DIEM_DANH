@@ -1657,7 +1657,8 @@ ode -c js/admin/admin.attendance.js exit 0.
 - **Mức độ ưu tiên:** High
 - **Mục tiêu:** Chuyển toàn bộ logic xếp hạng và giao diện tab **Thành viên chuyên cần nhất** (`#votePanelDiligence`) sang đánh giá thuần túy theo chuyên cần Check-in, **bỏ hoàn toàn Checkout (`checked_out_at` / `early_leave`) và bỏ hoàn toàn tiền phạt (`total_fine_vnd` / `total_fund_vnd`)**.
 - **Phạm vi tác động:**
-  - `supabase/migrations/20261221114000_diligence_ignore_checkout_and_fines.sql` (`_calc_diligence_ranking`, `admin_get_voting_dashboard`)
+  - `supabase/migrations/20261221114000_diligence_ignore_checkout_and_fines.sql` (`_calc_diligence_ranking`)
+  - `supabase/migrations/20261221115000_diligence_exclude_admin_and_set_dec14_21.sql` (loại `123001058` Nguyễn Khánh Hòa & đặt mặc định `2026-12-14` → `2026-12-21`, lưu khoảng ngày khi Admin chỉnh)
   - `admin.html` (`#votePanelDiligence`, bump `admin.voting.js?v=7`)
   - `js/admin/admin.voting.js` (`renderDiligenceSection`, `exportAdminVotingExcel`)
   - `tests/test_team_voting.test.js`
