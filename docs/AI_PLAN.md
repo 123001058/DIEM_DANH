@@ -1647,3 +1647,22 @@ ode -c js/admin/admin.attendance.js exit 0.
   - [x] Ngân hàng luật 174 điều luật không lỗi liên kết chéo; tìm `earth` ra >= 35 luật kèm luật xung đột/ngoại lệ; tìm `1.1` không khớp nhầm `1.10`/`11.1`.
   - [x] Migration Supabase áp dụng thành công, bảng `robocon_quiz_question_reports` bật RLS, 4 RPCs hoạt động qua test `BEGIN...ROLLBACK`.
   - [ ] Người dùng xác nhận trực tiếp trên trình duyệt (Admin & Student).
+
+
+---
+
+### [TASK-081] Bảng xếp hạng Chuyên cần không tính Checkout và không tính tiền phạt
+
+- **Ngày tạo:** 2026-12-21
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:** Chuyển toàn bộ logic xếp hạng và giao diện tab **Thành viên chuyên cần nhất** (`#votePanelDiligence`) sang đánh giá thuần túy theo chuyên cần Check-in, **bỏ hoàn toàn Checkout (`checked_out_at` / `early_leave`) và bỏ hoàn toàn tiền phạt (`total_fine_vnd` / `total_fund_vnd`)**.
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261221114000_diligence_ignore_checkout_and_fines.sql` (`_calc_diligence_ranking`, `admin_get_voting_dashboard`)
+  - `admin.html` (`#votePanelDiligence`, bump `admin.voting.js?v=7`)
+  - `js/admin/admin.voting.js` (`renderDiligenceSection`, `exportAdminVotingExcel`)
+  - `tests/test_team_voting.test.js`
+  - `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] `_calc_diligence_ranking` không tính tiền phạt và không phụ thuộc Checkout; xếp hạng theo `attended_count DESC, present_count DESC, unexcused_count ASC, total_late_minutes ASC, name ASC`.
+  - [ ] Giao diện `#votePanelDiligence` và file Excel xuất ra không còn cột/ô Tổng phạt hay Tổng quỹ phạt, thay bằng cột `Tổng buổi đi` (`attended_count`).
+  - [ ] Migration chạy PASS trên Supabase Cloud, kiểm chứng kết quả xếp hạng thực tế trên DB, và `tests/test_team_voting.test.js` + `node --check` PASS 100%.

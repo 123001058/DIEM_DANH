@@ -50,7 +50,7 @@ check('checkin.html integrates student voting view cleanly without loading admin
   assert(checkinHtml.includes('id="snav-voting"'), 'Missing #snav-voting');
   assert(checkinHtml.includes('id="view-voting"'), 'Missing #view-voting');
   assert(checkinHtml.includes('id="studentVotingRoot"'), 'Missing #studentVotingRoot');
-  assert(checkinHtml.includes('js/student.voting.js?v=5'), 'Missing student.voting.js?v=5');
+  assert(checkinHtml.includes('js/student.voting.js?v=6'), 'Missing student.voting.js?v=6');
   assert(!checkinHtml.includes('admin.voting.js'), 'checkin.html must NOT load admin.voting.js');
 });
 
@@ -66,13 +66,43 @@ check('admin.html & admin.core.js integrate admin voting, multi-select 10 & anon
   assert(adminHtml.includes('id="voteNewMaxChoices"'), 'Missing #voteNewMaxChoices');
   assert(!adminHtml.includes('<th>Người được bầu</th>'), 'Voters table must be anonymous (no Người được bầu column)');
   assert(adminHtml.includes('id="voteTabCastBtn"') && adminHtml.includes('id="adminSelfVoteRoot"'), 'Missing Admin self-vote tab');
-  assert(adminHtml.includes('js/student.voting.js?v=5'), 'Missing student.voting.js?v=5 in admin.html');
-  assert(adminHtml.includes('js/admin/admin.voting.js?v=5'), 'Missing admin.voting.js?v=5');
+  assert(adminHtml.includes('js/student.voting.js?v=6'), 'Missing student.voting.js?v=6 in admin.html');
+  assert(adminHtml.includes('js/admin/admin.voting.js?v=7'), 'Missing admin.voting.js?v=7');
   assert(adminCore.includes('initAdminVotingView'), 'Missing initAdminVotingView in admin.core.js');
   assert(mig3.includes('ADD COLUMN IF NOT EXISTS max_choices int NOT NULL DEFAULT 10'), 'Missing max_choices column');
   assert(mig3.includes('FUNCTION public.student_cast_team_votes('), 'Missing student_cast_team_votes RPC');
   assert(mig4.includes('IF v_cand_count < v_required THEN'), 'Missing exact choice count enforcement in SQL');
   assert(studentVotingJs.includes('candidateMssvs.length !== requiredChoices'), 'Missing exact choice count enforcement in UI');
+});
+
+check('Diligence ranking & UI ignore checkout and fines completely (TASK-081)', () => {
+  const migDil = fs.readFileSync(
+    path.join(root, 'supabase', 'migrations', '20261221114000_diligence_ignore_checkout_and_fines.sql'),
+    'utf8'
+  );
+  const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
+  const adminVotingJs = fs.readFileSync(path.join(root, 'js', 'admin', 'admin.voting.js'), 'utf8');
+
+  assert(migDil.includes('FUNCTION public._calc_diligence_ranking('), 'Missing _calc_diligence_ranking in migration');
+  assert(
+    migDil.includes('attended_count DESC') && migDil.includes('present_count DESC'),
+    'Diligence ranking must sort by attended_count DESC, present_count DESC'
+  );
+  const sqlBody = migDil.replace(/--.*$/gm, '');
+  assert(!sqlBody.includes('total_fine_vnd ASC'), 'Diligence ranking must NOT sort by total_fine_vnd');
+  assert(!/checked_out_at|early_leave/.test(sqlBody), 'Diligence ranking SQL must NOT reference checkout fields');
+
+  const panelStart = adminHtml.indexOf('id="votePanelDiligence"');
+  const panelEnd = adminHtml.indexOf('</section>', panelStart);
+  const dilHtml = adminHtml.slice(panelStart, panelEnd);
+  assert(dilHtml.includes('Tổng buổi đi'), 'Diligence table must show Tổng buổi đi column');
+  assert(!dilHtml.includes('Tổng phạt'), 'Diligence table must NOT show Tổng phạt column');
+  assert(!dilHtml.includes('Tiền phạt quỹ'), 'Diligence title must NOT show Tiền phạt quỹ');
+
+  assert(!adminVotingJs.includes('TỔNG QUỸ PHẠT'), 'admin.voting.js must NOT show TỔNG QUỸ PHẠT');
+  assert(!adminVotingJs.includes('Tổng tiền phạt'), 'admin.voting.js must NOT show Tổng tiền phạt');
+  assert(adminVotingJs.includes("'Tổng buổi đi'"), 'Excel export must include Tổng buổi đi');
+  assert(adminVotingJs.includes("'Bang_Chuyen_Can'"), 'Excel export must use sheet Bang_Chuyen_Can');
 });
 
 console.log(`\nTotal voting checks passed: ${passed}`);

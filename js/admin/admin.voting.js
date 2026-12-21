@@ -17,7 +17,6 @@
     diligence: [],
     diligenceFrom: '',
     diligenceTo: '',
-    totalFundVnd: 0,
     voterFilter: 'all',
     voterSearch: ''
   };
@@ -53,10 +52,6 @@
     }
   }
 
-  function vaFmtVnd(val) {
-    return Number(val || 0).toLocaleString('vi-VN') + 'đ';
-  }
-
   async function initAdminVotingView(roundIdOverride, customFrom, customTo) {
     const targetRound = roundIdOverride !== undefined ? roundIdOverride : voteAdminState.selectedRoundId;
     const fromArg = customFrom !== undefined ? (customFrom || null) : (voteAdminState.diligenceFrom || null);
@@ -80,7 +75,6 @@
       voteAdminState.diligence = data.diligence || [];
       voteAdminState.diligenceFrom = data.diligence_from || '';
       voteAdminState.diligenceTo = data.diligence_to || '';
-      voteAdminState.totalFundVnd = Number(data.total_fund_vnd || 0);
 
       renderAdminVotingDashboard();
     } catch (err) {
@@ -287,18 +281,20 @@
     const spotEl = document.getElementById('voteDiligenceSpotlight');
     if (spotEl) {
       if (top1) {
+        const attendedTop1 = Number(top1.attended_count ?? (Number(top1.present_count || 0) + Number(top1.late_count || 0)));
+        const totalSessionsTxt = top1.total_sessions ? ` / ${Number(top1.total_sessions)}` : '';
         spotEl.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
               <div style="font-size:12px;font-weight:800;color:#b45309;margin-bottom:4px;">🌟 THÀNH VIÊN CHUYÊN CẦN NHẤT (${vaEscape(voteAdminState.diligenceFrom)} → ${vaEscape(voteAdminState.diligenceTo)})</div>
               <div style="font-size:20px;font-weight:900;color:var(--text);">${vaEscape(top1.name)} <code style="font-size:13px;font-weight:700;color:var(--muted);">${vaEscape(top1.mssv)}</code></div>
               <div style="font-size:13px;color:var(--muted);margin-top:4px;">
-                Có mặt đúng giờ: <b style="color:#15803d">${top1.present_count}</b> · Đi muộn: <b>${top1.late_count}</b> · Có phép: <b>${top1.excused_count}</b> · Vắng K.phép: <b style="color:${top1.unexcused_count > 0 ? '#b91c1c' : '#15803d'}">${top1.unexcused_count}</b> · Tổng tiền phạt: <b style="color:${top1.total_fine_vnd > 0 ? '#b91c1c' : '#15803d'}">${vaFmtVnd(top1.total_fine_vnd)}</b>
+                Tổng buổi đi: <b style="color:#0f766e">${attendedTop1}</b> · Có mặt đúng giờ: <b style="color:#15803d">${top1.present_count}</b> · Đi muộn: <b style="color:#b45309">${top1.late_count}</b> · Có phép: <b>${top1.excused_count}</b> · Vắng K.phép: <b style="color:${top1.unexcused_count > 0 ? '#b91c1c' : '#15803d'}">${top1.unexcused_count}</b>
               </div>
             </div>
             <div style="text-align:right;padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
-              <div style="font-size:11px;font-weight:700;color:var(--muted);">TỔNG QUỸ PHẠT TOÀN ĐỘI TRONG KỲ</div>
-              <div style="font-size:20px;font-weight:900;color:#dc2626;margin-top:2px;">${vaFmtVnd(voteAdminState.totalFundVnd)}</div>
+              <div style="font-size:11px;font-weight:700;color:var(--muted);">SỐ BUỔI LÊN XƯỞNG CAO NHẤT</div>
+              <div style="font-size:20px;font-weight:900;color:#15803d;margin-top:2px;">${attendedTop1}${totalSessionsTxt} buổi</div>
             </div>
           </div>
         `;
@@ -320,6 +316,7 @@
       const rankCell = isTop1
         ? '<span class="badge" style="background:#fef3c7;color:#b45309;font-weight:800">🌟 #1</span>'
         : `#${item.rank}`;
+      const attended = Number(item.attended_count ?? (Number(item.present_count || 0) + Number(item.late_count || 0)));
       return `
         <tr style="${rowBg}">
           <td style="text-align:center;font-weight:700">${rankCell}</td>
@@ -329,7 +326,7 @@
           <td style="text-align:center;color:#b45309;font-weight:700">${item.late_count}</td>
           <td style="text-align:center">${item.excused_count}</td>
           <td style="text-align:center;color:${item.unexcused_count > 0 ? '#b91c1c' : 'var(--muted)'};font-weight:700">${item.unexcused_count}</td>
-          <td style="text-align:right;font-weight:800;color:${item.total_fine_vnd > 0 ? '#b91c1c' : '#15803d'}">${vaFmtVnd(item.total_fine_vnd)}</td>
+          <td style="text-align:center;font-weight:800;color:#0f766e">${attended} buổi</td>
         </tr>
       `;
     }).join('');
@@ -544,10 +541,10 @@
       'Đi muộn': x.late_count,
       'Có phép': x.excused_count,
       'Vắng K.phép': x.unexcused_count,
-      'Tổng tiền phạt (VNĐ)': x.total_fine_vnd
+      'Tổng buổi đi': Number(x.attended_count ?? (Number(x.present_count || 0) + Number(x.late_count || 0)))
     }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(lbRows), 'Top_Bau_Chon');
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dilRows), 'Chuyen_Can_Quy');
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dilRows), 'Bang_Chuyen_Can');
     XLSX.writeFile(wb, `BauChon_ChuyenCan_${new Date().toISOString().slice(0, 10)}.xlsx`);
   }
 

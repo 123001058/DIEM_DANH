@@ -3310,3 +3310,25 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - `node tests/test_admin_scheduled_checkout.js` → **PASS**
   - `node tests/test_p0_bugfixes_tdd.js` → **PASS (7/7)**
 - **Trạng thái:** `[VERIFYING]` — Backend live & tests cục bộ PASS; chờ commit/push lên GitHub Pages và test trực tiếp trên trình duyệt thật.
+
+
+---
+
+## TLOG-095: Bảng xếp hạng Chuyên cần không tính Checkout & không tính tiền phạt (TASK-081)
+
+- **Thời gian:** 2026-12-21
+- **Phạm vi thay đổi:**
+  - `supabase/migrations/20261221114000_diligence_ignore_checkout_and_fines.sql`: Cập nhật `public._calc_diligence_ranking(p_from, p_to)` bỏ hoàn toàn ảnh hưởng của Checkout (`checked_out_at`, `early_leave`, `early_leave_fine_vnd`) và tiền phạt (`total_fine_vnd`), xếp hạng thuần theo Check-in: `attended_count DESC, present_count DESC, unexcused_count ASC, total_late_minutes ASC, name ASC`, kèm trả về `total_sessions`.
+  - `admin.html` & `js/admin/admin.voting.js` (`?v=7`): Xóa toàn bộ hiển thị `Tổng phạt`, `Tổng tiền phạt`, `TỔNG QUỸ PHẠT TOÀN ĐỘI TRONG KỲ` khỏi tab `#votePanelDiligence` và sheet Excel (`Bang_Chuyen_Can`), thay bằng cột và thẻ `Tổng buổi đi` (`attended_count` = `Có mặt` + `Đi muộn`).
+  - `tests/test_team_voting.test.js`: Cập nhật kiểm tra cache-buster và bổ sung test hồi quy cho `TASK-081`.
+- **Kết quả kiểm thử thực tế:**
+  - `npx supabase db query --linked --file supabase/migrations/20261221114000_diligence_ignore_checkout_and_fines.sql` → **PASS (exit code 0)**
+  - Truy vấn kiểm chứng dữ liệu thật trên Supabase Cloud (`2026-11-21` → `2026-12-21`):
+    - `#1 Nguyễn Khánh Hòa (123001058)`: `attended = 46` (`45 Có mặt`, `1 Đi muộn`, `3 Vắng K.P`, `fine = 0`)
+    - `#2 Phạm Đinh Tài Lộc (123000375)`: `attended = 42` (`19 Có mặt`, `23 Đi muộn`, `3 Vắng K.P`, `fine = 0`)
+    - `#3 Nguyễn Đức Huy (124001238)`: `attended = 39` (`39 Có mặt`, `0 Đi muộn`, `4 Vắng K.P`, `fine = 0`)
+  - `node --check js/admin/admin.voting.js` → **PASS**
+  - `node tests/test_team_voting.test.js` → **PASS (5/5 checks)**
+  - `node tests/test_p0_bugfixes_tdd.js` → **PASS (7/7 checks)**
+  - `git diff --check` → **PASS**
+- **Trạng thái:** `[VERIFYING]` — Backend live & toàn bộ automated tests PASS 100%; chờ người dùng xác nhận giao diện trên trình duyệt.
