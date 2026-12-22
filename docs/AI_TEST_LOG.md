@@ -3340,3 +3340,30 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
     - `#2 Phạm Đinh Tài Lộc (123000375)`: `13/15 buổi` (`4` Có mặt, `9` Đi muộn, `2` Vắng K.P)
     - `#3 Nguyễn Ngọc Bình An (124000534)`: `11/15 buổi` (`11` Có mặt, `0` Đi muộn, `3` Có phép, `1` Vắng K.P)
   - `node tests/test_team_voting.test.js` → **PASS (5/5 checks)**; `git diff --check` → **PASS**.
+
+
+---
+
+## TLOG-096: Làm lại Bảng xếp hạng Chuyên cần tuần theo công thức phạt quy đổi (TASK-082)
+
+- **Thời gian:** 2026-12-22 16:46 (UTC+7)
+- **Phạm vi thay đổi:**
+  - `supabase/migrations/20261222164000_weekly_diligence_ranking_formula.sql`: Cập nhật `public._calc_diligence_ranking` và `public.admin_get_voting_dashboard`:
+    - `total_fine_vnd` (Tiền phạt thực thu) chỉ tính tiền phạt đi trễ như cũ (`vắng có phép = 0đ`, `vắng không phép = 0đ`, không tính Checkout).
+    - `ranking_fine_vnd = late_fine_vnd + (excused_count * 10000) + (unexcused_count * 100000)` (khoản +10k và +100k chỉ cộng vào xét hạng, không cộng vào tiền phạt thực thu `total_fine_vnd` / `total_fund_vnd`).
+    - Sắp xếp theo `ranking_fine_vnd ASC` (thấp nhất là hạng `#1`), tiếp tục loại trừ `123001058`.
+  - `admin.html` & `js/admin/admin.voting.js` (`?v=8`): Hiển thị rõ 2 cột tách biệt `Tiền phạt (Trễ)` và `Mức phạt XH ↑` cùng `TỔNG TIỀN PHẠT ĐI TRỄ TRONG KỲ` trên giao diện và file Excel (`Bang_Chuyen_Can`).
+  - `tests/test_team_voting.test.js`: Cập nhật kiểm thử hồi quy cho `TASK-082`.
+- **Kết quả kiểm thử thực tế:**
+  - `npx supabase db query --linked --file supabase/migrations/20261222164000_weekly_diligence_ranking_formula.sql` → **PASS (exit code 0)**
+  - Truy vấn dữ liệu thật trên Supabase Cloud (`2026-12-14` → `2026-12-21`):
+    - `#1 Nguyễn Ngọc Bình An (124000534)`: `12 Có mặt`, `0 Đi muộn`, `3 Có phép`, `1 Vắng K.P` → Tiền phạt: `0đ`, Mức phạt XH: `130.000đ`
+    - `#2 Bùi Trần Thanh Sang (123000722)`: `14 Có mặt`, `1 Đi muộn`, `0 Có phép`, `1 Vắng K.P` → Tiền phạt: `50.000đ`, Mức phạt XH: `150.000đ`
+    - `#3 Phạm Anh Tuấn (123001188)`: `9 Có mặt`, `3 Đi muộn`, `2 Có phép`, `2 Vắng K.P` → Tiền phạt: `35.000đ`, Mức phạt XH: `255.000đ`
+    - `#4 Nguyễn Thanh Thái (125001809)`: `8 Có mặt`, `1 Đi muộn`, `5 Có phép`, `2 Vắng K.P` → Tiền phạt: `8.000đ`, Mức phạt XH: `258.000đ`
+    - `#5 Phạm Đinh Tài Lộc (123000375)`: `5 Có mặt`, `9 Đi muộn`, `0 Có phép`, `2 Vắng K.P` → Tiền phạt: `100.000đ`, Mức phạt XH: `300.000đ`
+  - `node --check js/admin/admin.voting.js` → **PASS**
+  - `node tests/test_team_voting.test.js` → **PASS (5/5 checks)**
+  - `node tests/test_p0_bugfixes_tdd.js` → **PASS (7/7 checks)**
+  - `git diff --check` → **PASS**
+- **Trạng thái:** `[VERIFYING]` — Backend live & toàn bộ automated tests PASS 100%; chờ người dùng kiểm tra giao diện trình duyệt.

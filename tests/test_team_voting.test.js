@@ -67,7 +67,7 @@ check('admin.html & admin.core.js integrate admin voting, multi-select 10 & anon
   assert(!adminHtml.includes('<th>Người được bầu</th>'), 'Voters table must be anonymous (no Người được bầu column)');
   assert(adminHtml.includes('id="voteTabCastBtn"') && adminHtml.includes('id="adminSelfVoteRoot"'), 'Missing Admin self-vote tab');
   assert(adminHtml.includes('js/student.voting.js?v=6'), 'Missing student.voting.js?v=6 in admin.html');
-  assert(adminHtml.includes('js/admin/admin.voting.js?v=7'), 'Missing admin.voting.js?v=7');
+  assert(adminHtml.includes('js/admin/admin.voting.js?v=8'), 'Missing admin.voting.js?v=8');
   assert(adminCore.includes('initAdminVotingView'), 'Missing initAdminVotingView in admin.core.js');
   assert(mig3.includes('ADD COLUMN IF NOT EXISTS max_choices int NOT NULL DEFAULT 10'), 'Missing max_choices column');
   assert(mig3.includes('FUNCTION public.student_cast_team_votes('), 'Missing student_cast_team_votes RPC');
@@ -75,13 +75,9 @@ check('admin.html & admin.core.js integrate admin voting, multi-select 10 & anon
   assert(studentVotingJs.includes('candidateMssvs.length !== requiredChoices'), 'Missing exact choice count enforcement in UI');
 });
 
-check('Diligence ranking & UI ignore checkout and fines completely (TASK-081)', () => {
+check('Weekly diligence ranking sorts by ranking_fine_vnd ASC (late fine + excused*10k + unexcused*100k) without adding 10k/100k to actual fine (TASK-082)', () => {
   const migDil = fs.readFileSync(
-    path.join(root, 'supabase', 'migrations', '20261221114000_diligence_ignore_checkout_and_fines.sql'),
-    'utf8'
-  );
-  const migDil2 = fs.readFileSync(
-    path.join(root, 'supabase', 'migrations', '20261221115000_diligence_exclude_admin_and_set_dec14_21.sql'),
+    path.join(root, 'supabase', 'migrations', '20261222164000_weekly_diligence_ranking_formula.sql'),
     'utf8'
   );
   const adminHtml = fs.readFileSync(path.join(root, 'admin.html'), 'utf8');
@@ -89,32 +85,32 @@ check('Diligence ranking & UI ignore checkout and fines completely (TASK-081)', 
 
   assert(migDil.includes('FUNCTION public._calc_diligence_ranking('), 'Missing _calc_diligence_ranking in migration');
   assert(
-    migDil2.includes("st.mssv <> '123001058'"),
+    migDil.includes("st.mssv <> '123001058'"),
     'Diligence ranking must exclude Nguyễn Khánh Hòa (123001058)'
   );
   assert(
-    migDil2.includes("DATE '2026-12-14'") && migDil2.includes("DATE '2026-12-21'"),
-    'Diligence ranking must default to 2026-12-14 -> 2026-12-21'
+    migDil.includes('(b.excused_count::bigint * 10000)') &&
+      migDil.includes('(b.unexcused_count::bigint * 100000)'),
+    'Diligence ranking must add 10k per excused and 100k per unexcused into ranking_fine_vnd'
   );
   assert(
-    migDil.includes('attended_count DESC') && migDil.includes('present_count DESC'),
-    'Diligence ranking must sort by attended_count DESC, present_count DESC'
+    migDil.includes('b.late_fine_vnd AS total_fine_vnd'),
+    'Actual fine (total_fine_vnd) must only include late_fine_vnd (excluding 10k excused, 100k unexcused, and checkout)'
   );
-  const sqlBody = migDil.replace(/--.*$/gm, '');
-  assert(!sqlBody.includes('total_fine_vnd ASC'), 'Diligence ranking must NOT sort by total_fine_vnd');
-  assert(!/checked_out_at|early_leave/.test(sqlBody), 'Diligence ranking SQL must NOT reference checkout fields');
+  assert(
+    migDil.includes('ranking_fine_vnd ASC'),
+    'Diligence ranking must sort by ranking_fine_vnd ASC (lowest penalty = highest rank)'
+  );
 
   const panelStart = adminHtml.indexOf('id="votePanelDiligence"');
   const panelEnd = adminHtml.indexOf('</section>', panelStart);
   const dilHtml = adminHtml.slice(panelStart, panelEnd);
-  assert(dilHtml.includes('Tổng buổi đi'), 'Diligence table must show Tổng buổi đi column');
-  assert(!dilHtml.includes('Tổng phạt'), 'Diligence table must NOT show Tổng phạt column');
-  assert(!dilHtml.includes('Tiền phạt quỹ'), 'Diligence title must NOT show Tiền phạt quỹ');
+  assert(dilHtml.includes('Tiền phạt (Trễ)'), 'Diligence table must show Tiền phạt (Trễ) column');
+  assert(dilHtml.includes('Mức phạt XH'), 'Diligence table must show Mức phạt XH column');
 
-  assert(!adminVotingJs.includes('TỔNG QUỸ PHẠT'), 'admin.voting.js must NOT show TỔNG QUỸ PHẠT');
-  assert(!adminVotingJs.includes('Tổng tiền phạt'), 'admin.voting.js must NOT show Tổng tiền phạt');
-  assert(adminVotingJs.includes("'Tổng buổi đi'"), 'Excel export must include Tổng buổi đi');
-  assert(adminVotingJs.includes("'Bang_Chuyen_Can'"), 'Excel export must use sheet Bang_Chuyen_Can');
+  assert(adminVotingJs.includes('excused * 10000 + unexcused * 100000'), 'Frontend fallback formula must match 10k/100k rule');
+  assert(adminVotingJs.includes("'Tiền phạt đi trễ (VNĐ)'"), 'Excel export must include Tiền phạt đi trễ (VNĐ)');
+  assert(adminVotingJs.includes("'Mức phạt xếp hạng (VNĐ)'"), 'Excel export must include Mức phạt xếp hạng (VNĐ)');
 });
 
 console.log(`\nTotal voting checks passed: ${passed}`);

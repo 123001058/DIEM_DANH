@@ -17,6 +17,7 @@
     diligence: [],
     diligenceFrom: '',
     diligenceTo: '',
+    totalFundVnd: 0,
     voterFilter: 'all',
     voterSearch: ''
   };
@@ -52,6 +53,20 @@
     }
   }
 
+  function vaFmtVnd(val) {
+    return Number(val || 0).toLocaleString('vi-VN') + 'đ';
+  }
+
+  function calcRankingFineVnd(item) {
+    if (item && item.ranking_fine_vnd !== undefined && item.ranking_fine_vnd !== null) {
+      return Number(item.ranking_fine_vnd) || 0;
+    }
+    const lateFine = Number(item?.total_fine_vnd || 0);
+    const excused = Number(item?.excused_count || 0);
+    const unexcused = Number(item?.unexcused_count || 0);
+    return lateFine + excused * 10000 + unexcused * 100000;
+  }
+
   async function initAdminVotingView(roundIdOverride, customFrom, customTo) {
     const targetRound = roundIdOverride !== undefined ? roundIdOverride : voteAdminState.selectedRoundId;
     const fromArg = customFrom !== undefined ? (customFrom || null) : (voteAdminState.diligenceFrom || null);
@@ -75,6 +90,7 @@
       voteAdminState.diligence = data.diligence || [];
       voteAdminState.diligenceFrom = data.diligence_from || '';
       voteAdminState.diligenceTo = data.diligence_to || '';
+      voteAdminState.totalFundVnd = Number(data.total_fund_vnd || 0);
 
       renderAdminVotingDashboard();
     } catch (err) {
@@ -281,20 +297,20 @@
     const spotEl = document.getElementById('voteDiligenceSpotlight');
     if (spotEl) {
       if (top1) {
-        const attendedTop1 = Number(top1.attended_count ?? (Number(top1.present_count || 0) + Number(top1.late_count || 0)));
-        const totalSessionsTxt = top1.total_sessions ? ` / ${Number(top1.total_sessions)}` : '';
+        const top1RankFine = calcRankingFineVnd(top1);
+        const top1ActualFine = Number(top1.total_fine_vnd || 0);
         spotEl.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
-              <div style="font-size:12px;font-weight:800;color:#b45309;margin-bottom:4px;">🌟 THÀNH VIÊN CHUYÊN CẦN NHẤT (${vaEscape(voteAdminState.diligenceFrom)} → ${vaEscape(voteAdminState.diligenceTo)})</div>
+              <div style="font-size:12px;font-weight:800;color:#b45309;margin-bottom:4px;">🌟 THÀNH VIÊN CHUYÊN CẦN NHẤT TUẦN (${vaEscape(voteAdminState.diligenceFrom)} → ${vaEscape(voteAdminState.diligenceTo)})</div>
               <div style="font-size:20px;font-weight:900;color:var(--text);">${vaEscape(top1.name)} <code style="font-size:13px;font-weight:700;color:var(--muted);">${vaEscape(top1.mssv)}</code></div>
               <div style="font-size:13px;color:var(--muted);margin-top:4px;">
-                Tổng buổi đi: <b style="color:#0f766e">${attendedTop1}</b> · Có mặt đúng giờ: <b style="color:#15803d">${top1.present_count}</b> · Đi muộn: <b style="color:#b45309">${top1.late_count}</b> · Có phép: <b>${top1.excused_count}</b> · Vắng K.phép: <b style="color:${top1.unexcused_count > 0 ? '#b91c1c' : '#15803d'}">${top1.unexcused_count}</b>
+                Có mặt: <b style="color:#15803d">${top1.present_count}</b> · Đi muộn: <b style="color:#b45309">${top1.late_count}</b> · Có phép: <b>${top1.excused_count}</b> · Vắng K.phép: <b style="color:${top1.unexcused_count > 0 ? '#b91c1c' : '#15803d'}">${top1.unexcused_count}</b> · Tiền phạt (trễ): <b style="color:${top1ActualFine > 0 ? '#b91c1c' : '#15803d'}">${vaFmtVnd(top1ActualFine)}</b> · Mức phạt xếp hạng: <b style="color:#0f766e">${vaFmtVnd(top1RankFine)}</b>
               </div>
             </div>
             <div style="text-align:right;padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
-              <div style="font-size:11px;font-weight:700;color:var(--muted);">SỐ BUỔI LÊN XƯỞNG CAO NHẤT</div>
-              <div style="font-size:20px;font-weight:900;color:#15803d;margin-top:2px;">${attendedTop1}${totalSessionsTxt} buổi</div>
+              <div style="font-size:11px;font-weight:700;color:var(--muted);">TỔNG TIỀN PHẠT ĐI TRỄ TRONG KỲ</div>
+              <div style="font-size:20px;font-weight:900;color:#dc2626;margin-top:2px;">${vaFmtVnd(voteAdminState.totalFundVnd)}</div>
             </div>
           </div>
         `;
@@ -306,7 +322,7 @@
     const tbody = document.getElementById('voteDiligenceTbody');
     if (!tbody) return;
     if (!dil.length) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted)">Chưa có dữ liệu chuyên cần.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--muted)">Chưa có dữ liệu chuyên cần.</td></tr>';
       return;
     }
 
@@ -316,7 +332,8 @@
       const rankCell = isTop1
         ? '<span class="badge" style="background:#fef3c7;color:#b45309;font-weight:800">🌟 #1</span>'
         : `#${item.rank}`;
-      const attended = Number(item.attended_count ?? (Number(item.present_count || 0) + Number(item.late_count || 0)));
+      const actualFine = Number(item.total_fine_vnd || 0);
+      const rankFine = calcRankingFineVnd(item);
       return `
         <tr style="${rowBg}">
           <td style="text-align:center;font-weight:700">${rankCell}</td>
@@ -326,7 +343,8 @@
           <td style="text-align:center;color:#b45309;font-weight:700">${item.late_count}</td>
           <td style="text-align:center">${item.excused_count}</td>
           <td style="text-align:center;color:${item.unexcused_count > 0 ? '#b91c1c' : 'var(--muted)'};font-weight:700">${item.unexcused_count}</td>
-          <td style="text-align:center;font-weight:800;color:#0f766e">${attended} buổi</td>
+          <td style="text-align:right;font-weight:700;color:${actualFine > 0 ? '#b91c1c' : '#15803d'}">${vaFmtVnd(actualFine)}</td>
+          <td style="text-align:right;font-weight:800;color:${rankFine === 0 ? '#15803d' : '#0f766e'}">${vaFmtVnd(rankFine)}</td>
         </tr>
       `;
     }).join('');
@@ -541,7 +559,8 @@
       'Đi muộn': x.late_count,
       'Có phép': x.excused_count,
       'Vắng K.phép': x.unexcused_count,
-      'Tổng buổi đi': Number(x.attended_count ?? (Number(x.present_count || 0) + Number(x.late_count || 0)))
+      'Tiền phạt đi trễ (VNĐ)': Number(x.total_fine_vnd || 0),
+      'Mức phạt xếp hạng (VNĐ)': calcRankingFineVnd(x)
     }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(lbRows), 'Top_Bau_Chon');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dilRows), 'Bang_Chuyen_Can');

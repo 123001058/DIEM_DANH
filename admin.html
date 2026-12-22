@@ -2052,7 +2052,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
           <div>
             <h2 style="font-size:18px;font-weight:800;margin:0;color:var(--text);">🗳️ Bầu chọn ra sân thi đấu &amp; Thành viên chuyên cần nhất</h2>
-            <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">Bỏ phiếu kín để chốt danh sách ra sân thi đấu; bảng Thành viên chuyên cần nhất tính tự động tách riêng từ dữ liệu Check-in (không tính Checkout &amp; không tính tiền phạt).</p>
+            <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">Bỏ phiếu kín để chốt danh sách ra sân thi đấu; bảng Chuyên cần tuần xếp hạng theo mức phạt quy đổi thấp nhất = #1 (Trễ như cũ + Có phép 10k + Vắng K.phép 100k chỉ tính xếp hạng, không cộng vào Tiền phạt).</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
             <button type="button" class="btn btn-primary btn-sm" id="voteTabVotingBtn" onclick="switchAdminVotingTab('voting')">🏆 Bầu chọn Top 8 ra sân</button>
@@ -2167,11 +2167,14 @@
         <div id="adminSelfVoteRoot"><div class="card" style="padding:20px;text-align:center;color:var(--muted);">Đang tải phiếu bầu...</div></div>
       </div>
 
-      <!-- TAB 3: THÀNH VIÊN CHUYÊN CẦN NHẤT (TÁCH RIÊNG - KHÔNG TÍNH CHECKOUT & TIỀN PHẠT) -->
+      <!-- TAB 3: CHUYÊN CẦN TUẦN (XẾP HẠNG THEO MỨC PHẠT QUY ĐỔI THẤP NHẤT) -->
       <div id="votePanelDiligence" style="display:none;">
         <div class="card" style="padding:16px 20px;margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div style="font-size:13px;font-weight:700;color:var(--text);">📅 Khoảng ngày tính chuyên cần (chỉ tính Check-in, không tính Checkout &amp; không tính phạt):</div>
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--text);">📅 Khoảng ngày tính Bảng xếp hạng Chuyên cần tuần:</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Công thức xét hạng (thấp nhất = #1): <b>Phạt đi trễ + Có phép × 10k + Vắng K.P × 100k</b> <i>(khoản +10k &amp; +100k chỉ tính xếp hạng, không cộng vào Tiền phạt; không tính Checkout)</i>.</div>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <input type="date" id="voteDiligenceFrom" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;background:var(--surface);color:var(--text);">
               <span style="color:var(--muted);font-weight:700;">→</span>
@@ -2186,24 +2189,25 @@
         </div>
 
         <div class="card" style="padding:18px 22px;">
-          <h3 style="font-size:15px;font-weight:800;margin:0 0 12px;color:var(--text);">📊 Bảng xếp hạng Chuyên cần toàn đội (Không tính Checkout &amp; Tiền phạt)</h3>
+          <h3 style="font-size:15px;font-weight:800;margin:0 0 12px;color:var(--text);">📊 Bảng xếp hạng Chuyên cần tuần (Mức phạt xếp hạng thấp nhất = Hạng #1)</h3>
           <div class="tbl-wrap">
             <div class="tbl-scroll" style="max-height:480px;">
-              <table style="min-width:740px;">
+              <table style="min-width:820px;">
                 <thead>
                   <tr>
                     <th style="width:70px;text-align:center;">Hạng</th>
-                    <th style="width:115px;">MSSV</th>
+                    <th style="width:110px;">MSSV</th>
                     <th>Họ và tên</th>
-                    <th style="width:85px;text-align:center;">Có mặt</th>
-                    <th style="width:85px;text-align:center;">Đi muộn</th>
-                    <th style="width:85px;text-align:center;">Có phép</th>
-                    <th style="width:95px;text-align:center;">Vắng K.P</th>
-                    <th style="width:120px;text-align:center;">Tổng buổi đi</th>
+                    <th style="width:80px;text-align:center;">Có mặt</th>
+                    <th style="width:80px;text-align:center;">Đi muộn</th>
+                    <th style="width:85px;text-align:center;" title="+10.000đ/buổi chỉ tính vào xếp hạng">Có phép</th>
+                    <th style="width:90px;text-align:center;" title="+100.000đ/buổi chỉ tính vào xếp hạng">Vắng K.P</th>
+                    <th style="width:130px;text-align:right;" title="Tiền phạt thực tế (chỉ tính đi trễ, không cộng 10k có phép &amp; 100k vắng K.P)">Tiền phạt (Trễ)</th>
+                    <th style="width:140px;text-align:right;" title="Phạt đi trễ + Có phép×10k + Vắng K.P×100k (thấp nhất xếp hạng #1)">Mức phạt XH ↑</th>
                   </tr>
                 </thead>
                 <tbody id="voteDiligenceTbody">
-                  <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted)">Đang tải...</td></tr>
+                  <tr><td colspan="9" style="text-align:center;padding:24px;color:var(--muted)">Đang tải...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -3262,6 +3266,6 @@
 <script src="js/admin/robocon.essay.js?v=5"></script>
 <script src="js/admin/admin.quiz.js?v=10"></script>
 <script src="js/student.voting.js?v=6"></script>
-<script src="js/admin/admin.voting.js?v=7"></script>
+<script src="js/admin/admin.voting.js?v=8"></script>
 </body>
 </html>

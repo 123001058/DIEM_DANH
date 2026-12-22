@@ -1667,3 +1667,26 @@ ode -c js/admin/admin.attendance.js exit 0.
   - [ ] `_calc_diligence_ranking` không tính tiền phạt và không phụ thuộc Checkout; xếp hạng theo `attended_count DESC, present_count DESC, unexcused_count ASC, total_late_minutes ASC, name ASC`.
   - [ ] Giao diện `#votePanelDiligence` và file Excel xuất ra không còn cột/ô Tổng phạt hay Tổng quỹ phạt, thay bằng cột `Tổng buổi đi` (`attended_count`).
   - [ ] Migration chạy PASS trên Supabase Cloud, kiểm chứng kết quả xếp hạng thực tế trên DB, và `tests/test_team_voting.test.js` + `node --check` PASS 100%.
+
+
+---
+
+### [TASK-082] Làm lại Bảng xếp hạng Chuyên cần tuần theo công thức phạt quy đổi (Trễ như cũ + Có phép 10k + Vắng K.P 100k chỉ tính xếp hạng)
+
+- **Ngày tạo:** 2026-12-22
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:** Cập nhật công thức tính và giao diện tab **Chuyên cần tuần** (`#votePanelDiligence`) theo đúng quy tắc mới:
+  1. **Tiền phạt thực tế (`total_fine_vnd` / `Tiền phạt`)**: Chỉ tính **tiền phạt đi trễ như cũ** (`late_fine_vnd` / mức phạt đi trễ đã chỉnh), **không tính Checkout**, **không cộng 10k vắng có phép**, **không cộng 100k vắng không phép**.
+  2. **Mức phạt xét xếp hạng (`ranking_fine_vnd` / `Phạt xếp hạng`)**: `Tiền phạt đi trễ + (Vắng có phép × 10.000đ) + (Vắng không phép × 100.000đ)`.
+  3. **Sắp xếp**: Theo `ranking_fine_vnd ASC` (**thấp nhất là hạng cao nhất `#1`**), loại trừ Admin `Nguyễn Khánh Hòa` (`123001058`).
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261222164000_weekly_diligence_ranking_formula.sql`
+  - `admin.html` (`#votePanelDiligence`, bump `admin.voting.js?v=8`)
+  - `js/admin/admin.voting.js` (`renderDiligenceSection`, `exportAdminVotingExcel`)
+  - `tests/test_team_voting.test.js`
+  - `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] `_calc_diligence_ranking` trả về đúng `total_fine_vnd` (chỉ phạt đi trễ) và `ranking_fine_vnd = late_fine + excused*10000 + unexcused*100000`, sắp xếp `ranking_fine_vnd ASC` (thấp nhất = `#1`), không tính Checkout.
+  - [ ] `admin_get_voting_dashboard` cộng `total_fund_vnd` từ `total_fine_vnd` (chỉ phạt đi trễ thực thu, không cộng khoản 10k/100k ảo).
+  - [ ] Giao diện `#votePanelDiligence` và Excel hiển thị rõ cả `Phạt xếp hạng` và `Tiền phạt` (thực thu đi trễ).
+  - [ ] Migration PASS trên Supabase Cloud, kiểm chứng kết quả thực tế trên DB, và `tests/test_team_voting.test.js` + `node --check` PASS 100%.
