@@ -3367,3 +3367,36 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - `node tests/test_p0_bugfixes_tdd.js` → **PASS (7/7 checks)**
   - `git diff --check` → **PASS**
 - **Trạng thái:** `[VERIFYING]` — Backend live & toàn bộ automated tests PASS 100%; chờ người dùng kiểm tra giao diện trình duyệt.
+
+
+---
+
+## TLOG-097: Chuyển sang 3 ca/ngày & lên lịch 3 ca ngày 23/12/2026 (TASK-083)
+
+- **Thời gian:** 2026-12-23 01:16 (UTC+7)
+- **Phạm vi thay đổi:**
+  - `supabase/migrations/20261223011500_switch_to_3_shifts_and_schedule_dec23.sql`:
+    - Sửa `public.leave_request_covers_session` bỏ `+ interval '1 microsecond'` để đơn nghỉ `afternoon` không tràn sang `Ca Tối` (`shift_start_at = 17:00`).
+    - Cập nhật `public.apply_approved_leave_to_attendance` dùng `coalesce(s.shift_start_at, s.started_at)` và khoảng thời lượng vào ca thực tế.
+    - Tạo sẵn 3 lịch phiên `scheduled` cho ngày `23/12/2026` trên Supabase Cloud.
+  - `admin.html`, `checkin.html`, `js/admin/admin.students.js` (`?v=21`), `js/admin/admin.tasks.js` (`?v=16`), `js/admin/admin.leave.js` (`?v=10`), `js/admin/admin.schedules.js` (`?v=4`):
+    - Cập nhật `SCHEDULED_SHIFT_PRESETS` và nút `⚡ Tạo nhanh 3 ca ngày này`:
+      - **Ca Sáng:** Mở `07:30` · Vào ca `08:00` · Checkout `11:30` · Đóng `12:00`
+      - **Ca Chiều:** Mở `12:30` · Vào ca `13:30` · Checkout `16:00` · Đóng `16:30`
+      - **Ca Tối:** Mở `16:30` · Vào ca `17:00` · Checkout `19:30` · Đóng `20:00`
+    - Tự động chuyển tiếp phiên lúc `16:30` trên cả Admin (`autoCloseSession` gọi `refreshAll`) và Sinh viên (`checkin.html` tự gọi `loadSession`).
+    - Mở lại đủ 3 buổi xin nghỉ (`Ca Sáng`, `Ca Chiều`, `Ca Tối`, `Cả ngày`); giữ nguyên công thức Bảng xếp hạng Chuyên cần tuần (`TASK-082`).
+  - `tests/test_admin_scheduled_checkout.js`: Cập nhật kiểm thử preset 3 ca và bàn giao phiên khít tại `16:30`.
+- **Kết quả kiểm thử thực tế:**
+  - `npx supabase db query --linked --file supabase/migrations/20261223011500_switch_to_3_shifts_and_schedule_dec23.sql` → **PASS (exit code 0)**
+  - Kiểm chứng trực tiếp 3 ca ngày `2026-12-23` trên Supabase Cloud:
+    - `Ca Sáng (23/12/2026)`: `07:30 / 08:00 / 11:30 / 12:00` (`status = scheduled`, `lv_morning = true, lv_afternoon = false, lv_evening = false`)
+    - `Ca Chiều (23/12/2026)`: `12:30 / 13:30 / 16:00 / 16:30` (`status = scheduled`, `lv_morning = false, lv_afternoon = true, lv_evening = false`)
+    - `Ca Tối (23/12/2026)`: `16:30 / 17:00 / 19:30 / 20:00` (`status = scheduled`, `lv_morning = false, lv_afternoon = false, lv_evening = true`)
+  - `node --check` (`admin.students.js`, `admin.tasks.js`, `admin.leave.js`, `admin.schedules.js`) → **PASS**
+  - `node tests/test_admin_scheduled_checkout.js` → **PASS**
+  - `node tests/test_student_auto_checkout.js` → **PASS (8/8)**
+  - `node tests/test_team_voting.test.js` → **PASS (5/5)**
+  - `node tests/test_p0_bugfixes_tdd.js` → **PASS (7/7)**
+  - `git diff --check` → **PASS**
+- **Trạng thái:** `[VERIFYING]` — Đã lên lịch live 3 ca hôm nay `23/12/2026` và vượt qua 100% kiểm thử tự động.

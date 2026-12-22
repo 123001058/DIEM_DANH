@@ -8,7 +8,7 @@
    ========================================================== */
 const leaveTypeNames={full_session:'Nghỉ theo ngày/buổi',late:'Đi muộn',early:'Về sớm',partial:'Vắng một phần'};
 const leaveStatusNames={pending:'Chờ duyệt',approved:'Đã duyệt',rejected:'Từ chối',cancelled:'Đã hủy'};
-const adminLeavePeriodNames={full_day:'Cả ngày',morning:'Ca Sáng (08:00–12:00)',afternoon:'Ca Chiều tối (13:00–20:00)',evening:'Ca Tối (cũ)'};
+const adminLeavePeriodNames={full_day:'Cả ngày',morning:'Ca Sáng (08:00–12:00)',afternoon:'Ca Chiều (13:30–17:00)',evening:'Ca Tối (17:00–20:00)'};
 let adminLeaveCache=[], adminLeaveUser=null, adminLeaveProfile=null, adminLeaveSchedules=[], expandedLeaveDays=null, leaveDayPeriods={};
 let leaveTrackerMode = 'week'; // 'week' | 'top'
 let leaveTrackerSelectedWeek = '';
@@ -397,7 +397,7 @@ async function quickUpdateLeaveStatus(id, newStatus) {
 
 function adminLeaveBounds(date,period){
   if(!date)return null;
-  const hours={full_day:[0,24],morning:[8,12],afternoon:[13,20],evening:[17,24]}[period];
+  const hours={full_day:[0,24],morning:[8,12],afternoon:[13.5,17],evening:[17,20]}[period];
   if(!hours)return null;
   const baseMs = new Date(`${date}T00:00:00+07:00`).getTime();
   return { start: new Date(baseMs + hours[0] * 3600000), end: new Date(baseMs + hours[1] * 3600000) };
@@ -407,7 +407,7 @@ function leaveRowDate(r){
   const src = r.sessions?.started_at || r.created_at;
   return typeof getVnDateKey === 'function' ? getVnDateKey(src) : new Date(src).toLocaleDateString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' });
 }
-function leaveRowPeriod(r){if(r.leave_period)return r.leave_period;const hour=new Date(r.starts_at||r.sessions?.started_at||r.created_at).getHours();return hour<12?'morning':'afternoon';}
+function leaveRowPeriod(r){if(r.leave_period)return r.leave_period;const hour=new Date(r.starts_at||r.sessions?.started_at||r.created_at).getHours();return hour<12?'morning':(hour<17?'afternoon':'evening');}
 
 async function checkAdminLeaveConflict(){
   const out=document.getElementById('adminLeaveConflict');if(!out)return;

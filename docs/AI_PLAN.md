@@ -1690,3 +1690,30 @@ ode -c js/admin/admin.attendance.js exit 0.
   - [ ] `admin_get_voting_dashboard` cộng `total_fund_vnd` từ `total_fine_vnd` (chỉ phạt đi trễ thực thu, không cộng khoản 10k/100k ảo).
   - [ ] Giao diện `#votePanelDiligence` và Excel hiển thị rõ cả `Phạt xếp hạng` và `Tiền phạt` (thực thu đi trễ).
   - [ ] Migration PASS trên Supabase Cloud, kiểm chứng kết quả thực tế trên DB, và `tests/test_team_voting.test.js` + `node --check` PASS 100%.
+
+
+---
+
+### [TASK-083] Chuyển hệ thống sang 3 ca/ngày (Sáng 08:00–12:00, Chiều 13:30–16:30 CO 16:00, Tối mở 16:30 phạt từ 17:00–20:00) & lên lịch 3 ca ngày 23/12/2026
+
+- **Ngày tạo:** 2026-12-23
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:**
+  1. Cập nhật `SCHEDULED_SHIFT_PRESETS` và giao diện hẹn lịch tự động sang **3 ca/ngày** không chồng lấn QR:
+     - **Ca Sáng:** Mở `07:30` · Vào ca `08:00` · Checkout `11:30` · Đóng `12:00`
+     - **Ca Chiều:** Mở `12:30` · Vào ca `13:30` · Checkout `16:00` · Đóng `16:30`
+     - **Ca Tối:** Mở `16:30` · Vào ca `17:00` · Checkout `19:30` · Đóng `20:00`
+  2. Tự động nối phiên mượt lúc `16:30` trên cả màn chiếu Admin (`autoCloseSession` gọi `refreshAll`) và điện thoại Sinh viên (`checkin.html` tự gọi `loadSession` sau khi hết giờ ca trước).
+  3. Đồng bộ lại 3 buổi xin nghỉ (`Ca Sáng`, `Ca Chiều`, `Ca Tối`, `Cả ngày`) trên `admin.html`, `checkin.html`, `admin.leave.js`, `admin.tasks.js` và hàm SQL `leave_request_covers_session` / `apply_approved_leave_to_attendance` (sửa lỗi `+ 1 microsecond` tại biên `17:00` và dùng `shift_start_at`), giữ nguyên tương thích phiên cũ `"Ca Chiều tối"`.
+  4. Giữ nguyên công thức Chuyên cần tuần (`TASK-082`) theo yêu cầu và tạo sẵn lịch 3 ca cho ngày hôm nay **`23/12/2026`** trên Supabase Cloud.
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261223011500_switch_to_3_shifts_and_schedule_dec23.sql`
+  - `admin.html`, `checkin.html`
+  - `js/admin/admin.students.js`, `js/admin/admin.tasks.js`, `js/admin/admin.leave.js`, `js/admin/admin.schedules.js`
+  - `tests/test_admin_scheduled_checkout.js`
+  - `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] 3 preset `morning`, `afternoon`, `evening` tạo đúng mốc giờ nối khít tại `16:30` (`close_at` Chiều = `16:30` == `open_at` Tối = `16:30`), không bị báo `OVERLAP`.
+  - [ ] Đơn xin nghỉ `afternoon` chỉ miễn `Ca Chiều`, `evening` chỉ miễn `Ca Tối`, không miễn nhầm chéo ca.
+  - [ ] Trên Supabase Cloud có đủ 3 lịch `scheduled` cho ngày `23/12/2026`.
+  - [ ] Toàn bộ test suites (`test_admin_scheduled_checkout.js`, `test_team_voting.test.js`, `test_p0_bugfixes_tdd.js`, `test_student_auto_checkout.js`) và `node --check` PASS 100%.

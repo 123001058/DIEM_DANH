@@ -71,8 +71,8 @@ function openDatePickerPopup() {
 const DEFAULT_ROBOCON_RULES = [
   {
     id: 'r_1',
-    title: '⏰ Giờ giấc điểm danh chuẩn',
-    desc: 'Có mặt tại xưởng C503 đúng 08:00–12:00 (ca sáng) và 13:00–20:00 (ca chiều tối). Quét mã QR đúng giờ vào ca.'
+    title: '⏰ Giờ giấc điểm danh chuẩn (3 ca/ngày)',
+    desc: 'Có mặt tại xưởng C503 theo 3 ca: Ca Sáng 08:00–12:00 (CO 11:30), Ca Chiều 13:30–17:00 (mở CO 16:00, đóng 16:30), Ca Tối 17:00–20:00 (mở QR Check-in từ 16:30, tính phạt trễ từ 17:00, mở CO 19:30).'
   },
   {
     id: 'r_2',

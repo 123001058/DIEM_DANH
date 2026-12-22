@@ -327,7 +327,7 @@
             <span id="schedEditBannerText">✏️ Đang chỉnh sửa lịch phiên</span>
             <button type="button" class="btn btn-secondary btn-sm" onclick="cancelEditScheduledSession()" style="padding:3px 9px;font-size:11.5px">✕ Hủy sửa</button>
           </div>
-          <!-- Hàng chọn ngày & 2 preset ca -->
+          <!-- Hàng chọn ngày & 3 preset ca -->
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
               <label for="schedDate" style="font-size:12px;font-weight:700;color:var(--muted)">Ngày:</label>
@@ -337,7 +337,8 @@
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
               <button type="button" class="btn btn-secondary btn-sm" data-sched-preset="morning" onclick="applyScheduledPreset('morning')" style="padding:5px 10px;font-size:12px;font-weight:700">🌅 Ca Sáng (08:00–12:00)</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-sched-preset="afternoon" onclick="applyScheduledPreset('afternoon')" style="padding:5px 10px;font-size:12px;font-weight:700">🌆 Ca Chiều tối (13:30–20:00)</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-sched-preset="afternoon" onclick="applyScheduledPreset('afternoon')" style="padding:5px 10px;font-size:12px;font-weight:700" title="Vào ca 13:30 · Mở Checkout 16:00 · Đóng 16:30">☀️ Ca Chiều (13:30–17:00)</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-sched-preset="evening" onclick="applyScheduledPreset('evening')" style="padding:5px 10px;font-size:12px;font-weight:700" title="Mở QR 16:30 · Tính phạt trễ từ 17:00 · Mở Checkout 19:30 · Đóng 20:00">🌙 Ca Tối (17:00–20:00)</button>
             </div>
           </div>
 
@@ -370,7 +371,7 @@
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
               <button type="button" class="btn btn-primary btn-sm" id="btnCreateScheduledSession" onclick="createScheduledSession()" style="padding:7px 13px;font-size:12.5px;font-weight:700">+ Đặt lịch ca này</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btnCancelEditScheduled" onclick="cancelEditScheduledSession()" style="display:none;padding:7px 13px;font-size:12.5px;font-weight:700">Hủy sửa</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btnCreateFullDayScheduled" onclick="createFullDayScheduledSessions()" style="padding:7px 13px;font-size:12.5px;font-weight:700;border-color:rgba(37,99,235,0.35);color:#1d4ed8">⚡ Tạo nhanh 2 ca ngày này</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCreateFullDayScheduled" onclick="createFullDayScheduledSessions()" style="padding:7px 13px;font-size:12.5px;font-weight:700;border-color:rgba(37,99,235,0.35);color:#1d4ed8">⚡ Tạo nhanh 3 ca ngày này</button>
             </div>
             <div style="font-size:11px;color:var(--muted)">
               Phạt: Trễ 1–30p = <b>1.000đ/p</b> · Trễ &gt;30p = <b>50.000đ</b> · Không Checkout = <b>50.000đ</b> · Vắng K.phép = <b>100.000đ</b> (trần 100k/ca).
@@ -1078,7 +1079,8 @@
               <select id="adminLeavePeriod" onchange="checkAdminLeaveConflict()" style="display:block;width:100%;padding:8px 10px;margin-top:4px;border:1px solid var(--border);border-radius:7px;font-family:inherit">
                 <option value="full_day">Cả ngày</option>
                 <option value="morning">Ca Sáng (08:00–12:00)</option>
-                <option value="afternoon">Ca Chiều tối (13:30–20:00)</option>
+                <option value="afternoon">Ca Chiều (13:30–17:00)</option>
+                <option value="evening">Ca Tối (17:00–20:00)</option>
               </select>
             </label>
           </div>
@@ -3253,10 +3255,10 @@
 
 <!-- Admin JS: tách theo tính năng, PHẢI nạp theo đúng thứ tự này -->
 <script src="js/admin/admin.core.js?v=9"></script>
-<script src="js/admin/admin.leave.js?v=9"></script>
-<script src="js/admin/admin.schedules.js?v=3"></script>
-<script src="js/admin/admin.tasks.js?v=15"></script>
-<script src="js/admin/admin.students.js?v=20"></script>
+<script src="js/admin/admin.leave.js?v=10"></script>
+<script src="js/admin/admin.schedules.js?v=4"></script>
+<script src="js/admin/admin.tasks.js?v=16"></script>
+<script src="js/admin/admin.students.js?v=21"></script>
 <script src="js/admin/admin.attendance.js?v=5"></script>
 <script src="js/admin/admin.face.js?v=21"></script>
 <script src="js/admin/admin.performance.calc.js?v=1"></script>

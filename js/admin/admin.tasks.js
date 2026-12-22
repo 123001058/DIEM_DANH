@@ -1646,20 +1646,23 @@ function leaveCoversSession(leaveDate, leavePeriod, sessionStartedAt, sessionDur
   const hasToi = nameLower.includes('tối') || nameLower.includes('toi') || nameLower.includes('ca 3');
 
   if (leavePeriod === 'morning' && hasSang && !hasChieu && !hasToi) return true;
-  if (leavePeriod === 'afternoon' && (hasChieu || hasToi) && !hasSang) return true;
+  if (hasChieu && hasToi && !hasSang) return leavePeriod === 'afternoon' || leavePeriod === 'evening';
+  if (leavePeriod === 'afternoon' && hasChieu && !hasSang && !hasToi) return true;
   if (leavePeriod === 'evening' && hasToi && !hasSang && !hasChieu) return true;
+  if (hasSang || hasChieu || hasToi) return false;
 
   const [y, m, d] = leaveDate.split('-').map(Number);
   const periodHours = {
     morning: [0, 12],
-    afternoon: [12, 21],
-    evening: [17, 24]
+    afternoon: [12, 16.5],
+    evening: [16.5, 24]
   }[leavePeriod];
 
   if (!periodHours) return true;
 
-  const periodStart = Date.UTC(y, m - 1, d, periodHours[0] - 7, 0, 0, 0);
-  const periodEnd = Date.UTC(y, m - 1, d, periodHours[1] - 7, 0, 0, 0);
+  const baseUtcMs = Date.UTC(y, m - 1, d, -7, 0, 0, 0);
+  const periodStart = baseUtcMs + periodHours[0] * 3600000;
+  const periodEnd = baseUtcMs + periodHours[1] * 3600000;
 
   const durMs = (sessionDurationMin || 240) * 60 * 1000;
   const sessionStartMs = startDt.getTime();
@@ -3254,6 +3257,9 @@ async function autoCloseSession(){
   currentSession = null;
   showEmpty();
   await loadTodayHistory();
+  if (typeof refreshAll === 'function') {
+    try { await refreshAll(); } catch (_) {}
+  }
 }
 
 async function confirmDeleteHistory(){

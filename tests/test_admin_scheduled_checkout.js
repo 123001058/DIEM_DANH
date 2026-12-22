@@ -155,7 +155,7 @@ assert.doesNotMatch(
   'loadScheduledSessions must not infer running state from Boolean(item.opened_session_id)'
 );
 
-// (a) Morning (08:00-12:00) & Afternoon-Evening (13:00-20:00) preset calculations & +07:00 ISO format
+// (a) Morning (08:00-12:00), Afternoon (13:30-16:30 CO 16:00) & Evening (open 16:30, start 17:00-20:00) preset calculations & +07:00 ISO format
 const testDate = '2026-12-10';
 const morning = schedCtx.buildScheduledPresetPayload(testDate, 'morning');
 assert.equal(morning.p_shift_code, 'morning');
@@ -169,14 +169,23 @@ const afternoon = schedCtx.buildScheduledPresetPayload(testDate, 'afternoon');
 assert.equal(afternoon.p_shift_code, 'afternoon');
 assert.equal(afternoon.p_open_at, '2026-12-10T12:30:00+07:00');
 assert.equal(afternoon.p_shift_start_at, '2026-12-10T13:30:00+07:00');
-assert.equal(afternoon.p_checkout_start_at, '2026-12-10T19:30:00+07:00');
-assert.equal(afternoon.p_close_at, '2026-12-10T20:00:00+07:00');
-assert.match(afternoon.p_name, /Chiều tối/);
+assert.equal(afternoon.p_checkout_start_at, '2026-12-10T16:00:00+07:00');
+assert.equal(afternoon.p_close_at, '2026-12-10T16:30:00+07:00');
+assert.match(afternoon.p_name, /Chiều/);
 
-// Verify strict non-overlapping gap between Morning and Afternoon-Evening shifts
-assert.ok(new Date(morning.p_close_at).getTime() < new Date(afternoon.p_open_at).getTime(), 'Morning close must strictly precede Afternoon-Evening open');
+const evening = schedCtx.buildScheduledPresetPayload(testDate, 'evening');
+assert.equal(evening.p_shift_code, 'evening');
+assert.equal(evening.p_open_at, '2026-12-10T16:30:00+07:00');
+assert.equal(evening.p_shift_start_at, '2026-12-10T17:00:00+07:00');
+assert.equal(evening.p_checkout_start_at, '2026-12-10T19:30:00+07:00');
+assert.equal(evening.p_close_at, '2026-12-10T20:00:00+07:00');
+assert.match(evening.p_name, /Tối/);
 
-for (const preset of [morning, afternoon]) {
+// Verify non-overlapping boundaries across all 3 shifts (open_at < other.close_at && close_at > other.open_at must be false)
+assert.ok(new Date(morning.p_close_at).getTime() <= new Date(afternoon.p_open_at).getTime(), 'Morning close must not overlap Afternoon open');
+assert.equal(new Date(afternoon.p_close_at).getTime(), new Date(evening.p_open_at).getTime(), 'Afternoon close (16:30) hands off seamlessly to Evening open (16:30)');
+
+for (const preset of [morning, afternoon, evening]) {
   const res = schedCtx.validateScheduledSessionTimes({
     openAt: preset.p_open_at,
     shiftStartAt: preset.p_shift_start_at,
