@@ -67,7 +67,7 @@ check('admin.html & admin.core.js integrate admin voting, multi-select 10 & anon
   assert(!adminHtml.includes('<th>Người được bầu</th>'), 'Voters table must be anonymous (no Người được bầu column)');
   assert(adminHtml.includes('id="voteTabCastBtn"') && adminHtml.includes('id="adminSelfVoteRoot"'), 'Missing Admin self-vote tab');
   assert(adminHtml.includes('js/student.voting.js?v=6'), 'Missing student.voting.js?v=6 in admin.html');
-  assert(adminHtml.includes('js/admin/admin.voting.js?v=8'), 'Missing admin.voting.js?v=8');
+  assert(adminHtml.includes('js/admin/admin.voting.js?v=9'), 'Missing admin.voting.js?v=9');
   assert(adminCore.includes('initAdminVotingView'), 'Missing initAdminVotingView in admin.core.js');
   assert(mig3.includes('ADD COLUMN IF NOT EXISTS max_choices int NOT NULL DEFAULT 10'), 'Missing max_choices column');
   assert(mig3.includes('FUNCTION public.student_cast_team_votes('), 'Missing student_cast_team_votes RPC');
@@ -109,8 +109,21 @@ check('Weekly diligence ranking sorts by ranking_fine_vnd ASC (late fine + excus
   assert(dilHtml.includes('Mức phạt XH'), 'Diligence table must show Mức phạt XH column');
 
   assert(adminVotingJs.includes('excused * 10000 + unexcused * 100000'), 'Frontend fallback formula must match 10k/100k rule');
+  assert(adminVotingJs.includes("'Tăng ca bù (giờ)'"), 'Excel export must include Tăng ca bù (giờ)');
   assert(adminVotingJs.includes("'Tiền phạt đi trễ (VNĐ)'"), 'Excel export must include Tiền phạt đi trễ (VNĐ)');
   assert(adminVotingJs.includes("'Mức phạt xếp hạng (VNĐ)'"), 'Excel export must include Mức phạt xếp hạng (VNĐ)');
+});
+
+check('Per-session overtime penalty migration enforces >= 2026-12-26 and >15p=1h, 30p=2h, 60p=4h without cross-session accumulation (TASK-084)', () => {
+  const migOt = fs.readFileSync(
+    path.join(root, 'supabase', 'migrations', '20261225091500_overtime_penalty_per_session_from_dec26.sql'),
+    'utf8'
+  );
+  assert(migOt.includes('FUNCTION public.calculate_overtime_hours('), 'Missing calculate_overtime_hours SQL function');
+  assert(migOt.includes("DATE '2026-12-26'"), 'Must enforce effective date 2026-12-26');
+  assert(migOt.includes('coalesce(p_late_minutes, 0) <= 15 THEN 0'), 'Must keep <=15p at 0h');
+  assert(migOt.includes('(coalesce(p_late_minutes, 0) / 15)::integer'), 'Must compute floor(late_minutes / 15)');
+  assert(migOt.includes("'overtime_hours', r.overtime_hours"), 'Must return overtime_hours in _calc_diligence_ranking');
 });
 
 console.log(`\nTotal voting checks passed: ${passed}`);

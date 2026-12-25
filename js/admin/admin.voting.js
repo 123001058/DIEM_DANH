@@ -299,13 +299,14 @@
       if (top1) {
         const top1RankFine = calcRankingFineVnd(top1);
         const top1ActualFine = Number(top1.total_fine_vnd || 0);
+        const top1Ot = Number(top1.overtime_hours || 0);
         spotEl.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
             <div>
               <div style="font-size:12px;font-weight:800;color:#b45309;margin-bottom:4px;">🌟 THÀNH VIÊN CHUYÊN CẦN NHẤT TUẦN (${vaEscape(voteAdminState.diligenceFrom)} → ${vaEscape(voteAdminState.diligenceTo)})</div>
               <div style="font-size:20px;font-weight:900;color:var(--text);">${vaEscape(top1.name)} <code style="font-size:13px;font-weight:700;color:var(--muted);">${vaEscape(top1.mssv)}</code></div>
               <div style="font-size:13px;color:var(--muted);margin-top:4px;">
-                Có mặt: <b style="color:#15803d">${top1.present_count}</b> · Đi muộn: <b style="color:#b45309">${top1.late_count}</b> · Có phép: <b>${top1.excused_count}</b> · Vắng K.phép: <b style="color:${top1.unexcused_count > 0 ? '#b91c1c' : '#15803d'}">${top1.unexcused_count}</b> · Tiền phạt (trễ): <b style="color:${top1ActualFine > 0 ? '#b91c1c' : '#15803d'}">${vaFmtVnd(top1ActualFine)}</b> · Mức phạt xếp hạng: <b style="color:#0f766e">${vaFmtVnd(top1RankFine)}</b>
+                Có mặt: <b style="color:#15803d">${top1.present_count}</b> · Đi muộn: <b style="color:#b45309">${top1.late_count}</b> · Có phép: <b>${top1.excused_count}</b> · Vắng K.phép: <b style="color:${top1.unexcused_count > 0 ? '#b91c1c' : '#15803d'}">${top1.unexcused_count}</b>${top1Ot > 0 ? ` · Tăng ca bù: <b style="color:#7e22ce">+${top1Ot}h</b>` : ''} · Tiền phạt (trễ): <b style="color:${top1ActualFine > 0 ? '#b91c1c' : '#15803d'}">${vaFmtVnd(top1ActualFine)}</b> · Mức phạt xếp hạng: <b style="color:#0f766e">${vaFmtVnd(top1RankFine)}</b>
               </div>
             </div>
             <div style="text-align:right;padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
@@ -322,7 +323,7 @@
     const tbody = document.getElementById('voteDiligenceTbody');
     if (!tbody) return;
     if (!dil.length) {
-      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--muted)">Chưa có dữ liệu chuyên cần.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--muted)">Chưa có dữ liệu chuyên cần.</td></tr>';
       return;
     }
 
@@ -334,6 +335,10 @@
         : `#${item.rank}`;
       const actualFine = Number(item.total_fine_vnd || 0);
       const rankFine = calcRankingFineVnd(item);
+      const otHours = Number(item.overtime_hours || 0);
+      const otCell = otHours > 0
+        ? `<span class="badge" style="background:#f3e8ff;color:#7e22ce;font-weight:800">+${otHours}h</span>`
+        : '<span style="color:var(--muted)">—</span>';
       return `
         <tr style="${rowBg}">
           <td style="text-align:center;font-weight:700">${rankCell}</td>
@@ -343,6 +348,7 @@
           <td style="text-align:center;color:#b45309;font-weight:700">${item.late_count}</td>
           <td style="text-align:center">${item.excused_count}</td>
           <td style="text-align:center;color:${item.unexcused_count > 0 ? '#b91c1c' : 'var(--muted)'};font-weight:700">${item.unexcused_count}</td>
+          <td style="text-align:center">${otCell}</td>
           <td style="text-align:right;font-weight:700;color:${actualFine > 0 ? '#b91c1c' : '#15803d'}">${vaFmtVnd(actualFine)}</td>
           <td style="text-align:right;font-weight:800;color:${rankFine === 0 ? '#15803d' : '#0f766e'}">${vaFmtVnd(rankFine)}</td>
         </tr>
@@ -559,6 +565,7 @@
       'Đi muộn': x.late_count,
       'Có phép': x.excused_count,
       'Vắng K.phép': x.unexcused_count,
+      'Tăng ca bù (giờ)': Number(x.overtime_hours || 0),
       'Tiền phạt đi trễ (VNĐ)': Number(x.total_fine_vnd || 0),
       'Mức phạt xếp hạng (VNĐ)': calcRankingFineVnd(x)
     }));

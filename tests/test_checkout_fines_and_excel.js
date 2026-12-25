@@ -36,7 +36,7 @@ function extractBlock(src, startRe, endRe) {
 
 const fineHelperSrc = extractBlock(
   tasksSrc,
-  /function computeAttendanceFineSnapshot\(/,
+  /const OVERTIME_PENALTY_EFFECTIVE_DATE\s*=/,
   /function updateStats\(\)/
 );
 const cleanNoteSrc = extractBlock(
@@ -65,8 +65,28 @@ const mockXlsx = {
   }
 };
 
-const ctx = { window: {}, XLSX: mockXlsx };
+const ctx = { window: {}, XLSX: mockXlsx, Intl, Date, Number, Math, String };
 vm.runInNewContext(fineHelperSrc + '\n' + cleanNoteSrc + '\n' + excelStyleSrc, ctx);
+
+// 3a-0. Verify per-session overtime penalty boundaries (effective >= 2026-12-26, no cross-session accumulation)
+assert.strictEqual(ctx.calcSessionOvertimeHours(60, '2026-12-25'), 0, 'Before 2026-12-26 must be 0h overtime');
+assert.strictEqual(ctx.calcSessionOvertimeHours(15, '2026-12-26'), 0, '15p late must be 0h overtime');
+assert.strictEqual(ctx.calcSessionOvertimeHours(16, '2026-12-26'), 1, '>15p (16p) must be 1h overtime');
+assert.strictEqual(ctx.calcSessionOvertimeHours(29, '2026-12-26'), 1, '29p must be 1h overtime');
+assert.strictEqual(ctx.calcSessionOvertimeHours(30, '2026-12-26'), 2, '30p must be 2h overtime');
+assert.strictEqual(ctx.calcSessionOvertimeHours(45, '2026-12-26'), 3, '45p must be 3h overtime');
+assert.strictEqual(ctx.calcSessionOvertimeHours(60, '2026-12-26'), 4, '60p (1h) must be 4h overtime');
+assert.strictEqual(ctx.calcSessionOvertimeHours(75, '2026-12-26'), 5, '75p must be 5h overtime');
+assert.strictEqual(
+  ctx.computeAttendanceFineSnapshot({ status: 'đi muộn', lateMinutes: 30, totalFineVnd: 0, fineOverride: true }, { shift_date: '2026-12-26' }).overtimeHours,
+  0,
+  'Admin fine_override = 0đ must exempt overtime penalty for that session'
+);
+assert.strictEqual(
+  ctx.computeAttendanceFineSnapshot({ status: 'đi muộn', lateMinutes: 30, lateFineVnd: 30000 }, { shift_date: '2026-12-26' }).overtimeHours,
+  2,
+  '30p late on 2026-12-26 must yield 2h overtime'
+);
 
 // 3a. Verify fine snapshots across all 5 states
 assert.strictEqual(ctx.computeAttendanceFineSnapshot({ status: 'có mặt', checkedOutAt: '2026-12-10T04:05:00Z' }).totalFineVnd, 0);

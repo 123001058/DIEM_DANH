@@ -1868,44 +1868,93 @@ function isStudentNotCheckedOut(a) {
   return (a.status === 'có mặt' || a.status === 'đi muộn') && !a.checkedOutAt;
 }
 
-function computeAttendanceFineSnapshot(a) {
+const OVERTIME_PENALTY_EFFECTIVE_DATE = '2026-12-26';
+
+function resolveOvertimeSessionDateKey(sessionOrDate) {
+  if (!sessionOrDate) return '';
+  if (typeof sessionOrDate === 'string') {
+    const trimmed = sessionOrDate.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+    const dt = new Date(trimmed);
+    if (Number.isNaN(dt.getTime())) return '';
+    return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(dt);
+  }
+  if (sessionOrDate instanceof Date) {
+    if (Number.isNaN(sessionOrDate.getTime())) return '';
+    return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(sessionOrDate);
+  }
+  if (typeof sessionOrDate === 'object') {
+    if (typeof sessionOrDate.shift_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(sessionOrDate.shift_date.trim())) {
+      return sessionOrDate.shift_date.trim();
+    }
+    const rawTs = sessionOrDate.shift_start_at || sessionOrDate.started_at || sessionOrDate.created_at || '';
+    return rawTs ? resolveOvertimeSessionDateKey(rawTs) : '';
+  }
+  return '';
+}
+
+function calcSessionOvertimeHours(lateMinutes, sessionOrDate) {
+  const dateKey = resolveOvertimeSessionDateKey(sessionOrDate);
+  if (!dateKey || dateKey < OVERTIME_PENALTY_EFFECTIVE_DATE) return 0;
+  const m = Math.max(0, Math.floor(Number(lateMinutes) || 0));
+  if (m <= 15) return 0;
+  return Math.floor(m / 15);
+}
+window.OVERTIME_PENALTY_EFFECTIVE_DATE = OVERTIME_PENALTY_EFFECTIVE_DATE;
+window.resolveOvertimeSessionDateKey = resolveOvertimeSessionDateKey;
+window.calcSessionOvertimeHours = calcSessionOvertimeHours;
+
+function computeAttendanceFineSnapshot(a, sessionOverride) {
   const st = a?.status || 'unmarked';
+  const sessCtx = sessionOverride !== undefined
+    ? sessionOverride
+    : (typeof currentSession !== 'undefined' ? currentSession : null);
   const isOverride = !!(a?.fineOverride ?? a?.fine_override);
   const overrideReason = String(a?.fineOverrideReason ?? a?.fine_override_reason ?? '').trim();
   const storedTotal = Math.max(0, Number(a?.totalFineVnd ?? a?.total_fine_vnd ?? 0));
   if (isOverride) {
     const reasons = [overrideReason ? `✏️ ${overrideReason}` : '✏️ Admin đã chỉnh'];
+    const rawLateMin = Math.max(0, Number(a?.lateMinutes ?? a?.late_minutes ?? 0));
+    const earlyFine = Math.max(0, Number(a?.earlyLeaveFineVnd ?? a?.early_leave_fine_vnd ?? 0));
+    const effLateFine = Math.max(0, storedTotal - earlyFine);
+    const effLateMin = st !== 'đi muộn' || effLateFine === 0
+      ? 0
+      : (rawLateMin <= 30 ? Math.min(rawLateMin, Math.floor(effLateFine / 1000)) : rawLateMin);
+    const overtimeHours = st === 'đi muộn' ? calcSessionOvertimeHours(effLateMin, sessCtx) : 0;
     return {
-      lateMinutes: Math.max(0, Number(a?.lateMinutes ?? a?.late_minutes ?? 0)),
+      lateMinutes: rawLateMin,
       lateFineVnd: Math.max(0, Number(a?.lateFineVnd ?? a?.late_fine_vnd ?? 0)),
       earlyLeave: !!(a?.earlyLeave ?? a?.early_leave),
-      earlyLeaveFineVnd: Math.max(0, Number(a?.earlyLeaveFineVnd ?? a?.early_leave_fine_vnd ?? 0)),
+      earlyLeaveFineVnd: earlyFine,
       absentFineVnd: Math.max(0, Number(a?.absentFineVnd ?? a?.absent_fine_vnd ?? 0)),
       totalFineVnd: storedTotal,
+      overtimeHours,
       reasons,
       fineOverride: true,
       fineOverrideReason: overrideReason
     };
   }
   if (st === 'vắng có phép') {
-    return { lateMinutes: 0, lateFineVnd: 0, earlyLeave: false, earlyLeaveFineVnd: 0, absentFineVnd: 0, totalFineVnd: 0, reasons: [] };
+    return { lateMinutes: 0, lateFineVnd: 0, earlyLeave: false, earlyLeaveFineVnd: 0, absentFineVnd: 0, totalFineVnd: 0, overtimeHours: 0, reasons: [] };
   }
   if (st === 'vắng không phép') {
-    return { lateMinutes: 0, lateFineVnd: 0, earlyLeave: false, earlyLeaveFineVnd: 0, absentFineVnd: 100000, totalFineVnd: 100000, reasons: ['Vắng K.phép'] };
+    return { lateMinutes: 0, lateFineVnd: 0, earlyLeave: false, earlyLeaveFineVnd: 0, absentFineVnd: 100000, totalFineVnd: 100000, overtimeHours: 0, reasons: ['Vắng K.phép'] };
   }
   const lateMinutes = Math.max(0, Number(a?.lateMinutes ?? a?.late_minutes ?? 0));
   let lateFineVnd = Math.max(0, Number(a?.lateFineVnd ?? a?.late_fine_vnd ?? 0));
   if (st === 'đi muộn' && lateFineVnd === 0 && lateMinutes > 0) {
     lateFineVnd = lateMinutes <= 30 ? lateMinutes * 1000 : 50000;
   }
+  const overtimeHours = st === 'đi muộn' ? calcSessionOvertimeHours(lateMinutes, sessCtx) : 0;
   const earlyLeave = !!(a?.earlyLeave ?? a?.early_leave);
   const earlyLeaveFineVnd = earlyLeave ? Math.max(50000, Number(a?.earlyLeaveFineVnd ?? a?.early_leave_fine_vnd ?? 50000)) : 0;
   const computedTotal = Math.min(100000, lateFineVnd + earlyLeaveFineVnd);
   const totalFineVnd = Math.min(100000, Math.max(computedTotal, storedTotal));
   const reasons = [];
   if (lateFineVnd > 0) reasons.push(lateMinutes > 0 ? `Trễ +${lateMinutes}p` : 'Đi muộn');
+  if (overtimeHours > 0) reasons.push(`Tăng ca +${overtimeHours}h`);
   if (earlyLeaveFineVnd > 0) reasons.push('Về sớm');
-  return { lateMinutes, lateFineVnd, earlyLeave, earlyLeaveFineVnd, absentFineVnd: 0, totalFineVnd, reasons };
+  return { lateMinutes, lateFineVnd, earlyLeave, earlyLeaveFineVnd, absentFineVnd: 0, totalFineVnd, overtimeHours, reasons };
 }
 window.computeAttendanceFineSnapshot = computeAttendanceFineSnapshot;
 
@@ -2113,7 +2162,8 @@ function renderTable(){
       // Cột Giờ vào: chỉ hiện cho sinh viên có mặt / đi muộn (hoặc có phép)
       const checkinTimeHtml = (rawStatus === 'có mặt' || rawStatus === 'đi muộn')
         ? `<div class="td-mono" style="font-weight:700;color:var(--text)">${escapeHtml(a?.time || '—')}</div>` +
-          (fine.lateMinutes > 0 ? `<div style="margin-top:2px;font-size:10.5px;font-weight:700;color:#b45309">Trễ +${fine.lateMinutes}p</div>` : '')
+          (fine.lateMinutes > 0 ? `<div style="margin-top:2px;font-size:10.5px;font-weight:700;color:#b45309">Trễ +${fine.lateMinutes}p</div>` : '') +
+          (fine.overtimeHours > 0 ? `<div style="margin-top:2px;display:inline-block;padding:1px 6px;border-radius:4px;background:#f3e8ff;border:1px solid #d8b4fe;font-size:10px;font-weight:800;color:#7e22ce">⏱ Bù +${fine.overtimeHours}h</div>` : '')
         : '<span style="color:var(--muted)">—</span>';
 
       // Cột Checkout riêng biệt: rõ giờ ra + nút ✕ hoàn tác hoặc nút ✓ CO 1 chạm

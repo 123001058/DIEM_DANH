@@ -1937,6 +1937,16 @@ window.addEventListener('pagehide', () => {
     stopCameraScanner();
   }
 });
+function calcStudentOvertimeHours(lateMin, checkedAtIso, fineVnd){
+  if (!checkedAtIso) return 0;
+  const dt = new Date(checkedAtIso);
+  if (Number.isNaN(dt.getTime())) return 0;
+  const dateKey = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(dt);
+  if (dateKey < '2026-12-26') return 0;
+  if (Number(fineVnd || 0) === 0) return 0;
+  const m = Math.max(0, Math.floor(Number(lateMin) || 0));
+  return m <= 15 ? 0 : Math.floor(m / 15);
+}
 async function loadHistory(){
   const list = document.getElementById('historyList');
   list.innerHTML = '<div class="history-empty">Đang tải...</div>';
@@ -1954,15 +1964,17 @@ async function loadHistory(){
     const isLate = status === 'đi muộn';
     const isPresent = status === 'có mặt' || isLate;
     const fine = Number(r.total_fine_vnd || 0);
+    const otHours = isLate ? calcStudentOvertimeHours(r.late_minutes, r.checked_at, fine) : 0;
     const coTime = r.checked_out_at ? new Date(r.checked_out_at).toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' }) : '';
     const coBadge = coTime
       ? '<span class="history-pill co-ok">✓ CO ' + coTime + '</span>'
       : (r.early_leave ? '<span class="history-pill co-warn">Về sớm</span>' : '');
     const fineBadge = fine > 0 ? '<span class="history-pill fine">-' + formatVnd(fine) + '</span>' : '';
+    const otBadge = otHours > 0 ? '<span class="history-pill fine" style="background:#f3e8ff;color:#7e22ce;border-color:#d8b4fe">⏱ Bù +' + otHours + 'h</span>' : '';
     const lateTag = isLate && Number(r.late_minutes || 0) > 0 ? ' (+' + Number(r.late_minutes) + 'p)' : '';
     return '<div class="history-item">' +
       '<div style="min-width:0;flex:1"><div class="history-name">' + escapeHtml(r.session_name || '—') + '</div>' +
-      '<div class="history-sub-meta"><span>' + new Date(r.checked_at).toLocaleString('vi-VN', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) + '</span>' + coBadge + fineBadge + '</div></div>' +
+      '<div class="history-sub-meta"><span>' + new Date(r.checked_at).toLocaleString('vi-VN', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) + '</span>' + coBadge + fineBadge + otBadge + '</div></div>' +
       '<div class="history-status ' + (isLate ? 'late' : (isPresent ? 'ok' : 'absent')) + '">' +
       (isLate ? '🟡 Muộn' + lateTag : (isPresent ? '✓ Có mặt' : '✕ ' + escapeHtml(status || 'Vắng'))) + '</div></div>';
   }).join('');

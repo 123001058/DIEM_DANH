@@ -136,12 +136,13 @@ async function exportAttendanceByGroups(){
           : (rawCategory === 'Xưởng' ? 'Chưa quét' : rawCategory);
         const status = getAttendanceExportStatus(rawStatus, rawCategory);
         const fine = typeof computeAttendanceFineSnapshot === 'function'
-          ? computeAttendanceFineSnapshot(a)
-          : { lateMinutes: 0, earlyLeave: false, totalFineVnd: 0 };
+          ? computeAttendanceFineSnapshot(a, currentSession)
+          : { lateMinutes: 0, earlyLeave: false, totalFineVnd: 0, overtimeHours: 0 };
         teamFineSum += fine.totalFineVnd;
         const rawNote = typeof getStudentCleanNote === 'function' ? getStudentCleanNote(a?.note) : (a?.note || '');
         const fineReason = fine.fineOverride && fine.fineOverrideReason ? fine.fineOverrideReason : '';
-        const note = [rawNote, fineReason && !rawNote.includes(fineReason) ? `[Chỉnh phạt: ${fineReason}]` : ''].filter(Boolean).join(' · ');
+        const otNote = fine.overtimeHours > 0 ? `[Tăng ca bù: +${fine.overtimeHours}h]` : '';
+        const note = [otNote, rawNote, fineReason && !rawNote.includes(fineReason) ? `[Chỉnh phạt: ${fineReason}]` : ''].filter(Boolean).join(' · ');
         const checkinTime = (rawStatus === 'có mặt' || rawStatus === 'đi muộn') ? (a?.time || '—') : '—';
         const checkoutTime = a?.checkedOutAt
           ? (typeof formatShortClockVn === 'function' ? formatShortClockVn(a.checkedOutAt) : fmtClock(new Date(a.checkedOutAt)))

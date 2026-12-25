@@ -3400,3 +3400,26 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - `node tests/test_p0_bugfixes_tdd.js` → **PASS (7/7)**
   - `git diff --check` → **PASS**
 - **Trạng thái:** `[VERIFYING]` — Đã lên lịch live 3 ca hôm nay `23/12/2026` và vượt qua 100% kiểm thử tự động.
+
+
+---
+
+## TLOG-098: Hình phạt làm bù giờ (Tăng ca) khi đi trễ — không cộng dồn, áp dụng từ 26/12/2026 (TASK-084)
+
+- **Thời gian:** 2026-12-25 09:19 (UTC+7)
+- **Phạm vi thay đổi:**
+  - `supabase/migrations/20261225091500_overtime_penalty_per_session_from_dec26.sql`: Tạo hàm `public.calculate_overtime_hours(p_late_minutes, p_session_date)` khóa mốc `p_session_date >= DATE '2026-12-26'` (`<= 15p -> 0h`, `> 15p -> floor(late_minutes / 15)` tiếng) và cập nhật `public._calc_diligence_ranking` cộng tổng số giờ bù phát sinh **riêng từng ca** (`overtime_hours`), tự miễn `0h` khi Admin chỉnh phạt trễ ca đó về `0đ`.
+  - `admin.html`, `checkin.html`, `js/admin/admin.tasks.js` (`?v=17`), `js/admin/admin.students.js` (`?v=22`), `js/admin/admin.attendance.js` (`?v=6`), `js/admin/admin.voting.js` (`?v=9`), `js/admin/admin.schedules.js` (`?v=5`):
+    - Hiển thị badge `⏱ Bù +Xh` ngay trong bảng phiên điểm danh, thanh đếm trễ, lịch sử sinh viên, cột `Tăng ca bù` trên BXH Chuyên cần tuần, dòng `💰 Copy phạt` (`+Xh bù`) và các file xuất Excel.
+  - `tests/test_checkout_fines_and_excel.js` & `tests/test_team_voting.test.js`: Bổ sung kiểm thử đầy đủ các mốc biên `25/12` vs `26/12`, `15p/16p/29p/30p/45p/60p/75p` và `fine_override = 0đ`.
+- **Kết quả kiểm thử thực tế:**
+  - `npx supabase db query --linked --file supabase/migrations/20261225091500_overtime_penalty_per_session_from_dec26.sql` → **PASS (exit code 0)**
+  - Kiểm chứng live SQL `calculate_overtime_hours`: `{"dec25_60m": 0, "m15": 0, "m16": 1, "m29": 1, "m30": 2, "m45": 3, "m60": 4, "ranked_count": 26}` → **PASS**
+  - `node --check` (5 file JS) → **PASS**
+  - `node tests/test_checkout_fines_and_excel.js` → **PASS**
+  - `node tests/test_team_voting.test.js` → **PASS (6/6)**
+  - `node tests/test_admin_scheduled_checkout.js` → **PASS**
+  - `node tests/test_student_auto_checkout.js` → **PASS (8/8)**
+  - `node tests/test_p0_bugfixes_tdd.js` → **PASS (7/7)**
+  - `git diff --check` → **PASS**
+- **Trạng thái:** `[VERIFYING]` — Backend live & toàn bộ automated tests PASS 100%.

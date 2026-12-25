@@ -76,8 +76,8 @@ const DEFAULT_ROBOCON_RULES = [
   },
   {
     id: 'r_2',
-    title: '⏱ Quy định Đi muộn & Vắng không phép',
-    desc: 'Quét QR trễ từ 15 đến 45 phút tính "Đi muộn". Sau 45 phút không có lý do chính đáng sẽ tính "Vắng không phép".'
+    title: '⏱ Quy định Phạt đi trễ & Làm bù giờ (từ 26/12/2026)',
+    desc: 'Phạt tiền đi trễ: 1–30p = 1.000đ/p, >30p = 50.000đ. Ngoài ra tính riêng từng ca (không cộng dồn): trễ >15p tăng ca 1 tiếng, 30p tăng ca 2 tiếng, 45p tăng ca 3 tiếng, 1 tiếng tăng ca 4 tiếng...'
   },
   {
     id: 'r_3',

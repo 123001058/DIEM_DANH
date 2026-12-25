@@ -1717,3 +1717,33 @@ ode -c js/admin/admin.attendance.js exit 0.
   - [ ] Đơn xin nghỉ `afternoon` chỉ miễn `Ca Chiều`, `evening` chỉ miễn `Ca Tối`, không miễn nhầm chéo ca.
   - [ ] Trên Supabase Cloud có đủ 3 lịch `scheduled` cho ngày `23/12/2026`.
   - [ ] Toàn bộ test suites (`test_admin_scheduled_checkout.js`, `test_team_voting.test.js`, `test_p0_bugfixes_tdd.js`, `test_student_auto_checkout.js`) và `node --check` PASS 100%.
+
+
+---
+
+### [TASK-084] Bổ sung hình phạt làm bù giờ (Tăng ca) khi đi trễ — tính riêng từng ca (không cộng dồn), áp dụng từ 26/12/2026
+
+- **Ngày tạo:** 2026-12-25
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:**
+  1. Bổ sung hình phạt **làm bù giờ (tăng ca)** song song với phạt tiền đi trễ, áp dụng cho các phiên từ ngày **`2026-12-26`** trở đi (`session_date >= '2026-12-26'`, không phạt hồi tố các phiên `<= 2026-12-25`), **tính riêng từng ca (không cộng dồn phút giữa các ca)**:
+     - Trễ `0 – 15 phút`: **`0 tiếng`**
+     - Trễ `> 15 phút` (`16 – 29 phút`): **`1 tiếng`**
+     - Trễ `30 – 44 phút`: **`2 tiếng`**
+     - Trễ `45 – 59 phút`: **`3 tiếng`**
+     - Trễ `60 – 74 phút` (`1 tiếng`): **`4 tiếng`** ... (`floor(late_minutes / 15)` tiếng mỗi ca).
+     - Nếu Admin miễn tiền phạt đi trễ của ca đó về `0đ` (`fine_override = true`), tự động miễn luôn giờ tăng ca của ca đó (`0h`).
+  2. Hiển thị đồng bộ trên:
+     - Màn hình phiên điểm danh `#view-attendance` (thanh trạng thái đếm trễ, cột Giờ vào / Tiền phạt hiện `⏱ Tăng ca +Xh`, nút `💰 Copy phạt` tự kèm `(+Xh bù)`, file Excel phiên & theo nhóm thêm cột `Tăng ca bù (giờ)`).
+     - Bảng xếp hạng Chuyên cần tuần `#votePanelDiligence` & file Excel `Bang_Chuyen_Can` (cột `Tăng ca bù` cộng tổng số giờ bù phát sinh của từng ca từ `26/12`, không làm thay đổi `Mức phạt XH`).
+     - Lịch sử điểm danh sinh viên `checkin.html` & Nội quy xưởng `admin.schedules.js`.
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261225091500_overtime_penalty_per_session_from_dec26.sql`
+  - `admin.html`, `checkin.html`
+  - `js/admin/admin.tasks.js`, `js/admin/admin.students.js`, `js/admin/admin.attendance.js`, `js/admin/admin.voting.js`, `js/admin/admin.schedules.js`
+  - `tests/test_checkout_fines_and_excel.js`, `tests/test_team_voting.test.js`
+  - `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] Mọi phiên `<= 2026-12-25` trả về `0h` tăng ca; từ `2026-12-26` trở đi kiểm đúng biên `15p -> 0h`, `16p -> 1h`, `29p -> 1h`, `30p -> 2h`, `45p -> 3h`, `60p -> 4h`, và `10p + 10p` ở 2 ca khác nhau vẫn `= 0h` (không cộng dồn).
+  - [ ] Khi `fine_override = true` và tiền phạt trễ `= 0đ`, số giờ tăng ca của ca đó `= 0h`.
+  - [ ] Migration PASS trên Supabase Cloud và toàn bộ test suites PASS 100%.
