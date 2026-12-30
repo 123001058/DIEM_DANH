@@ -2175,7 +2175,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
             <div>
               <div style="font-size:13px;font-weight:700;color:var(--text);">📅 Khoảng ngày tính Bảng xếp hạng Chuyên cần tuần:</div>
-              <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Công thức xét hạng (thấp nhất = #1): <b>Phạt đi trễ + Có phép × 10k + Vắng K.P × 100k</b> <i>(+10k &amp; +100k chỉ tính xếp hạng; Giờ tăng ca bù tính riêng từng ca từ 26/12: &gt;15p = 1h, 30p = 2h, 60p = 4h...)</i>.</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">Công thức xét hạng (ít điểm trừ nhất = #1): <b>1.000đ trễ = 1 điểm · Có phép = 10 điểm · Vắng K.P = 100 điểm</b> <i>(Điểm trừ chỉ dùng để xếp hạng, không phải tiền phạt; Giờ tăng ca bù tính riêng từng ca từ 26/12: &gt;15p = 1h, 30p = 2h, 60p = 4h...)</i>.</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <input type="date" id="voteDiligenceFrom" style="padding:7px 10px;border:1px solid var(--border-strong);border-radius:8px;font-size:12.5px;background:var(--surface);color:var(--text);">
@@ -2191,7 +2191,7 @@
         </div>
 
         <div class="card" style="padding:18px 22px;">
-          <h3 style="font-size:15px;font-weight:800;margin:0 0 12px;color:var(--text);">📊 Bảng xếp hạng Chuyên cần tuần (Mức phạt xếp hạng thấp nhất = Hạng #1)</h3>
+          <h3 style="font-size:15px;font-weight:800;margin:0 0 12px;color:var(--text);">📊 Bảng xếp hạng Chuyên cần tuần (Điểm trừ thấp nhất = Hạng #1)</h3>
           <div class="tbl-wrap">
             <div class="tbl-scroll" style="max-height:480px;">
               <table style="min-width:900px;">
@@ -2202,11 +2202,11 @@
                     <th>Họ và tên</th>
                     <th style="width:76px;text-align:center;">Có mặt</th>
                     <th style="width:76px;text-align:center;">Đi muộn</th>
-                    <th style="width:80px;text-align:center;" title="+10.000đ/buổi chỉ tính vào xếp hạng">Có phép</th>
-                    <th style="width:85px;text-align:center;" title="+100.000đ/buổi chỉ tính vào xếp hạng">Vắng K.P</th>
+                    <th style="width:80px;text-align:center;" title="+10 điểm trừ/buổi (chỉ tính xếp hạng)">Có phép</th>
+                    <th style="width:85px;text-align:center;" title="+100 điểm trừ/buổi (chỉ tính xếp hạng)">Vắng K.P</th>
                     <th style="width:95px;text-align:center;" title="Tổng giờ phải tăng ca làm bù (tính riêng từng ca từ 26/12/2026: >15p=1h, 30p=2h, 45p=3h, 60p=4h...)">Tăng ca bù</th>
-                    <th style="width:125px;text-align:right;" title="Tiền phạt thực tế (chỉ tính đi trễ, không cộng 10k có phép &amp; 100k vắng K.P)">Tiền phạt (Trễ)</th>
-                    <th style="width:135px;text-align:right;" title="Phạt đi trễ + Có phép×10k + Vắng K.P×100k (thấp nhất xếp hạng #1)">Mức phạt XH ↑</th>
+                    <th style="width:120px;text-align:right;" title="Tiền phạt thực tế (chỉ tính đi trễ)">Tiền phạt</th>
+                    <th style="width:125px;text-align:right;" title="1.000đ trễ = 1 điểm · Có phép = 10 điểm · Vắng K.P = 100 điểm (thấp nhất = #1)">Điểm trừ ↑</th>
                   </tr>
                 </thead>
                 <tbody id="voteDiligenceTbody">
@@ -3269,6 +3269,6 @@
 <script src="js/admin/robocon.essay.js?v=5"></script>
 <script src="js/admin/admin.quiz.js?v=10"></script>
 <script src="js/student.voting.js?v=6"></script>
-<script src="js/admin/admin.voting.js?v=11"></script>
+<script src="js/admin/admin.voting.js?v=12"></script>
 </body>
 </html>

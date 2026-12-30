@@ -67,7 +67,7 @@ check('admin.html & admin.core.js integrate admin voting, multi-select 10 & anon
   assert(!adminHtml.includes('<th>Người được bầu</th>'), 'Voters table must be anonymous (no Người được bầu column)');
   assert(adminHtml.includes('id="voteTabCastBtn"') && adminHtml.includes('id="adminSelfVoteRoot"'), 'Missing Admin self-vote tab');
   assert(adminHtml.includes('js/student.voting.js?v=6'), 'Missing student.voting.js?v=6 in admin.html');
-  assert(adminHtml.includes('js/admin/admin.voting.js?v=11'), 'Missing admin.voting.js?v=11');
+  assert(adminHtml.includes('js/admin/admin.voting.js?v=12'), 'Missing admin.voting.js?v=12');
   assert(adminCore.includes('initAdminVotingView'), 'Missing initAdminVotingView in admin.core.js');
   assert(mig3.includes('ADD COLUMN IF NOT EXISTS max_choices int NOT NULL DEFAULT 10'), 'Missing max_choices column');
   assert(mig3.includes('FUNCTION public.student_cast_team_votes('), 'Missing student_cast_team_votes RPC');
@@ -105,13 +105,13 @@ check('Weekly diligence ranking sorts by ranking_fine_vnd ASC (late fine + excus
   const panelStart = adminHtml.indexOf('id="votePanelDiligence"');
   const panelEnd = adminHtml.indexOf('</section>', panelStart);
   const dilHtml = adminHtml.slice(panelStart, panelEnd);
-  assert(dilHtml.includes('Tiền phạt (Trễ)'), 'Diligence table must show Tiền phạt (Trễ) column');
-  assert(dilHtml.includes('Mức phạt XH'), 'Diligence table must show Mức phạt XH column');
+  assert(dilHtml.includes('Tiền phạt'), 'Diligence table must show Tiền phạt column');
+  assert(dilHtml.includes('Điểm trừ'), 'Diligence table must show Điểm trừ column');
 
   assert(adminVotingJs.includes('excused * 10000 + unexcused * 100000'), 'Frontend fallback formula must match 10k/100k rule');
   assert(adminVotingJs.includes("'Tăng ca bù (giờ)'"), 'Excel export must include Tăng ca bù (giờ)');
-  assert(adminVotingJs.includes("'Tiền phạt đi trễ (VNĐ)'"), 'Excel export must include Tiền phạt đi trễ (VNĐ)');
-  assert(adminVotingJs.includes("'Mức phạt xếp hạng (VNĐ)'"), 'Excel export must include Mức phạt xếp hạng (VNĐ)');
+  assert(adminVotingJs.includes("'Tiền phạt (VNĐ)'"), 'Excel export must include Tiền phạt (VNĐ)');
+  assert(adminVotingJs.includes("'Điểm trừ xếp hạng'"), 'Excel export must include Điểm trừ xếp hạng');
 });
 
 check('Per-session overtime penalty migration enforces >= 2026-12-26 and >15p=1h, 30p=2h, 60p=4h without cross-session accumulation (TASK-084)', () => {
@@ -150,7 +150,7 @@ check('Student portal provides BXH Chuyên cần & itemized penalty details with
   assert(migSt.includes('FUNCTION public.student_get_diligence_details('), 'Missing student_get_diligence_details RPC');
   assert(checkinHtml.includes('id="snav-diligence"'), 'Missing #snav-diligence in checkin.html');
   assert(checkinHtml.includes('id="view-diligence"'), 'Missing #view-diligence in checkin.html');
-  assert(checkinHtml.includes('js/student.diligence.js?v=1'), 'Missing student.diligence.js?v=1 in checkin.html');
+  assert(checkinHtml.includes('js/student.diligence.js?v=2'), 'Missing student.diligence.js?v=2 in checkin.html');
   assert(stDilJs.includes('openStudentDiligenceDetail('), 'Missing openStudentDiligenceDetail in student.diligence.js');
 });
 

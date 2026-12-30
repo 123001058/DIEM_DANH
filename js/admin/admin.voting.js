@@ -57,6 +57,20 @@
     return Number(val || 0).toLocaleString('vi-VN') + 'đ';
   }
 
+  function vaPenaltyPts(rankingFineVnd) {
+    return Math.round(Number(rankingFineVnd || 0) / 1000);
+  }
+
+  function vaFmtPenaltyPts(rankingFineVnd) {
+    return vaPenaltyPts(rankingFineVnd) + ' điểm';
+  }
+
+  function vaCleanReasonText(txt) {
+    return String(txt || '—')
+      .replace(/\(\+10k XH\)/g, '(+10 điểm trừ)')
+      .replace(/\(\+100k XH\)/g, '(+100 điểm trừ)');
+  }
+
   function calcRankingFineVnd(item) {
     if (item && item.ranking_fine_vnd !== undefined && item.ranking_fine_vnd !== null) {
       return Number(item.ranking_fine_vnd) || 0;
@@ -306,11 +320,11 @@
               <div style="font-size:12px;font-weight:800;color:#b45309;margin-bottom:4px;">🌟 THÀNH VIÊN CHUYÊN CẦN NHẤT TUẦN (${vaEscape(voteAdminState.diligenceFrom)} → ${vaEscape(voteAdminState.diligenceTo)})</div>
               <div style="font-size:20px;font-weight:900;color:var(--text);">${vaEscape(top1.name)} <code style="font-size:13px;font-weight:700;color:var(--muted);">${vaEscape(top1.mssv)}</code></div>
               <div style="font-size:13px;color:var(--muted);margin-top:4px;">
-                Có mặt: <b style="color:#15803d">${top1.present_count}</b> · Đi muộn: <b style="color:#b45309">${top1.late_count}</b> · Có phép: <b>${top1.excused_count}</b> · Vắng K.phép: <b style="color:${top1.unexcused_count > 0 ? '#b91c1c' : '#15803d'}">${top1.unexcused_count}</b>${top1Ot > 0 ? ` · Tăng ca bù: <b style="color:#7e22ce">+${top1Ot}h</b>` : ''} · Tiền phạt (trễ): <b style="color:${top1ActualFine > 0 ? '#b91c1c' : '#15803d'}">${vaFmtVnd(top1ActualFine)}</b> · Mức phạt xếp hạng: <b style="color:#0f766e">${vaFmtVnd(top1RankFine)}</b>
+                Có mặt: <b style="color:#15803d">${top1.present_count}</b> · Đi muộn: <b style="color:#b45309">${top1.late_count}</b> · Có phép: <b>${top1.excused_count}</b> · Vắng K.phép: <b style="color:${top1.unexcused_count > 0 ? '#b91c1c' : '#15803d'}">${top1.unexcused_count}</b>${top1Ot > 0 ? ` · Tăng ca bù: <b style="color:#7e22ce">+${top1Ot}h</b>` : ''} · Tiền phạt: <b style="color:${top1ActualFine > 0 ? '#b91c1c' : '#15803d'}">${vaFmtVnd(top1ActualFine)}</b> · Điểm trừ: <b style="color:#0f766e">${vaFmtPenaltyPts(top1RankFine)}</b>
               </div>
             </div>
             <div style="text-align:right;padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);">
-              <div style="font-size:11px;font-weight:700;color:var(--muted);">TỔNG TIỀN PHẠT ĐI TRỄ TRONG KỲ</div>
+              <div style="font-size:11px;font-weight:700;color:var(--muted);">TỔNG QUỸ PHẠT</div>
               <div style="font-size:20px;font-weight:900;color:#dc2626;margin-top:2px;">${vaFmtVnd(voteAdminState.totalFundVnd)}</div>
             </div>
           </div>
@@ -352,7 +366,7 @@
           <td style="text-align:center;color:${item.unexcused_count > 0 ? '#b91c1c' : 'var(--muted)'};font-weight:700">${item.unexcused_count}</td>
           <td style="text-align:center">${otCell}</td>
           <td style="text-align:right;font-weight:700;color:${actualFine > 0 ? '#b91c1c' : '#15803d'}">${vaFmtVnd(actualFine)}</td>
-          <td style="text-align:right;font-weight:800;color:${rankFine === 0 ? '#15803d' : '#0f766e'}">${vaFmtVnd(rankFine)}</td>
+          <td style="text-align:right;font-weight:800;color:${rankFine === 0 ? '#15803d' : '#0f766e'}">${vaFmtPenaltyPts(rankFine)}</td>
         </tr>
       `;
     }).join('');
@@ -391,8 +405,8 @@
               <tr>
                 <th style="text-align:left;padding:8px 10px;">Ngày & Ca</th>
                 <th style="text-align:center;padding:8px 8px;">Trạng thái</th>
-                <th style="text-align:right;padding:8px 8px;">Phạt trễ</th>
-                <th style="text-align:right;padding:8px 8px;">Phạt XH</th>
+                <th style="text-align:right;padding:8px 8px;">Tiền phạt</th>
+                <th style="text-align:right;padding:8px 8px;">Điểm trừ</th>
                 <th style="text-align:left;padding:8px 10px;">Lý do cụ thể / Ghi chú</th>
                 <th style="text-align:center;padding:8px 8px;">Sửa</th>
               </tr>
@@ -443,8 +457,8 @@
     if (sumEl) {
       const ot = Number(s.overtime_hours || 0);
       sumEl.innerHTML = `
-        <span class="badge" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:800;padding:5px 10px;">Tiền phạt (Trễ): ${vaFmtVnd(s.total_fine_vnd)}</span>
-        <span class="badge" style="background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;font-weight:800;padding:5px 10px;">Mức phạt XH: ${vaFmtVnd(s.ranking_fine_vnd)}</span>
+        <span class="badge" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:800;padding:5px 10px;">Tiền phạt: ${vaFmtVnd(s.total_fine_vnd)}</span>
+        <span class="badge" style="background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;font-weight:800;padding:5px 10px;">Điểm trừ: ${vaFmtPenaltyPts(s.ranking_fine_vnd)}</span>
         ${ot > 0 ? `<span class="badge" style="background:#f3e8ff;color:#7e22ce;border:1px solid #d8b4fe;font-weight:800;padding:5px 10px;">⏱ Tăng ca bù: +${ot}h</span>` : ''}
         <span class="badge" style="background:var(--surface-2);color:var(--text);font-weight:700;padding:5px 10px;">Có mặt: ${Number(s.present_count || 0)} · Đi muộn: ${Number(s.late_count || 0)} · Có phép: ${Number(s.excused_count || 0)} · Vắng K.P: ${Number(s.unexcused_count || 0)}</span>
       `;
@@ -480,9 +494,9 @@
           </td>
           <td style="text-align:center;padding:8px 8px;white-space:nowrap;">${statusBadge(item)}</td>
           <td style="text-align:right;padding:8px 8px;font-weight:700;color:${lateFine > 0 ? '#b91c1c' : '#15803d'};white-space:nowrap;">${vaFmtVnd(lateFine)}</td>
-          <td style="text-align:right;padding:8px 8px;font-weight:800;color:${rankFine > 0 ? '#0f766e' : '#15803d'};white-space:nowrap;">${vaFmtVnd(rankFine)}</td>
+          <td style="text-align:right;padding:8px 8px;font-weight:800;color:${rankFine > 0 ? '#0f766e' : '#15803d'};white-space:nowrap;">${vaFmtPenaltyPts(rankFine)}</td>
           <td style="padding:8px 10px;">
-            <div style="font-weight:600;color:var(--text);">${vaEscape(item.reason_text || '—')}${otHtml}</div>
+            <div style="font-weight:600;color:var(--text);">${vaEscape(vaCleanReasonText(item.reason_text))}${otHtml}</div>
             ${noteHtml}
           </td>
           <td style="text-align:center;padding:8px 8px;white-space:nowrap;">
@@ -523,7 +537,7 @@
             </div>
             <label for="dilQuickEditExcusedCheck" style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 11px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;cursor:pointer;font-size:12.5px;color:#92400e;line-height:1.4">
               <input type="checkbox" id="dilQuickEditExcusedCheck" onchange="toggleDiligenceQuickEditExcused(this.checked)" style="margin-top:2px;width:15px;height:15px;accent-color:#d97706;cursor:pointer">
-              <span><b>Đè trạng thái thành "Vắng có phép" (0đ)</b> — xóa phạt vắng K.phép 100k và chuyển sang Có phép (+10k XH).</span>
+              <span><b>Đè trạng thái thành "Vắng có phép" (0đ)</b> — xóa phạt vắng K.phép và chuyển sang Có phép (+10 điểm trừ).</span>
             </label>
           </div>
           <div>
@@ -557,7 +571,7 @@
     if (infoEl) {
       infoEl.innerHTML = `<b>${vaEscape(d.name)}</b> (<code>${vaEscape(d.mssv)}</code>)<br>` +
         `Ca: <b>${vaEscape(formatDiligenceDateShort(item.sess_date))} · ${vaEscape(item.session_name)}</b><br>` +
-        `<span style="color:var(--muted)">Hiện tại: <b>${vaEscape(item.status)}</b> · Phạt trễ: <b style="color:#b91c1c">${vaFmtVnd(item.late_fine_vnd)}</b> · Phạt XH: <b style="color:#0f766e">${vaFmtVnd(item.ranking_fine_vnd)}</b></span>`;
+        `<span style="color:var(--muted)">Hiện tại: <b>${vaEscape(item.status)}</b> · Tiền phạt: <b style="color:#b91c1c">${vaFmtVnd(item.late_fine_vnd)}</b> · Điểm trừ: <b style="color:#0f766e">${vaFmtPenaltyPts(item.ranking_fine_vnd)}</b></span>`;
     }
     const initFine = item.status === 'vắng không phép' ? 100000 : Number(item.late_fine_vnd || 0);
     if (amtEl) amtEl.value = String(initFine);
@@ -696,9 +710,9 @@
     const lines = [
       `Chi tiết phạt ${d.name} (${d.mssv}) [${d.from_date} → ${d.to_date}]:`,
       ...(pen.length
-        ? pen.map(x => `- ${formatDiligenceDateShort(x.sess_date)} (${x.session_name}): ${x.reason_text}${x.late_fine_vnd > 0 ? ' · Phạt trễ ' + vaFmtVnd(x.late_fine_vnd) : ''}${x.overtime_hours > 0 ? ' · Bù +' + x.overtime_hours + 'h' : ''}`)
+        ? pen.map(x => `- ${formatDiligenceDateShort(x.sess_date)} (${x.session_name}): ${vaCleanReasonText(x.reason_text)}${x.late_fine_vnd > 0 ? ' · Tiền phạt ' + vaFmtVnd(x.late_fine_vnd) : ''}${x.overtime_hours > 0 ? ' · Bù +' + x.overtime_hours + 'h' : ''}`)
         : ['- Không có ca nào bị phạt/vắng.']),
-      `=> Tổng phạt trễ: ${vaFmtVnd(s.total_fine_vnd)} | Mức phạt XH: ${vaFmtVnd(s.ranking_fine_vnd)}${Number(s.overtime_hours || 0) > 0 ? ' | Tăng ca bù: +' + s.overtime_hours + 'h' : ''}`
+      `=> Tổng tiền phạt: ${vaFmtVnd(s.total_fine_vnd)} | Điểm trừ: ${vaFmtPenaltyPts(s.ranking_fine_vnd)}${Number(s.overtime_hours || 0) > 0 ? ' | Tăng ca bù: +' + s.overtime_hours + 'h' : ''}`
     ];
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
@@ -918,8 +932,8 @@
       'Có phép': x.excused_count,
       'Vắng K.phép': x.unexcused_count,
       'Tăng ca bù (giờ)': Number(x.overtime_hours || 0),
-      'Tiền phạt đi trễ (VNĐ)': Number(x.total_fine_vnd || 0),
-      'Mức phạt xếp hạng (VNĐ)': calcRankingFineVnd(x)
+      'Tiền phạt (VNĐ)': Number(x.total_fine_vnd || 0),
+      'Điểm trừ xếp hạng': vaPenaltyPts(calcRankingFineVnd(x))
     }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(lbRows), 'Top_Bau_Chon');
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dilRows), 'Bang_Chuyen_Can');

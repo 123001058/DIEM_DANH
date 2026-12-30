@@ -29,6 +29,16 @@
     return Number(val || 0).toLocaleString('vi-VN') + 'đ';
   }
 
+  function sdFmtPenaltyPts(rankingFineVnd) {
+    return Math.round(Number(rankingFineVnd || 0) / 1000) + ' điểm';
+  }
+
+  function sdCleanReason(txt) {
+    return String(txt || '—')
+      .replace(/\(\+10k XH\)/g, '(+10 điểm trừ)')
+      .replace(/\(\+100k XH\)/g, '(+100 điểm trừ)');
+  }
+
   function sdFmtDateShort(ymd) {
     if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd || '—';
     const [, m, d] = ymd.split('-');
@@ -106,8 +116,8 @@
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <div style="text-align:right;">
-              <div style="font-size:11px;color:var(--muted);font-weight:700;">Phạt trễ / Phạt XH</div>
-              <div style="font-size:14px;font-weight:900;color:${Number(myRow.total_fine_vnd || 0) > 0 ? '#b91c1c' : '#15803d'};">${sdFmtVnd(myRow.total_fine_vnd)} <span style="color:#0f766e;font-weight:800;">/ ${sdFmtVnd(myRow.ranking_fine_vnd)}</span></div>
+              <div style="font-size:11px;color:var(--muted);font-weight:700;">Tiền phạt / Điểm trừ</div>
+              <div style="font-size:14px;font-weight:900;color:${Number(myRow.total_fine_vnd || 0) > 0 ? '#b91c1c' : '#15803d'};">${sdFmtVnd(myRow.total_fine_vnd)} <span style="color:#0f766e;font-weight:800;">/ ${sdFmtPenaltyPts(myRow.ranking_fine_vnd)}</span></div>
             </div>
             <button type="button" class="btn-main" style="padding:7px 12px;font-size:12px;width:auto;" onclick="openStudentDiligenceDetail('${sdEscape(myRow.mssv).replace(/'/g, "\\'")}', '${sdEscape(myRow.name).replace(/'/g, "\\'")}')">🔍 Xem lý do</button>
           </div>
@@ -122,7 +132,7 @@
             <div style="font-size:11px;font-weight:800;color:#b45309;">🌟 CHUYÊN CẦN NHẤT KỲ (${sdEscape(sdFmtDateShort(stDilState.fromDate))} → ${sdEscape(sdFmtDateShort(stDilState.toDate))})</div>
             <div style="font-size:16px;font-weight:900;color:var(--text);margin-top:2px;">${sdEscape(top1.name)} <code style="font-size:12px;color:var(--muted);">${sdEscape(top1.mssv)}</code></div>
           </div>
-          <div style="font-size:12.5px;font-weight:800;color:#0f766e;">Mức phạt XH: ${sdFmtVnd(top1.ranking_fine_vnd)}</div>
+          <div style="font-size:12.5px;font-weight:800;color:#0f766e;">Điểm trừ: ${sdFmtPenaltyPts(top1.ranking_fine_vnd)}</div>
         </div>
       `
       : '';
@@ -151,7 +161,7 @@
               <td style="text-align:center;padding:8px 6px;color:${item.unexcused_count > 0 ? '#b91c1c' : 'var(--muted)'};font-weight:700;">${item.unexcused_count}</td>
               <td style="text-align:center;padding:8px 6px;">${ot > 0 ? `<span style="padding:2px 6px;border-radius:6px;background:#f3e8ff;color:#7e22ce;font-size:11px;font-weight:800;">+${ot}h</span>` : '<span style="color:var(--muted)">—</span>'}</td>
               <td style="text-align:right;padding:8px 8px;font-weight:700;color:${actualFine > 0 ? '#b91c1c' : '#15803d'};white-space:nowrap;">${sdFmtVnd(actualFine)}</td>
-              <td style="text-align:right;padding:8px 8px;font-weight:800;color:${rankFine === 0 ? '#15803d' : '#0f766e'};white-space:nowrap;">${sdFmtVnd(rankFine)}</td>
+              <td style="text-align:right;padding:8px 8px;font-weight:800;color:${rankFine === 0 ? '#15803d' : '#0f766e'};white-space:nowrap;">${sdFmtPenaltyPts(rankFine)}</td>
             </tr>
           `;
         }).join('')
@@ -181,8 +191,8 @@
               <th style="padding:9px 6px;text-align:center;">Phép</th>
               <th style="padding:9px 6px;text-align:center;">K.P</th>
               <th style="padding:9px 6px;text-align:center;">Bù</th>
-              <th style="padding:9px 8px;text-align:right;">Phạt trễ</th>
-              <th style="padding:9px 8px;text-align:right;">Phạt XH ↑</th>
+              <th style="padding:9px 8px;text-align:right;">Tiền phạt</th>
+              <th style="padding:9px 8px;text-align:right;">Điểm trừ ↑</th>
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>
@@ -218,8 +228,8 @@
               <tr style="background:var(--surface-2,#f8fafc);border-bottom:1px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;">
                 <th style="padding:8px;text-align:left;">Ngày & Ca</th>
                 <th style="padding:8px;text-align:center;">Trạng thái</th>
-                <th style="padding:8px;text-align:right;">Phạt trễ</th>
-                <th style="padding:8px;text-align:right;">Phạt XH</th>
+                <th style="padding:8px;text-align:right;">Tiền phạt</th>
+                <th style="padding:8px;text-align:right;">Điểm trừ</th>
                 <th style="padding:8px;text-align:left;">Lý do cụ thể / Ghi chú</th>
               </tr>
             </thead>
@@ -260,8 +270,8 @@
     if (sumEl) {
       const ot = Number(s.overtime_hours || 0);
       sumEl.innerHTML = `
-        <span style="padding:4px 9px;border-radius:999px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-size:11.5px;font-weight:800;">Phạt trễ: ${sdFmtVnd(s.total_fine_vnd)}</span>
-        <span style="padding:4px 9px;border-radius:999px;background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;font-size:11.5px;font-weight:800;">Phạt XH: ${sdFmtVnd(s.ranking_fine_vnd)}</span>
+        <span style="padding:4px 9px;border-radius:999px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-size:11.5px;font-weight:800;">Tiền phạt: ${sdFmtVnd(s.total_fine_vnd)}</span>
+        <span style="padding:4px 9px;border-radius:999px;background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;font-size:11.5px;font-weight:800;">Điểm trừ: ${sdFmtPenaltyPts(s.ranking_fine_vnd)}</span>
         ${ot > 0 ? `<span style="padding:4px 9px;border-radius:999px;background:#f3e8ff;color:#7e22ce;border:1px solid #d8b4fe;font-size:11.5px;font-weight:800;">⏱ Tăng ca bù: +${ot}h</span>` : ''}
       `;
     }
@@ -293,9 +303,9 @@
           </td>
           <td style="padding:8px;text-align:center;white-space:nowrap;">${badge(item)}</td>
           <td style="padding:8px;text-align:right;font-weight:700;color:${lateFine > 0 ? '#b91c1c' : '#15803d'};white-space:nowrap;">${sdFmtVnd(lateFine)}</td>
-          <td style="padding:8px;text-align:right;font-weight:800;color:${rankFine > 0 ? '#0f766e' : '#15803d'};white-space:nowrap;">${sdFmtVnd(rankFine)}</td>
+          <td style="padding:8px;text-align:right;font-weight:800;color:${rankFine > 0 ? '#0f766e' : '#15803d'};white-space:nowrap;">${sdFmtPenaltyPts(rankFine)}</td>
           <td style="padding:8px;">
-            <div style="font-weight:600;">${sdEscape(item.reason_text || '—')}${ot > 0 ? ` <span style="padding:1px 6px;border-radius:5px;background:#f3e8ff;color:#7e22ce;font-size:10.5px;font-weight:800;">⏱ +${ot}h bù</span>` : ''}</div>
+            <div style="font-weight:600;">${sdEscape(sdCleanReason(item.reason_text))}${ot > 0 ? ` <span style="padding:1px 6px;border-radius:5px;background:#f3e8ff;color:#7e22ce;font-size:10.5px;font-weight:800;">⏱ +${ot}h bù</span>` : ''}</div>
             ${note ? `<div style="margin-top:2px;font-size:11px;color:var(--muted);">📝 ${sdEscape(note)}</div>` : ''}
           </td>
         </tr>
