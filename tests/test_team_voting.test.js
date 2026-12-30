@@ -67,7 +67,7 @@ check('admin.html & admin.core.js integrate admin voting, multi-select 10 & anon
   assert(!adminHtml.includes('<th>Người được bầu</th>'), 'Voters table must be anonymous (no Người được bầu column)');
   assert(adminHtml.includes('id="voteTabCastBtn"') && adminHtml.includes('id="adminSelfVoteRoot"'), 'Missing Admin self-vote tab');
   assert(adminHtml.includes('js/student.voting.js?v=6'), 'Missing student.voting.js?v=6 in admin.html');
-  assert(adminHtml.includes('js/admin/admin.voting.js?v=10'), 'Missing admin.voting.js?v=10');
+  assert(adminHtml.includes('js/admin/admin.voting.js?v=11'), 'Missing admin.voting.js?v=11');
   assert(adminCore.includes('initAdminVotingView'), 'Missing initAdminVotingView in admin.core.js');
   assert(mig3.includes('ADD COLUMN IF NOT EXISTS max_choices int NOT NULL DEFAULT 10'), 'Missing max_choices column');
   assert(mig3.includes('FUNCTION public.student_cast_team_votes('), 'Missing student_cast_team_votes RPC');
@@ -135,6 +135,8 @@ check('Clicking a diligence row opens itemized penalty details modal backed by a
   assert(migDet.includes('FUNCTION public.admin_get_student_diligence_details('), 'Missing admin_get_student_diligence_details RPC');
   assert(adminVotingJs.includes('openDiligenceDetailModal('), 'Missing clickable openDiligenceDetailModal row handler');
   assert(adminVotingJs.includes("'admin_get_student_diligence_details'"), 'Missing RPC call to admin_get_student_diligence_details');
+  assert(adminVotingJs.includes('openDiligenceItemEdit('), 'Missing inline edit button inside diligence details modal');
+  assert(adminVotingJs.includes('submitDiligenceItemEdit'), 'Missing inline submitDiligenceItemEdit handler');
 });
 
 check('Student portal provides BXH Chuyên cần & itemized penalty details without leaking voting results (TASK-088)', () => {

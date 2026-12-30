@@ -1825,3 +1825,18 @@ ode -c js/admin/admin.attendance.js exit 0.
 - **Tiêu chí nghiệm thu (DoD):**
   - [ ] Migration áp dụng live lên Supabase Cloud; kiểm thử thực tế 2 RPC bằng JWT sinh viên thường (không phải Admin) trả về `ok = true`.
   - [ ] `node --check js/student.diligence.js`, `tests/test_team_voting.test.js`, `tests/test_student_auto_checkout.js`, `git diff --check` PASS 100%.
+
+
+---
+
+### [TASK-089] Bấm sửa tiền phạt / đè Vắng có phép trực tiếp ngay trong popup Chi tiết phạt BXH Chuyên cần Admin
+
+- **Ngày tạo:** 2026-12-30
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:**
+  1. Trong popup `#diligenceDetailModal` (Admin), cho phép bấm trực tiếp vào bất kỳ dòng ca nào (hoặc nút `✏️ Sửa`) để mở popup chỉnh nhanh số tiền phạt / đè trạng thái thành `Vắng có phép (0đ)` cho đúng ca đó qua RPC `admin_set_attendance_fine`.
+  2. Sau khi lưu, tự động cập nhật ngay cả bảng chi tiết trong modal lẫn BXH Chuyên cần tuần bên dưới.
+- **Phạm vi tác động:**
+  - `js/admin/admin.voting.js`, `admin.html` (`?v=11`), `tests/test_team_voting.test.js`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] `node --check js/admin/admin.voting.js`, `tests/test_team_voting.test.js`, `git diff --check` PASS 100%.

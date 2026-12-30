@@ -3502,3 +3502,18 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - `node tests/test_student_auto_checkout.js` → **PASS (8/8 checks)**
   - `git diff --check` → **PASS**
 - **Trạng thái:** `[VERIFYING]` — Đã đẩy live lên Supabase Cloud & GitHub Pages; chờ kiểm tra trên điện thoại sinh viên thật.
+
+
+---
+
+## TLOG-103: Bấm sửa tiền phạt / đè Vắng có phép trực tiếp ngay trong popup Chi tiết phạt Admin (`TASK-089`)
+
+- **Thời gian:** 2026-12-30 15:06 (UTC+7)
+- **Phạm vi thay đổi:**
+  - `js/admin/admin.voting.js` & `admin.html` (`?v=11`): Thêm cột nút **`✏️ Sửa`** (và bấm trực tiếp vào dòng ca) trong `#diligenceDetailModal`, mở sub-modal `#diligenceQuickEditModal` gọi RPC `admin_set_attendance_fine` để chỉnh số tiền phạt hoặc đè trạng thái thành `Vắng có phép (0đ)`, rồi tự reload ngay cả modal chi tiết lẫn BXH tuần bên dưới.
+  - `tests/test_team_voting.test.js`: Cập nhật kiểm tra `?v=11`, `openDiligenceItemEdit`, `submitDiligenceItemEdit`.
+- **Kết quả kiểm thử thực tế:**
+  - `node --check js/admin/admin.voting.js` → **PASS**
+  - `node tests/test_team_voting.test.js` → **PASS (8/8 checks)**
+  - `git diff --check` → **PASS**
+- **Trạng thái:** `[VERIFYING]` — Đã push lên GitHub Pages; chờ người dùng kiểm tra trực tiếp trên trình duyệt.

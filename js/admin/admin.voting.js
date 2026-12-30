@@ -394,6 +394,7 @@
                 <th style="text-align:right;padding:8px 8px;">Phạt trễ</th>
                 <th style="text-align:right;padding:8px 8px;">Phạt XH</th>
                 <th style="text-align:left;padding:8px 10px;">Lý do cụ thể / Ghi chú</th>
+                <th style="text-align:center;padding:8px 8px;">Sửa</th>
               </tr>
             </thead>
             <tbody id="diligenceDetailTbody"></tbody>
@@ -451,7 +452,7 @@
 
     const list = _diligenceDetailFilter === 'penalized' ? penItems : allItems;
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:#15803d;font-weight:700;">✅ Không có ca nào bị phạt hoặc vắng trong khoảng ngày này!</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:24px;color:#15803d;font-weight:700;">✅ Không có ca nào bị phạt hoặc vắng trong khoảng ngày này!</td></tr>`;
       return;
     }
 
@@ -470,8 +471,9 @@
       const rawNote = typeof getStudentCleanNote === 'function' ? getStudentCleanNote(item.note) : String(item.note || '').trim();
       const noteHtml = rawNote ? `<div style="margin-top:3px;font-size:11.5px;color:var(--muted);">📝 ${vaEscape(rawNote)}</div>` : '';
       const otHtml = ot > 0 ? ` <span class="badge" style="background:#f3e8ff;color:#7e22ce;font-size:10.5px;font-weight:800;">⏱ +${ot}h bù</span>` : '';
+      const safeSid = String(item.session_id || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       return `
-        <tr>
+        <tr style="cursor:pointer;" title="Bấm để sửa tiền phạt / đè Vắng có phép cho ca này" onclick="openDiligenceItemEdit('${safeSid}')">
           <td style="padding:8px 10px;white-space:nowrap;">
             <div style="font-weight:800;color:var(--text);">${vaEscape(formatDiligenceDateShort(item.sess_date))} · ${vaEscape(item.session_name)}</div>
             ${clock ? `<div style="font-size:11px;color:var(--muted);">Quét lúc ${vaEscape(clock)}</div>` : ''}
@@ -483,9 +485,164 @@
             <div style="font-weight:600;color:var(--text);">${vaEscape(item.reason_text || '—')}${otHtml}</div>
             ${noteHtml}
           </td>
+          <td style="text-align:center;padding:8px 8px;white-space:nowrap;">
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px;font-size:11px;font-weight:700;" onclick="event.stopPropagation();openDiligenceItemEdit('${safeSid}')">✏️ Sửa</button>
+          </td>
         </tr>
       `;
     }).join('');
+  }
+
+  let _diligenceQuickEditItem = null;
+
+  function ensureDiligenceQuickEditModal() {
+    let overlay = document.getElementById('diligenceQuickEditModal');
+    if (overlay) return overlay;
+    overlay = document.createElement('div');
+    overlay.id = 'diligenceQuickEditModal';
+    overlay.className = 'modal-bg';
+    overlay.style.zIndex = '10020';
+    overlay.onclick = (e) => { if (e.target === overlay) closeDiligenceItemEdit(); };
+    overlay.innerHTML = `
+      <div class="modal" style="max-width:440px;width:94%;text-align:left">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+          <div style="font-size:15px;font-weight:800;color:var(--text)">✏️ Sửa tiền phạt / trạng thái ca</div>
+          <button type="button" onclick="closeDiligenceItemEdit()" style="border:none;background:var(--surface-2);color:var(--muted);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:700">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div id="dilQuickEditInfo" style="padding:10px 12px;background:var(--surface-2);border-radius:10px;font-size:12.5px;line-height:1.45"></div>
+          <div>
+            <label for="dilQuickEditAmount" style="display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px">Số tiền phạt mới (VNĐ):</label>
+            <input type="number" id="dilQuickEditAmount" min="0" max="500000" step="1000" oninput="onDiligenceQuickEditAmountInput()" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid var(--border-strong);border-radius:8px;font-size:16px;font-weight:800;background:var(--surface);color:var(--text)">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+              <button type="button" class="btn btn-secondary btn-sm" style="background:#fef3c7;color:#b45309;border-color:#fcd34d;font-weight:800" onclick="toggleDiligenceQuickEditExcused(true)">📋 Vắng có phép (0đ)</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="background:#dcfce7;color:#15803d;border-color:#86efac;font-weight:800" onclick="setDiligenceQuickEditPreset(0)">0đ (Miễn phạt)</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="setDiligenceQuickEditPreset(10000)">10.000đ</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="setDiligenceQuickEditPreset(20000)">20.000đ</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="setDiligenceQuickEditPreset(50000)">50.000đ</button>
+            </div>
+            <label for="dilQuickEditExcusedCheck" style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 11px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;cursor:pointer;font-size:12.5px;color:#92400e;line-height:1.4">
+              <input type="checkbox" id="dilQuickEditExcusedCheck" onchange="toggleDiligenceQuickEditExcused(this.checked)" style="margin-top:2px;width:15px;height:15px;accent-color:#d97706;cursor:pointer">
+              <span><b>Đè trạng thái thành "Vắng có phép" (0đ)</b> — xóa phạt vắng K.phép 100k và chuyển sang Có phép (+10k XH).</span>
+            </label>
+          </div>
+          <div>
+            <label for="dilQuickEditReason" style="display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px">Lý do điều chỉnh:</label>
+            <input type="text" id="dilQuickEditReason" maxlength="200" placeholder="VD: Xin nghỉ có phép / Web lag" style="width:100%;box-sizing:border-box;padding:8px 11px;border:1.5px solid var(--border-strong);border-radius:8px;font-size:13.5px;background:var(--surface);color:var(--text)">
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+          <button type="button" class="btn btn-secondary" onclick="closeDiligenceItemEdit()">Hủy</button>
+          <button type="button" class="btn btn-primary" id="btnSaveDilQuickEdit" onclick="submitDiligenceItemEdit()">💾 Lưu thay đổi</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    return overlay;
+  }
+
+  function openDiligenceItemEdit(sessionId) {
+    const d = _diligenceDetailData;
+    if (!d || !Array.isArray(d.items)) return;
+    const item = d.items.find(x => String(x.session_id) === String(sessionId));
+    if (!item) return;
+
+    _diligenceQuickEditItem = { mssv: d.mssv, name: d.name, item };
+    const overlay = ensureDiligenceQuickEditModal();
+    const infoEl = document.getElementById('dilQuickEditInfo');
+    const amtEl = document.getElementById('dilQuickEditAmount');
+    const excEl = document.getElementById('dilQuickEditExcusedCheck');
+    const rsnEl = document.getElementById('dilQuickEditReason');
+
+    if (infoEl) {
+      infoEl.innerHTML = `<b>${vaEscape(d.name)}</b> (<code>${vaEscape(d.mssv)}</code>)<br>` +
+        `Ca: <b>${vaEscape(formatDiligenceDateShort(item.sess_date))} · ${vaEscape(item.session_name)}</b><br>` +
+        `<span style="color:var(--muted)">Hiện tại: <b>${vaEscape(item.status)}</b> · Phạt trễ: <b style="color:#b91c1c">${vaFmtVnd(item.late_fine_vnd)}</b> · Phạt XH: <b style="color:#0f766e">${vaFmtVnd(item.ranking_fine_vnd)}</b></span>`;
+    }
+    const initFine = item.status === 'vắng không phép' ? 100000 : Number(item.late_fine_vnd || 0);
+    if (amtEl) amtEl.value = String(initFine);
+    if (excEl) excEl.checked = item.status === 'vắng có phép';
+    if (rsnEl) rsnEl.value = item.fine_override_reason || '';
+
+    overlay.classList.add('show');
+    if (amtEl) setTimeout(() => { amtEl.focus(); amtEl.select(); }, 40);
+  }
+
+  function closeDiligenceItemEdit() {
+    document.getElementById('diligenceQuickEditModal')?.classList.remove('show');
+    _diligenceQuickEditItem = null;
+  }
+
+  function toggleDiligenceQuickEditExcused(checked) {
+    const excEl = document.getElementById('dilQuickEditExcusedCheck');
+    const amtEl = document.getElementById('dilQuickEditAmount');
+    const rsnEl = document.getElementById('dilQuickEditReason');
+    const isChecked = !!checked;
+    if (excEl) excEl.checked = isChecked;
+    if (isChecked) {
+      if (amtEl) amtEl.value = '0';
+      if (rsnEl && !rsnEl.value.trim()) rsnEl.value = 'Vắng có phép';
+    }
+  }
+
+  function onDiligenceQuickEditAmountInput() {
+    const amtEl = document.getElementById('dilQuickEditAmount');
+    const excEl = document.getElementById('dilQuickEditExcusedCheck');
+    if (excEl && Number(amtEl?.value) > 0) excEl.checked = false;
+  }
+
+  function setDiligenceQuickEditPreset(val) {
+    const amtEl = document.getElementById('dilQuickEditAmount');
+    const excEl = document.getElementById('dilQuickEditExcusedCheck');
+    if (amtEl) amtEl.value = String(Math.max(0, Number(val) || 0));
+    if (excEl) excEl.checked = false;
+  }
+
+  async function submitDiligenceItemEdit() {
+    if (!_diligenceQuickEditItem) return;
+    const { mssv, name, item } = _diligenceQuickEditItem;
+    const amtEl = document.getElementById('dilQuickEditAmount');
+    const excEl = document.getElementById('dilQuickEditExcusedCheck');
+    const rsnEl = document.getElementById('dilQuickEditReason');
+    const btn = document.getElementById('btnSaveDilQuickEdit');
+
+    const markExcused = !!excEl?.checked;
+    const fineVal = markExcused ? 0 : Math.round(Number(amtEl?.value));
+    const reason = (rsnEl?.value || '').trim();
+
+    if (!Number.isFinite(fineVal) || fineVal < 0 || fineVal > 500000) {
+      vaToast('Số tiền không hợp lệ', 'Nhập số tiền từ 0 đến 500.000đ.', 'warning');
+      return;
+    }
+
+    if (btn) { btn.disabled = true; btn.textContent = 'Đang lưu...'; }
+    try {
+      const { data, error } = await supabase.rpc('admin_set_attendance_fine', {
+        p_session_id: String(item.session_id),
+        p_mssv: mssv,
+        p_total_fine_vnd: fineVal,
+        p_reason: reason,
+        p_mark_excused: markExcused
+      });
+      if (error || !data?.ok) {
+        vaToast('Lưu thất bại', data?.message || error?.message || 'Lỗi không xác định.', 'error');
+        return;
+      }
+      vaToast(
+        markExcused ? 'Đã chuyển sang Vắng có phép' : 'Đã cập nhật tiền phạt',
+        `${name} (${formatDiligenceDateShort(item.sess_date)}): ${markExcused ? 'Vắng có phép (0đ)' : vaFmtVnd(fineVal)}`,
+        'success'
+      );
+      closeDiligenceItemEdit();
+      await Promise.all([
+        openDiligenceDetailModal(mssv, name),
+        initAdminVotingView(voteAdminState.selectedRoundId, voteAdminState.diligenceFrom, voteAdminState.diligenceTo)
+      ]);
+    } catch (err) {
+      vaToast('Lỗi kết nối', err.message || 'Không thể lưu.', 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '💾 Lưu thay đổi'; }
+    }
   }
 
   async function openDiligenceDetailModal(mssv, name) {
@@ -501,7 +658,7 @@
     if (titleEl) titleEl.textContent = `🔍 Chi tiết phạt: ${name || mssv} (${mssv})`;
     if (subEl) subEl.textContent = `Khoảng thời gian: ${voteAdminState.diligenceFrom || '—'} → ${voteAdminState.diligenceTo || '—'}`;
     if (sumEl) sumEl.innerHTML = '';
-    if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">⏳ Đang tải chi tiết từng ca...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted);">⏳ Đang tải chi tiết từng ca...</td></tr>';
 
     overlay.classList.add('show');
 
@@ -518,7 +675,7 @@
       if (subEl) subEl.textContent = `Khoảng thời gian: ${data.from_date || voteAdminState.diligenceFrom} → ${data.to_date || voteAdminState.diligenceTo}`;
       renderDiligenceDetailBody();
     } catch (err) {
-      if (tbody) tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:#b91c1c;font-weight:700;">❌ ${vaEscape(err.message)}</td></tr>`;
+      if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:#b91c1c;font-weight:700;">❌ ${vaEscape(err.message)}</td></tr>`;
     }
   }
 
@@ -789,4 +946,10 @@
   window.closeDiligenceDetailModal = closeDiligenceDetailModal;
   window.setDiligenceDetailFilter = setDiligenceDetailFilter;
   window.copyDiligenceDetailText = copyDiligenceDetailText;
+  window.openDiligenceItemEdit = openDiligenceItemEdit;
+  window.closeDiligenceItemEdit = closeDiligenceItemEdit;
+  window.toggleDiligenceQuickEditExcused = toggleDiligenceQuickEditExcused;
+  window.onDiligenceQuickEditAmountInput = onDiligenceQuickEditAmountInput;
+  window.setDiligenceQuickEditPreset = setDiligenceQuickEditPreset;
+  window.submitDiligenceItemEdit = submitDiligenceItemEdit;
 })();
