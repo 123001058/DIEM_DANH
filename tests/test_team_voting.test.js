@@ -67,7 +67,7 @@ check('admin.html & admin.core.js integrate admin voting, multi-select 10 & anon
   assert(!adminHtml.includes('<th>Người được bầu</th>'), 'Voters table must be anonymous (no Người được bầu column)');
   assert(adminHtml.includes('id="voteTabCastBtn"') && adminHtml.includes('id="adminSelfVoteRoot"'), 'Missing Admin self-vote tab');
   assert(adminHtml.includes('js/student.voting.js?v=6'), 'Missing student.voting.js?v=6 in admin.html');
-  assert(adminHtml.includes('js/admin/admin.voting.js?v=9'), 'Missing admin.voting.js?v=9');
+  assert(adminHtml.includes('js/admin/admin.voting.js?v=10'), 'Missing admin.voting.js?v=10');
   assert(adminCore.includes('initAdminVotingView'), 'Missing initAdminVotingView in admin.core.js');
   assert(mig3.includes('ADD COLUMN IF NOT EXISTS max_choices int NOT NULL DEFAULT 10'), 'Missing max_choices column');
   assert(mig3.includes('FUNCTION public.student_cast_team_votes('), 'Missing student_cast_team_votes RPC');
@@ -124,6 +124,17 @@ check('Per-session overtime penalty migration enforces >= 2026-12-26 and >15p=1h
   assert(migOt.includes('coalesce(p_late_minutes, 0) <= 15 THEN 0'), 'Must keep <=15p at 0h');
   assert(migOt.includes('(coalesce(p_late_minutes, 0) / 15)::integer'), 'Must compute floor(late_minutes / 15)');
   assert(migOt.includes("'overtime_hours', r.overtime_hours"), 'Must return overtime_hours in _calc_diligence_ranking');
+});
+
+check('Clicking a diligence row opens itemized penalty details modal backed by admin_get_student_diligence_details (TASK-087)', () => {
+  const migDet = fs.readFileSync(
+    path.join(root, 'supabase', 'migrations', '20261230144000_diligence_student_penalty_details.sql'),
+    'utf8'
+  );
+  const adminVotingJs = fs.readFileSync(path.join(root, 'js', 'admin', 'admin.voting.js'), 'utf8');
+  assert(migDet.includes('FUNCTION public.admin_get_student_diligence_details('), 'Missing admin_get_student_diligence_details RPC');
+  assert(adminVotingJs.includes('openDiligenceDetailModal('), 'Missing clickable openDiligenceDetailModal row handler');
+  assert(adminVotingJs.includes("'admin_get_student_diligence_details'"), 'Missing RPC call to admin_get_student_diligence_details');
 });
 
 console.log(`\nTotal voting checks passed: ${passed}`);

@@ -3423,3 +3423,63 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - `node tests/test_p0_bugfixes_tdd.js` → **PASS (7/7)**
   - `git diff --check` → **PASS**
 - **Trạng thái:** `[VERIFYING]` — Backend live & toàn bộ automated tests PASS 100%.
+
+
+---
+
+## TLOG-099: Chuyển Kiosk gốc (`esp32_kiosk`) từ chia đôi 2 màn hình sang chỉ hiển thị duy nhất Mã QR toàn màn hình (TASK-085)
+
+- **Thời gian:** 2026-12-25 11:23 (UTC+7)
+- **Phạm vi thay đổi:**
+  - `esp32_kiosk/qr_display.h`: Loại bỏ phân vùng chia đôi 2 nửa màn hình (`SPLIT_CAM` 0..159 & `SPLIT_QR` 160..319), thay bằng `computeFullscreenQrLayout` & `drawFullscreenQRCode` vẽ **duy nhất Mã QR** phóng to tối đa theo chiều cao `240px` (integer scaling: QR 41×41 module đạt `scale = 5` → `205×205 px`, lớn gấp ~2.8 lần diện tích so với ô 123×123 cũ), căn chính giữa màn hình `320×240` trên nền trắng đồng nhất (`quiet zone >= 8px` mỗi cạnh).
+  - `esp32_kiosk/esp32_kiosk.ino`: Tắt hoàn toàn task `CamWorker` kéo luồng `:82/stream` & `:80/capture` từ ESP32-CAM và giải phóng 80KB RAM bộ đệm camera; giữ nguyên cấu hình IPS `320×240` (`setRotation(1)`, `invertDisplay(true)`), polling Supabase `get_open_session` mỗi `1000ms` trên Core 0, URL `checkin.html?t=<qr_token>`, màn hình `"CHUA MO PHIEN DIEM DANH"`, và bổ sung tự động `WiFi.reconnect()` + khóa đồng bộ `portMUX_TYPE qrStateMux`.
+  - `tests/test_kiosk_camera_address.py`: Kiểm tra bất biến không còn kết nối camera / chia đôi màn hình và biên dịch C++ thật bằng MSVC kiểm chứng toán học căn giữa QR toàn màn hình cho Version 4/5/6.
+  - `docs/FROZEN_FEATURES.md`: Cập nhật `FRZ-001` theo yêu cầu trực tiếp bằng văn bản của người dùng.
+- **Kết quả kiểm thử thực tế:**
+  - `arduino-cli.exe compile --fqbn esp32:esp32:esp32 c:\Users\ACER\Documents\GitHub\DIEM_DANH\esp32_kiosk` → **PASS (exit code 0)**:
+    - `Sketch uses 1102176 bytes (84%) of program storage space. Maximum is 1310720 bytes.`
+    - `Global variables use 49776 bytes (15%) of dynamic memory, leaving 277904 bytes for local variables. Maximum is 327680 bytes.`
+  - `py c:\Users\ACER\Documents\GitHub\DIEM_DANH\tests\test_kiosk_camera_address.py` → **PASS (exit code 0)**:
+    - `PASS fullscreen QR layout centered on 320x240 with integer module scaling & quiet zone`
+    - `PASS static camera-free & 1000ms Supabase QR sync invariants`
+  - `git diff --check` → **PASS**
+- **Trạng thái:** `[VERIFYING]` — Biên dịch firmware ESP32 & kiểm thử C++ PASS 100%; chờ người dùng cắm cáp COM nạp vào mạch Kiosk vật lý.
+
+
+---
+
+## TLOG-100: Đè trạng thái "Vắng có phép (0đ)" ngay trong popup Chỉnh tiền phạt (`TASK-086`)
+
+- **Thời gian:** 2026-12-30 14:02 (UTC+7)
+- **Phạm vi thay đổi:**
+  - `supabase/migrations/20261230140500_edit_fine_override_excused.sql`: Mở rộng `public.admin_set_attendance_fine(..., p_mark_excused boolean DEFAULT false)` — khi `p_mark_excused = true`, ép `status = 'vắng có phép'`, `category = 'Xin nghỉ'` (giữ nguyên `'Học trường'`/`'Lịch ngoài'` nếu có), `total_fine_vnd = 0`, `absent_fine_vnd = 0`, `late_minutes = 0`, `early_leave = false`, `fine_override = true` (kể cả khi SV đang `vắng không phép` 100k hoặc chưa có dòng `attendance`).
+  - `js/admin/admin.tasks.js` & `admin.html` (`?v=18`): Bổ sung nút nhanh **`📋 Vắng có phép (0đ)`** và checkbox **`Đè trạng thái thành "Vắng có phép" (0đ)`** trong popup `openEditFineModal`; cập nhật ngay `rec.status`, `rec.category`, `rec.note`, `rec.totalFineVnd` sau khi lưu.
+  - `tests/test_checkout_fines_and_excel.js`: Bổ sung kiểm tra `#editFineMarkExcusedCheck`, `p_mark_excused`, và đồng bộ `rec.status`.
+- **Kết quả kiểm thử thực tế:**
+  - `npx supabase db query --linked --file supabase/migrations/20261230140500_edit_fine_override_excused.sql` → **PASS (exit code 0)**
+  - Kiểm thử DB ROLLBACK trên Supabase Cloud (`test_override_excused.sql`): chuyển dòng `vắng không phép` (`100000đ`) bằng `admin_set_attendance_fine(..., p_mark_excused => true)` → xác nhận `status = 'vắng có phép'`, `category = 'Xin nghỉ'`, `total_fine_vnd = 0`, `absent_fine_vnd = 0` → **PASS (exit code 0)**
+  - `node --check js/admin/admin.tasks.js` → **PASS**
+  - `node tests/test_checkout_fines_and_excel.js` → **PASS**
+  - `node tests/test_p0_bugfixes_tdd.js` → **PASS (7/7)**
+  - `node tests/test_team_voting.test.js` → **PASS (6/6)**
+  - `git diff --check` → **PASS**
+- **Trạng thái:** `[VERIFYING]` — Migration đã live trên Supabase Cloud và toàn bộ test PASS 100%; chờ người dùng kiểm tra giao diện trình duyệt.
+
+
+---
+
+## TLOG-101: Bấm vào thành viên trên BXH Chuyên cần tuần để xem chi tiết lý do phạt từng ca (`TASK-087`)
+
+- **Thời gian:** 2026-12-30 14:39 (UTC+7)
+- **Phạm vi thay đổi:**
+  - `supabase/migrations/20261230144000_diligence_student_penalty_details.sql`: Tạo RPC `public.admin_get_student_diligence_details(p_mssv, p_from, p_to)` trả về chi tiết từng ca trong kỳ (ngày, tên ca, giờ quét, trạng thái, phút trễ, tiền phạt trễ, tăng ca bù, mức phạt XH, lý do Admin chỉnh và ghi chú), khớp 100% công thức `_calc_diligence_ranking`.
+  - `js/admin/admin.voting.js` & `admin.html` (`?v=10`): Cho phép bấm trực tiếp vào bất kỳ dòng thành viên nào trên `#voteDiligenceTbody` để mở popup `#diligenceDetailModal` (mặc định lọc `⚠️ Chỉ ca bị phạt / vắng`, có nút chuyển `📋 Tất cả các ca` và nút `📋 Copy lý do phạt` để dán Zalo).
+  - `tests/test_team_voting.test.js`: Cập nhật kiểm tra `?v=10` và bổ sung assertion cho `admin_get_student_diligence_details` + `openDiligenceDetailModal`.
+- **Kết quả kiểm thử thực tế:**
+  - `npx supabase db query --linked --file supabase/migrations/20261230144000_diligence_student_penalty_details.sql` → **PASS (exit code 0)**
+  - Kiểm thử live RPC trên Supabase Cloud (`test_diligence_details.sql` cho MSSV `123001188` từ `2026-12-21` đến `2026-12-30`) → **PASS (exit code 0)**
+  - `node --check js/admin/admin.voting.js` → **PASS**
+  - `node tests/test_team_voting.test.js` → **PASS (7/7 checks)**
+  - `node tests/test_checkout_fines_and_excel.js` → **PASS**
+  - `git diff --check` → **PASS**
+- **Trạng thái:** `[VERIFYING]` — Migration đã live trên Supabase Cloud và toàn bộ test PASS 100%; chờ người dùng kiểm tra trên trình duyệt.

@@ -339,11 +339,13 @@
       const otCell = otHours > 0
         ? `<span class="badge" style="background:#f3e8ff;color:#7e22ce;font-weight:800">+${otHours}h</span>`
         : '<span style="color:var(--muted)">—</span>';
+      const safeMssvAttr = String(item.mssv || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const safeNameAttr = String(item.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
       return `
-        <tr style="${rowBg}">
+        <tr style="${rowBg}cursor:pointer;transition:background .15s;" title="Bấm để xem chi tiết lý do phạt từng ca" onclick="openDiligenceDetailModal('${safeMssvAttr}', '${safeNameAttr}')">
           <td style="text-align:center;font-weight:700">${rankCell}</td>
           <td><code>${vaEscape(item.mssv)}</code></td>
-          <td style="font-weight:700">${vaEscape(item.name)}${isTop1 ? ' <span class="badge" style="background:#fef3c7;color:#92400e;font-size:10.5px">Chuyên cần nhất</span>' : ''}</td>
+          <td style="font-weight:700">${vaEscape(item.name)}${isTop1 ? ' <span class="badge" style="background:#fef3c7;color:#92400e;font-size:10.5px">Chuyên cần nhất</span>' : ''} <span style="font-size:11px;color:var(--muted);font-weight:600">🔍</span></td>
           <td style="text-align:center;color:#15803d;font-weight:700">${item.present_count}</td>
           <td style="text-align:center;color:#b45309;font-weight:700">${item.late_count}</td>
           <td style="text-align:center">${item.excused_count}</td>
@@ -354,6 +356,199 @@
         </tr>
       `;
     }).join('');
+  }
+
+  let _diligenceDetailData = null;
+  let _diligenceDetailFilter = 'penalized'; // 'penalized' | 'all'
+
+  function ensureDiligenceDetailModal() {
+    let overlay = document.getElementById('diligenceDetailModal');
+    if (overlay) return overlay;
+    overlay = document.createElement('div');
+    overlay.id = 'diligenceDetailModal';
+    overlay.className = 'modal-bg';
+    overlay.onclick = (e) => { if (e.target === overlay) closeDiligenceDetailModal(); };
+    overlay.innerHTML = `
+      <div class="modal" style="max-width:780px;width:95%;text-align:left;max-height:88vh;display:flex;flex-direction:column;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;">
+          <div>
+            <div id="diligenceDetailTitle" style="font-size:16px;font-weight:900;color:var(--text);">🔍 Chi tiết lý do phạt</div>
+            <div id="diligenceDetailSub" style="font-size:12.5px;color:var(--muted);margin-top:2px;"></div>
+          </div>
+          <button type="button" onclick="closeDiligenceDetailModal()" style="border:none;background:var(--surface-2);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px;font-weight:700;flex:none">✕</button>
+        </div>
+        <div id="diligenceDetailSummary" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="dilDetailBtnPenalized" class="btn btn-primary btn-sm" onclick="setDiligenceDetailFilter('penalized')">⚠️ Chỉ ca bị phạt / vắng</button>
+            <button type="button" id="dilDetailBtnAll" class="btn btn-secondary btn-sm" onclick="setDiligenceDetailFilter('all')">📋 Tất cả các ca</button>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="copyDiligenceDetailText()">📋 Copy lý do phạt</button>
+        </div>
+        <div style="overflow:auto;flex:1;border:1px solid var(--border);border-radius:10px;">
+          <table class="data-table" style="width:100%;margin:0;font-size:12.5px;">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding:8px 10px;">Ngày & Ca</th>
+                <th style="text-align:center;padding:8px 8px;">Trạng thái</th>
+                <th style="text-align:right;padding:8px 8px;">Phạt trễ</th>
+                <th style="text-align:right;padding:8px 8px;">Phạt XH</th>
+                <th style="text-align:left;padding:8px 10px;">Lý do cụ thể / Ghi chú</th>
+              </tr>
+            </thead>
+            <tbody id="diligenceDetailTbody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeDiligenceDetailModal()">Đóng</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    return overlay;
+  }
+
+  function formatDiligenceDateShort(ymd) {
+    if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd || '—';
+    const [, m, d] = ymd.split('-');
+    return `${d}/${m}`;
+  }
+
+  function formatDiligenceClock(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function renderDiligenceDetailBody() {
+    const d = _diligenceDetailData;
+    const sumEl = document.getElementById('diligenceDetailSummary');
+    const tbody = document.getElementById('diligenceDetailTbody');
+    const btnPen = document.getElementById('dilDetailBtnPenalized');
+    const btnAll = document.getElementById('dilDetailBtnAll');
+    if (btnPen) btnPen.className = _diligenceDetailFilter === 'penalized' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+    if (btnAll) btnAll.className = _diligenceDetailFilter === 'all' ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+    if (!d || !tbody) return;
+
+    const s = d.summary || {};
+    const allItems = Array.isArray(d.items) ? d.items : [];
+    const penItems = allItems.filter(x => x.is_penalized);
+    if (btnPen) btnPen.textContent = `⚠️ Chỉ ca bị phạt / vắng (${penItems.length})`;
+    if (btnAll) btnAll.textContent = `📋 Tất cả các ca (${allItems.length})`;
+
+    if (sumEl) {
+      const ot = Number(s.overtime_hours || 0);
+      sumEl.innerHTML = `
+        <span class="badge" style="background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-weight:800;padding:5px 10px;">Tiền phạt (Trễ): ${vaFmtVnd(s.total_fine_vnd)}</span>
+        <span class="badge" style="background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;font-weight:800;padding:5px 10px;">Mức phạt XH: ${vaFmtVnd(s.ranking_fine_vnd)}</span>
+        ${ot > 0 ? `<span class="badge" style="background:#f3e8ff;color:#7e22ce;border:1px solid #d8b4fe;font-weight:800;padding:5px 10px;">⏱ Tăng ca bù: +${ot}h</span>` : ''}
+        <span class="badge" style="background:var(--surface-2);color:var(--text);font-weight:700;padding:5px 10px;">Có mặt: ${Number(s.present_count || 0)} · Đi muộn: ${Number(s.late_count || 0)} · Có phép: ${Number(s.excused_count || 0)} · Vắng K.P: ${Number(s.unexcused_count || 0)}</span>
+      `;
+    }
+
+    const list = _diligenceDetailFilter === 'penalized' ? penItems : allItems;
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:24px;color:#15803d;font-weight:700;">✅ Không có ca nào bị phạt hoặc vắng trong khoảng ngày này!</td></tr>`;
+      return;
+    }
+
+    const statusBadge = (item) => {
+      if (item.status === 'có mặt') return '<span class="badge" style="background:#dcfce7;color:#15803d;font-weight:700">Có mặt</span>';
+      if (item.status === 'đi muộn') return `<span class="badge" style="background:#fef3c7;color:#b45309;font-weight:800">Đi muộn${item.late_minutes > 0 ? ' +' + item.late_minutes + 'p' : ''}</span>`;
+      if (item.status === 'vắng có phép') return '<span class="badge" style="background:#e0f2fe;color:#0369a1;font-weight:700">Vắng có phép</span>';
+      return '<span class="badge" style="background:#fee2e2;color:#b91c1c;font-weight:800">Vắng K.phép</span>';
+    };
+
+    tbody.innerHTML = list.map(item => {
+      const clock = (item.status === 'có mặt' || item.status === 'đi muộn') ? formatDiligenceClock(item.checkin_at) : '';
+      const lateFine = Number(item.late_fine_vnd || 0);
+      const rankFine = Number(item.ranking_fine_vnd || 0);
+      const ot = Number(item.overtime_hours || 0);
+      const rawNote = typeof getStudentCleanNote === 'function' ? getStudentCleanNote(item.note) : String(item.note || '').trim();
+      const noteHtml = rawNote ? `<div style="margin-top:3px;font-size:11.5px;color:var(--muted);">📝 ${vaEscape(rawNote)}</div>` : '';
+      const otHtml = ot > 0 ? ` <span class="badge" style="background:#f3e8ff;color:#7e22ce;font-size:10.5px;font-weight:800;">⏱ +${ot}h bù</span>` : '';
+      return `
+        <tr>
+          <td style="padding:8px 10px;white-space:nowrap;">
+            <div style="font-weight:800;color:var(--text);">${vaEscape(formatDiligenceDateShort(item.sess_date))} · ${vaEscape(item.session_name)}</div>
+            ${clock ? `<div style="font-size:11px;color:var(--muted);">Quét lúc ${vaEscape(clock)}</div>` : ''}
+          </td>
+          <td style="text-align:center;padding:8px 8px;white-space:nowrap;">${statusBadge(item)}</td>
+          <td style="text-align:right;padding:8px 8px;font-weight:700;color:${lateFine > 0 ? '#b91c1c' : '#15803d'};white-space:nowrap;">${vaFmtVnd(lateFine)}</td>
+          <td style="text-align:right;padding:8px 8px;font-weight:800;color:${rankFine > 0 ? '#0f766e' : '#15803d'};white-space:nowrap;">${vaFmtVnd(rankFine)}</td>
+          <td style="padding:8px 10px;">
+            <div style="font-weight:600;color:var(--text);">${vaEscape(item.reason_text || '—')}${otHtml}</div>
+            ${noteHtml}
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  async function openDiligenceDetailModal(mssv, name) {
+    const overlay = ensureDiligenceDetailModal();
+    const titleEl = document.getElementById('diligenceDetailTitle');
+    const subEl = document.getElementById('diligenceDetailSub');
+    const sumEl = document.getElementById('diligenceDetailSummary');
+    const tbody = document.getElementById('diligenceDetailTbody');
+
+    _diligenceDetailData = null;
+    _diligenceDetailFilter = 'penalized';
+
+    if (titleEl) titleEl.textContent = `🔍 Chi tiết phạt: ${name || mssv} (${mssv})`;
+    if (subEl) subEl.textContent = `Khoảng thời gian: ${voteAdminState.diligenceFrom || '—'} → ${voteAdminState.diligenceTo || '—'}`;
+    if (sumEl) sumEl.innerHTML = '';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted);">⏳ Đang tải chi tiết từng ca...</td></tr>';
+
+    overlay.classList.add('show');
+
+    try {
+      const { data, error } = await supabase.rpc('admin_get_student_diligence_details', {
+        p_mssv: mssv,
+        p_from: voteAdminState.diligenceFrom || null,
+        p_to: voteAdminState.diligenceTo || null
+      });
+      if (error || !data?.ok) {
+        throw new Error(data?.message || error?.message || 'Không tải được chi tiết phạt.');
+      }
+      _diligenceDetailData = data;
+      if (subEl) subEl.textContent = `Khoảng thời gian: ${data.from_date || voteAdminState.diligenceFrom} → ${data.to_date || voteAdminState.diligenceTo}`;
+      renderDiligenceDetailBody();
+    } catch (err) {
+      if (tbody) tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:#b91c1c;font-weight:700;">❌ ${vaEscape(err.message)}</td></tr>`;
+    }
+  }
+
+  function closeDiligenceDetailModal() {
+    document.getElementById('diligenceDetailModal')?.classList.remove('show');
+  }
+
+  function setDiligenceDetailFilter(mode) {
+    _diligenceDetailFilter = mode === 'all' ? 'all' : 'penalized';
+    renderDiligenceDetailBody();
+  }
+
+  async function copyDiligenceDetailText() {
+    const d = _diligenceDetailData;
+    if (!d) return;
+    const pen = (d.items || []).filter(x => x.is_penalized);
+    const s = d.summary || {};
+    const lines = [
+      `Chi tiết phạt ${d.name} (${d.mssv}) [${d.from_date} → ${d.to_date}]:`,
+      ...(pen.length
+        ? pen.map(x => `- ${formatDiligenceDateShort(x.sess_date)} (${x.session_name}): ${x.reason_text}${x.late_fine_vnd > 0 ? ' · Phạt trễ ' + vaFmtVnd(x.late_fine_vnd) : ''}${x.overtime_hours > 0 ? ' · Bù +' + x.overtime_hours + 'h' : ''}`)
+        : ['- Không có ca nào bị phạt/vắng.']),
+      `=> Tổng phạt trễ: ${vaFmtVnd(s.total_fine_vnd)} | Mức phạt XH: ${vaFmtVnd(s.ranking_fine_vnd)}${Number(s.overtime_hours || 0) > 0 ? ' | Tăng ca bù: +' + s.overtime_hours + 'h' : ''}`
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      vaToast('Đã sao chép', 'Đã copy chi tiết lý do phạt để dán vào Zalo.', 'success');
+    } catch (_) {
+      vaToast('Không copy được', 'Trình duyệt chặn clipboard.', 'warning');
+    }
   }
 
   function onAdminVoteRoundChanged() {
@@ -590,4 +785,8 @@
   window.toggleVoteRoundPublish = toggleVoteRoundPublish;
   window.deleteCurrentVoteRound = deleteCurrentVoteRound;
   window.exportAdminVotingExcel = exportAdminVotingExcel;
+  window.openDiligenceDetailModal = openDiligenceDetailModal;
+  window.closeDiligenceDetailModal = closeDiligenceDetailModal;
+  window.setDiligenceDetailFilter = setDiligenceDetailFilter;
+  window.copyDiligenceDetailText = copyDiligenceDetailText;
 })();

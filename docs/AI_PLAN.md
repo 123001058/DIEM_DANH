@@ -1747,3 +1747,62 @@ ode -c js/admin/admin.attendance.js exit 0.
   - [ ] Mọi phiên `<= 2026-12-25` trả về `0h` tăng ca; từ `2026-12-26` trở đi kiểm đúng biên `15p -> 0h`, `16p -> 1h`, `29p -> 1h`, `30p -> 2h`, `45p -> 3h`, `60p -> 4h`, và `10p + 10p` ở 2 ca khác nhau vẫn `= 0h` (không cộng dồn).
   - [ ] Khi `fine_override = true` và tiền phạt trễ `= 0đ`, số giờ tăng ca của ca đó `= 0h`.
   - [ ] Migration PASS trên Supabase Cloud và toàn bộ test suites PASS 100%.
+
+
+---
+
+### [TASK-085] Chuyển Kiosk gốc (`esp32_kiosk`) từ bố cục chia đôi 2 màn hình (Camera + QR) sang chỉ hiển thị duy nhất Mã QR toàn màn hình
+
+- **Ngày tạo:** 2026-12-25
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:**
+  1. Theo yêu cầu trực tiếp bằng văn bản của người dùng (*"sửa lại côde bên kiosk gốc mà hiển thị 2 cái màn hình riêng ấy làm cho t bây giờ còn hiển thị mã qr thoii"*), chuyển firmware `esp32_kiosk/` từ chế độ chia đôi màn hình 320×240 (Camera AI nửa trái + QR nửa phải) sang **chỉ hiển thị duy nhất Mã QR căn giữa toàn màn hình 320×240** (nền trắng sạch sẽ, tỉ lệ nguyên tối đa theo chiều cao 240px, không vạch chia đôi, không khung Camera AI, không sidebar phụ).
+  2. Tắt luồng kéo ảnh ESP32-CAM (`CamWorker` trên cổng `:82/stream` & `:80/capture`) và bỏ cấp phát bộ đệm camera 80KB để giải phóng hoàn toàn băng thông Wi-Fi / RAM cho `SupaWorker` (polling `get_open_session` mỗi `1000ms`), đồng thời tự động kết nối lại Wi-Fi nếu rớt mạng.
+  3. Giữ nguyên 100% URL rút gọn `checkin.html?t=<qr_token>`, cấu hình màn hình IPS `320×240` (`setRotation(1)`, `invertDisplay(true)`), chu kỳ polling `1000ms`, và màn hình chờ `"CHUA MO PHIEN DIEM DANH"` khi chưa có phiên mở.
+- **Phạm vi tác động:**
+  - `esp32_kiosk/esp32_kiosk.ino`
+  - `esp32_kiosk/qr_display.h`
+  - `tests/test_kiosk_camera_address.py`
+  - `docs/FROZEN_FEATURES.md`, `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] Màn hình 320×240 của `esp32_kiosk` khi có phiên mở chỉ vẽ duy nhất mã QR phóng to hết cỡ theo chiều cao 240px (integer scaling + quiet zone >= 8px mỗi cạnh), căn chính giữa màn hình 320×240, không còn chia 2 nửa màn hình và không kết nối ESP32-CAM.
+  - [ ] Khi chưa mở phiên hoặc phiên đóng, hiển thị màn hình `"CHUA MO PHIEN DIEM DANH"`.
+  - [ ] Biên dịch thực tế `esp32_kiosk/esp32_kiosk.ino` bằng `arduino-cli compile --fqbn esp32:esp32:esp32` đạt **PASS (exit code 0)** và kiểm thử C++ host-side (`python tests/test_kiosk_camera_address.py`) đạt **PASS**.
+
+
+---
+
+### [TASK-086] Cho phép đè trạng thái "Vắng có phép (0đ)" ngay trong popup Chỉnh tiền phạt (`admin_set_attendance_fine`)
+
+- **Ngày tạo:** 2026-12-30
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:**
+  1. Bổ sung tùy chọn **`📋 Vắng có phép (0đ)`** (nút nhanh + checkbox **`Đè trạng thái thành "Vắng có phép" (0đ)`**) ngay trong popup **💰 Chỉnh tiền phạt sinh viên** (`openEditFineModal`), giúp Admin ghi đè trực tiếp sinh viên đang bị tính auto `100.000đ` (`vắng không phép`) hoặc `Chưa điểm danh` sang `vắng có phép` (`0đ`, không tính vào `Vắng K.P` 100k ở BXH tuần).
+  2. Cập nhật RPC `public.admin_set_attendance_fine` nhận thêm `p_mark_excused boolean DEFAULT false`: khi `true`, ép `status = 'vắng có phép'`, `category = 'Xin nghỉ'` (giữ nguyên `'Học trường'`/`'Lịch ngoài'` nếu có), `total_fine_vnd = 0`, `absent_fine_vnd = 0`, `fine_override = true`.
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261230140500_edit_fine_override_excused.sql`
+  - `js/admin/admin.tasks.js`, `admin.html` (`?v=18`)
+  - `tests/test_checkout_fines_and_excel.js`
+  - `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] Migration áp dụng thành công trên Supabase Cloud và test ROLLBACK xác nhận `admin_set_attendance_fine(..., p_mark_excused => true)` chuyển thẳng dòng `vắng không phép` (`100000`) sang `vắng có phép` (`0đ`).
+  - [ ] Frontend `test_checkout_fines_and_excel.js`, `test_p0_bugfixes_tdd.js`, `node --check` PASS 100%.
+
+
+---
+
+### [TASK-087] Bấm vào thành viên trên BXH Chuyên cần tuần để xem chi tiết lý do phạt từng ca
+
+- **Ngày tạo:** 2026-12-30
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:**
+  1. Tạo RPC `public.admin_get_student_diligence_details(p_mssv, p_from, p_to)` trả về danh sách từng ca trong kỳ của sinh viên kèm trạng thái, giờ quét, phút trễ, tiền phạt trễ, tăng ca bù, mức phạt XH (+10k có phép / +100k vắng K.P), lý do Admin chỉnh phạt và ghi chú — khớp 100% công thức `_calc_diligence_ranking`.
+  2. Cho phép bấm trực tiếp vào bất kỳ dòng thành viên nào trên BXH Chuyên cần tuần (`#voteDiligenceTbody`) để mở popup chi tiết từng ca bị phạt (có lọc `Chỉ ca bị phạt / vắng` vs `Tất cả các ca` và nút `Copy lý do phạt` dán Zalo).
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261230144000_diligence_student_penalty_details.sql`
+  - `js/admin/admin.voting.js`, `admin.html` (`?v=10`)
+  - `tests/test_team_voting.test.js`
+  - `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] Migration áp dụng thành công trên Supabase Cloud và gọi live `admin_get_student_diligence_details` trả về đúng tổng khớp với `_calc_diligence_ranking`.
+  - [ ] `node --check js/admin/admin.voting.js`, `tests/test_team_voting.test.js`, `git diff --check` PASS 100%.

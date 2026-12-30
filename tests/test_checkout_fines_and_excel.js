@@ -102,7 +102,12 @@ assert.strictEqual(ctx.getStudentCleanNote('Admin checkout 10:49'), '');
 assert.strictEqual(ctx.getStudentCleanNote('Xin phép đến trễ · Admin checkout 10:49'), 'Xin phép đến trễ');
 assert.strictEqual(ctx.getStudentCleanNote('Về sớm / không checkout (+50.000đ)'), '');
 
-// 3c. Verify loadAttendance no longer overwrites time with latestAuditMap
+// 3c. Verify edit fine modal supports overriding vắng K.phép (100k) to vắng có phép (0đ)
+assert(tasksSrc.includes('id="editFineMarkExcusedCheck"'), 'Edit Fine modal must include #editFineMarkExcusedCheck');
+assert(tasksSrc.includes('p_mark_excused: markExcused'), 'submitEditAttendanceFine must pass p_mark_excused to RPC');
+assert(tasksSrc.includes('if (data.status) rec.status = data.status;'), 'submitEditAttendanceFine must update rec.status immediately');
+
+// 3c-legacy. Verify loadAttendance no longer overwrites time with latestAuditMap
 assert(!tasksSrc.includes('const effectiveTime = latestAuditMap[r.mssv] || r.created_at'), 'loadAttendance must NOT overwrite Giờ vào with latestAuditMap');
 assert(tasksSrc.includes('time: r.created_at ? fmtClock(new Date(r.created_at))'), 'loadAttendance must derive Giờ vào strictly from r.created_at');
 

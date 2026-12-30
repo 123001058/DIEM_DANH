@@ -2300,14 +2300,19 @@ function openEditFineModal(mssv, name) {
           <div id="editFineStudentInfo" style="padding:10px 12px;background:var(--surface-2);border-radius:10px;font-size:13px"></div>
           <div>
             <label for="editFineAmountInput" style="display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px">Số tiền phạt mới (VNĐ):</label>
-            <input type="number" id="editFineAmountInput" min="0" max="500000" step="1000" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid var(--border-strong);border-radius:8px;font-size:16px;font-weight:800;background:var(--surface);color:var(--text)">
+            <input type="number" id="editFineAmountInput" min="0" max="500000" step="1000" oninput="onEditFineAmountInput()" style="width:100%;box-sizing:border-box;padding:9px 12px;border:1.5px solid var(--border-strong);border-radius:8px;font-size:16px;font-weight:800;background:var(--surface);color:var(--text)">
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+              <button type="button" class="btn btn-secondary btn-sm" style="background:#fef3c7;color:#b45309;border-color:#fcd34d;font-weight:800" onclick="toggleEditFineExcused(true)">📋 Vắng có phép (0đ)</button>
               <button type="button" class="btn btn-secondary btn-sm" style="background:#dcfce7;color:#15803d;border-color:#86efac;font-weight:800" onclick="setEditFinePreset(0)">0đ (Miễn phạt)</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="setEditFinePreset(10000)">10.000đ</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="setEditFinePreset(20000)">20.000đ</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="setEditFinePreset(50000)">50.000đ</button>
               <button type="button" class="btn btn-secondary btn-sm" onclick="setEditFinePreset(100000)">100.000đ</button>
             </div>
+            <label for="editFineMarkExcusedCheck" style="display:flex;align-items:flex-start;gap:8px;margin-top:10px;padding:9px 11px;border-radius:8px;background:#fffbeb;border:1px solid #fde68a;cursor:pointer;font-size:12.5px;color:#92400e;line-height:1.4">
+              <input type="checkbox" id="editFineMarkExcusedCheck" onchange="toggleEditFineExcused(this.checked)" style="margin-top:2px;width:15px;height:15px;accent-color:#d97706;cursor:pointer">
+              <span><b>Đè trạng thái thành "Vắng có phép" (0đ)</b> — xóa phạt vắng K.phép 100k và không tính vắng K.P vào BXH tuần.</span>
+            </label>
           </div>
           <div>
             <label for="editFineReasonInput" style="display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px">Lý do điều chỉnh (tùy chọn — sẽ xuất vào Excel):</label>
@@ -2337,6 +2342,8 @@ function openEditFineModal(mssv, name) {
   if (amtEl) amtEl.value = String(snap.totalFineVnd || 0);
   const rsnEl = document.getElementById('editFineReasonInput');
   if (rsnEl) rsnEl.value = rec?.fineOverrideReason || '';
+  const excEl = document.getElementById('editFineMarkExcusedCheck');
+  if (excEl) excEl.checked = rec?.status === 'vắng có phép';
 
   overlay.classList.add('show');
   if (amtEl) setTimeout(() => { amtEl.focus(); amtEl.select(); }, 50);
@@ -2347,9 +2354,30 @@ function closeEditFineModal() {
   _editingFineTarget = null;
 }
 
+function toggleEditFineExcused(checked) {
+  const excEl = document.getElementById('editFineMarkExcusedCheck');
+  const amtEl = document.getElementById('editFineAmountInput');
+  const rsnEl = document.getElementById('editFineReasonInput');
+  const isChecked = !!checked;
+  if (excEl) excEl.checked = isChecked;
+  if (isChecked) {
+    if (amtEl) amtEl.value = '0';
+    if (rsnEl && !rsnEl.value.trim()) rsnEl.value = 'Vắng có phép';
+  }
+}
+
+function onEditFineAmountInput() {
+  const amtEl = document.getElementById('editFineAmountInput');
+  const excEl = document.getElementById('editFineMarkExcusedCheck');
+  if (excEl && Number(amtEl?.value) > 0) excEl.checked = false;
+}
+
 function setEditFinePreset(val) {
   const amtEl = document.getElementById('editFineAmountInput');
-  if (amtEl) amtEl.value = String(Math.max(0, Number(val) || 0));
+  const excEl = document.getElementById('editFineMarkExcusedCheck');
+  const num = Math.max(0, Number(val) || 0);
+  if (amtEl) amtEl.value = String(num);
+  if (excEl) excEl.checked = false;
 }
 
 function setEditFineReasonPreset(txt) {
@@ -2361,8 +2389,10 @@ async function submitEditAttendanceFine() {
   if (!_editingFineTarget || !currentSession) return;
   const amtEl = document.getElementById('editFineAmountInput');
   const rsnEl = document.getElementById('editFineReasonInput');
+  const excEl = document.getElementById('editFineMarkExcusedCheck');
   const btn = document.getElementById('btnSaveEditFine');
-  const fineVal = Math.round(Number(amtEl?.value));
+  const markExcused = !!excEl?.checked;
+  const fineVal = markExcused ? 0 : Math.round(Number(amtEl?.value));
   const reason = (rsnEl?.value || '').trim();
 
   if (!Number.isFinite(fineVal) || fineVal < 0 || fineVal > 500000) {
@@ -2376,7 +2406,8 @@ async function submitEditAttendanceFine() {
       p_session_id: String(currentSession.id),
       p_mssv: _editingFineTarget.mssv,
       p_total_fine_vnd: fineVal,
-      p_reason: reason
+      p_reason: reason,
+      p_mark_excused: markExcused
     });
     if (error || !data?.ok) {
       toast('err', 'Chỉnh tiền phạt thất bại', data?.message || error?.message || 'Lỗi không xác định.');
@@ -2384,11 +2415,11 @@ async function submitEditAttendanceFine() {
     }
     if (!attendanceMap[_editingFineTarget.mssv]) {
       attendanceMap[_editingFineTarget.mssv] = {
-        status: data.status || 'vắng không phép',
+        status: data.status || (markExcused ? 'vắng có phép' : 'vắng không phép'),
         time: '—',
         createdAt: null,
         editedAt: null,
-        category: data.category || 'Xưởng',
+        category: data.category || (markExcused ? 'Xin nghỉ' : 'Xưởng'),
         note: data.note || '',
         lateMinutes: 0,
         checkedOutAt: null,
@@ -2396,13 +2427,22 @@ async function submitEditAttendanceFine() {
       };
     }
     const rec = attendanceMap[_editingFineTarget.mssv];
+    if (data.status) rec.status = data.status;
+    if (data.category) rec.category = data.category;
+    if (data.note !== undefined) rec.note = data.note || '';
+    if (data.late_minutes !== undefined) rec.lateMinutes = Number(data.late_minutes || 0);
+    if (data.early_leave !== undefined) rec.earlyLeave = !!data.early_leave;
     rec.totalFineVnd = Number(data.total_fine_vnd || 0);
     rec.lateFineVnd = Number(data.late_fine_vnd || 0);
     rec.earlyLeaveFineVnd = Number(data.early_leave_fine_vnd || 0);
     rec.absentFineVnd = Number(data.absent_fine_vnd || 0);
     rec.fineOverride = true;
     rec.fineOverrideReason = data.fine_override_reason || '';
-    toast('ok', 'Đã cập nhật tiền phạt', `${_editingFineTarget.name}: ${formatVnd(fineVal)}${reason ? ' (' + reason + ')' : ''}`);
+    toast(
+      'ok',
+      markExcused ? 'Đã chuyển sang Vắng có phép' : 'Đã cập nhật tiền phạt',
+      `${_editingFineTarget.name}: ${markExcused ? 'Vắng có phép (0đ)' : formatVnd(fineVal)}${reason ? ' (' + reason + ')' : ''}`
+    );
     closeEditFineModal();
     renderAll();
   } catch (e) {
@@ -2414,6 +2454,8 @@ async function submitEditAttendanceFine() {
 
 window.openEditFineModal = openEditFineModal;
 window.closeEditFineModal = closeEditFineModal;
+window.toggleEditFineExcused = toggleEditFineExcused;
+window.onEditFineAmountInput = onEditFineAmountInput;
 window.setEditFinePreset = setEditFinePreset;
 window.setEditFineReasonPreset = setEditFineReasonPreset;
 window.submitEditAttendanceFine = submitEditAttendanceFine;
