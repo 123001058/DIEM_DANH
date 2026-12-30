@@ -1806,3 +1806,22 @@ ode -c js/admin/admin.attendance.js exit 0.
 - **Tiêu chí nghiệm thu (DoD):**
   - [ ] Migration áp dụng thành công trên Supabase Cloud và gọi live `admin_get_student_diligence_details` trả về đúng tổng khớp với `_calc_diligence_ranking`.
   - [ ] `node --check js/admin/admin.voting.js`, `tests/test_team_voting.test.js`, `git diff --check` PASS 100%.
+
+
+---
+
+### [TASK-088] Mở BXH Chuyên cần tuần & xem chi tiết lý do phạt từng ca cho bên Sinh viên (`checkin.html`)
+
+- **Ngày tạo:** 2026-12-30
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:**
+  1. Tạo 2 RPC `public.student_get_diligence_ranking(p_from, p_to)` và `public.student_get_diligence_details(p_mssv, p_from, p_to)` cho người dùng đã đăng nhập (`auth.uid() IS NOT NULL`), dùng chung công thức `_calc_diligence_ranking` và tách biệt hoàn toàn khỏi phiếu bầu kín (`TASK-078`).
+  2. Thêm mục **`🏆 BXH Chuyên cần & Phạt`** trong menu bên trang Sinh viên (`checkin.html` + `js/student.diligence.js?v=1`) để sinh viên xem thứ hạng của mình & cả đội và bấm trực tiếp vào bất kỳ dòng nào để xem chi tiết lý do phạt từng ca.
+- **Phạm vi tác động:**
+  - `supabase/migrations/20261230145500_student_diligence_ranking_and_details.sql`
+  - `checkin.html`, `js/student.diligence.js`
+  - `tests/test_team_voting.test.js`
+  - `docs/AI_PLAN.md`, `docs/AI_PROGRESS.md`, `docs/AI_TEST_LOG.md`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] Migration áp dụng live lên Supabase Cloud; kiểm thử thực tế 2 RPC bằng JWT sinh viên thường (không phải Admin) trả về `ok = true`.
+  - [ ] `node --check js/student.diligence.js`, `tests/test_team_voting.test.js`, `tests/test_student_auto_checkout.js`, `git diff --check` PASS 100%.

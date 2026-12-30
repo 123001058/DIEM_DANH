@@ -3483,3 +3483,22 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - `node tests/test_checkout_fines_and_excel.js` → **PASS**
   - `git diff --check` → **PASS**
 - **Trạng thái:** `[VERIFYING]` — Migration đã live trên Supabase Cloud và toàn bộ test PASS 100%; chờ người dùng kiểm tra trên trình duyệt.
+
+
+---
+
+## TLOG-102: Mở BXH Chuyên cần tuần & bấm xem chi tiết lý do phạt từng ca cho bên Sinh viên (`TASK-088`)
+
+- **Thời gian:** 2026-12-30 14:56 (UTC+7)
+- **Phạm vi thay đổi:**
+  - `supabase/migrations/20261230145500_student_diligence_ranking_and_details.sql`: Tạo 2 RPC `student_get_diligence_ranking(p_from, p_to)` và `student_get_diligence_details(p_mssv, p_from, p_to)` dành cho sinh viên đã đăng nhập (`auth.uid() IS NOT NULL`), dùng chung công thức `_calc_diligence_ranking` và tách biệt hoàn toàn khỏi phiếu bầu kín (`TASK-078`).
+  - `checkin.html` & `js/student.diligence.js` (`?v=1`): Bổ sung mục **`🏆 BXH Chuyên cần & Phạt`** (`#snav-diligence` / `#view-diligence`) trên menu bên Cổng Sinh viên, hiển thị thẻ thứ hạng cá nhân `(Bạn)`, BXH cả đội và cho phép bấm vào bất kỳ dòng nào để mở modal xem chi tiết lý do phạt từng ca.
+  - `tests/test_team_voting.test.js`: Bổ sung assertion kiểm tra tích hợp `TASK-088`.
+- **Kết quả kiểm thử thực tế:**
+  - `npx supabase db query --linked --file supabase/migrations/20261230145500_student_diligence_ranking_and_details.sql` → **PASS (exit code 0)**
+  - Kiểm thử live 2 RPC trên Supabase Cloud bằng JWT sinh viên thường (không phải Admin) (`test_student_diligence.sql`) → **PASS (exit code 0)**
+  - `node --check js/student.diligence.js` → **PASS**
+  - `node tests/test_team_voting.test.js` → **PASS (8/8 checks)**
+  - `node tests/test_student_auto_checkout.js` → **PASS (8/8 checks)**
+  - `git diff --check` → **PASS**
+- **Trạng thái:** `[VERIFYING]` — Đã đẩy live lên Supabase Cloud & GitHub Pages; chờ kiểm tra trên điện thoại sinh viên thật.

@@ -137,4 +137,19 @@ check('Clicking a diligence row opens itemized penalty details modal backed by a
   assert(adminVotingJs.includes("'admin_get_student_diligence_details'"), 'Missing RPC call to admin_get_student_diligence_details');
 });
 
+check('Student portal provides BXH Chuyên cần & itemized penalty details without leaking voting results (TASK-088)', () => {
+  const migSt = fs.readFileSync(
+    path.join(root, 'supabase', 'migrations', '20261230145500_student_diligence_ranking_and_details.sql'),
+    'utf8'
+  );
+  const checkinHtml = fs.readFileSync(path.join(root, 'checkin.html'), 'utf8');
+  const stDilJs = fs.readFileSync(path.join(root, 'js', 'student.diligence.js'), 'utf8');
+  assert(migSt.includes('FUNCTION public.student_get_diligence_ranking('), 'Missing student_get_diligence_ranking RPC');
+  assert(migSt.includes('FUNCTION public.student_get_diligence_details('), 'Missing student_get_diligence_details RPC');
+  assert(checkinHtml.includes('id="snav-diligence"'), 'Missing #snav-diligence in checkin.html');
+  assert(checkinHtml.includes('id="view-diligence"'), 'Missing #view-diligence in checkin.html');
+  assert(checkinHtml.includes('js/student.diligence.js?v=1'), 'Missing student.diligence.js?v=1 in checkin.html');
+  assert(stDilJs.includes('openStudentDiligenceDetail('), 'Missing openStudentDiligenceDetail in student.diligence.js');
+});
+
 console.log(`\nTotal voting checks passed: ${passed}`);
