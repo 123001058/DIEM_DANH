@@ -1810,6 +1810,18 @@ ode -c js/admin/admin.attendance.js exit 0.
 
 ---
 
+### [TASK-090] Tôn trọng tiền phạt Admin chỉnh tay (`fine_override`) trên Vắng không phép trong BXH Chuyên cần
+
+- **Ngày tạo:** 2026-12-30
+- **Mức độ ưu tiên:** Critical
+- **Mục tiêu:** Khi Admin đã chỉnh tay tiền phạt của ca `vắng không phép` (`fine_override = true`, `total_fine_vnd < 100000` — VD: `4.000đ` cho Phan Công Thịnh ngày `22/12` hoặc `0đ` cho Nguyễn Hồng Hiệp), BXH Chuyên cần và modal Chi tiết phạt (Admin + Sinh viên) phải tính đúng theo số tiền đã chỉnh (`4.000đ` hoặc `0đ`) thay vì vẫn cộng cứng `100.000đ` Vắng K.P.
+- **Phạm vi tác động:** `supabase/migrations/20261230151500_diligence_respect_fine_override_on_unexcused.sql`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] Live query `_calc_diligence_ranking('2026-12-22', '2026-12-26')` trả về cho Phan Công Thịnh (`124000354`): `total_fine_vnd = 6000`, `ranking_fine_vnd = 6000`, `unexcused_count = 0`.
+
+
+---
+
 ### [TASK-088] Mở BXH Chuyên cần tuần & xem chi tiết lý do phạt từng ca cho bên Sinh viên (`checkin.html`)
 
 - **Ngày tạo:** 2026-12-30
@@ -1840,3 +1852,15 @@ ode -c js/admin/admin.attendance.js exit 0.
   - `js/admin/admin.voting.js`, `admin.html` (`?v=11`), `tests/test_team_voting.test.js`
 - **Tiêu chí nghiệm thu (DoD):**
   - [ ] `node --check js/admin/admin.voting.js`, `tests/test_team_voting.test.js`, `git diff --check` PASS 100%.
+
+
+---
+
+### [TASK-090] Tôn trọng tiền phạt Admin chỉnh tay (`fine_override`) trên Vắng không phép trong BXH Chuyên cần
+
+- **Ngày tạo:** 2026-12-30
+- **Mức độ ưu tiên:** Critical
+- **Mục tiêu:** Khi Admin đã chỉnh tay tiền phạt của ca `vắng không phép` (`fine_override = true`, `total_fine_vnd < 100000` — VD: `4.000đ` cho Phan Công Thịnh ngày `22/12` hoặc `0đ` cho Nguyễn Hồng Hiệp), BXH Chuyên cần và modal Chi tiết phạt (Admin + Sinh viên) phải tính đúng theo số tiền đã chỉnh (`4.000đ` hoặc `0đ`) thay vì vẫn cộng cứng `100.000đ` Vắng K.P.
+- **Phạm vi tác động:** `supabase/migrations/20261230151500_diligence_respect_fine_override_on_unexcused.sql`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] Live query `_calc_diligence_ranking('2026-12-22', '2026-12-26')` trả về cho Phan Công Thịnh (`124000354`): `total_fine_vnd = 6000`, `ranking_fine_vnd = 6000`, `unexcused_count = 0`.

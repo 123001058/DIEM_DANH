@@ -3517,3 +3517,19 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - `node tests/test_team_voting.test.js` → **PASS (8/8 checks)**
   - `git diff --check` → **PASS**
 - **Trạng thái:** `[VERIFYING]` — Đã push lên GitHub Pages; chờ người dùng kiểm tra trực tiếp trên trình duyệt.
+
+
+---
+
+## TLOG-104: Tôn trọng `fine_override` trên Vắng không phép trong BXH Chuyên cần & Chi tiết phạt (`TASK-090`)
+
+- **Thời gian:** 2026-12-30 15:13 (UTC+7)
+- **Phạm vi thay đổi:**
+  - `supabase/migrations/20261230151500_diligence_respect_fine_override_on_unexcused.sql`: Cập nhật `_calc_diligence_ranking`, `admin_get_student_diligence_details`, và `student_get_diligence_details` — khi `status = 'vắng không phép'` nhưng `fine_override = true` và `total_fine_vnd < 100000`:
+    - `total_fine_vnd = 0` → miễn phạt (`0đ` phạt trễ, `0đ` phạt XH, không tính Vắng K.P).
+    - `0 < total_fine_vnd < 100000` (VD: `4.000đ`) → tính đúng `total_fine_vnd` vào cả `Tiền phạt (Trễ)` và `Mức phạt XH` thay vì cộng cứng `100.000đ` Vắng K.P.
+- **Kết quả kiểm thử thực tế:**
+  - `npx supabase db query --linked --file supabase/migrations/20261230151500_diligence_respect_fine_override_on_unexcused.sql` → **PASS (exit code 0)**
+  - Kiểm chứng live `_calc_diligence_ranking('2026-12-22', '2026-12-26')` trên Supabase Cloud:
+    - `Phan Công Thịnh (124000354)`: `present_count = 7`, `late_count = 3`, `unexcused_count = 0`, `total_fine_vnd = 6000`, `ranking_fine_vnd = 6000`, `rank = 5` (từ `102.000đ / #11` → `6.000đ / #5`) → **PASS**
+- **Trạng thái:** `[DONE]` — Đã kiểm chứng dữ liệu live trên Supabase Cloud đạt 100% DoD.
