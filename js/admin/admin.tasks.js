@@ -3125,7 +3125,7 @@ function teamStudentOptions(selected = '', includeEmpty = false){
   ).join('');
 }
 async function loadTeamGroups(){
-  const { data, error } = await supabase.from('team_groups').select('id,name,field,leader_mssv,created_at').order('created_at', { ascending: true });
+  const { data, error } = await supabase.from('team_groups').select('id,name,field,leader_mssv,morning_late_after,created_at').order('created_at', { ascending: true });
   if (error) { toast('err', 'Không tải được nhóm', error.message); return; }
   teamGroups = data || [];
   const list = document.getElementById('teamGroupsList');
@@ -3157,8 +3157,9 @@ async function loadTeamGroups(){
     const busy = new Set(schedules.filter(s => ids.includes(s.mssv) && Number(s.tinh_trang) !== 1 && Number(s.tinh_trang) !== 2 && new Date(s.start_time).getTime() <= now && new Date(s.end_time).getTime() > now).map(s => s.mssv));
     const leader = names[team.leader_mssv] || 'Chưa chọn đội trưởng';
     const fieldText = team.field && team.field !== team.name ? escapeHtml(team.field) + ' · ' : '';
+    const morningNote = team.morning_late_after ? ' · ⏰ Ca sáng phạt sau ' + escapeHtml(String(team.morning_late_after).slice(0, 5)) : '';
     return '<button class="team-accordion" onclick="openTeamGroup(\'' + escapeJsAttr(team.id) + '\')" aria-label="Mở nhóm ' + escapeHtml(team.name) + '">' +
-      '<span class="team-accordion-main"><span class="team-accordion-name">' + escapeHtml(team.name) + '</span><span class="team-accordion-meta">' + fieldText + 'Đội trưởng: ' + escapeHtml(leader) + ' · ' + ids.length + ' thành viên</span></span>' +
+      '<span class="team-accordion-main"><span class="team-accordion-name">' + escapeHtml(team.name) + '</span><span class="team-accordion-meta">' + fieldText + 'Đội trưởng: ' + escapeHtml(leader) + ' · ' + ids.length + ' thành viên' + morningNote + '</span></span>' +
       '<span class="team-accordion-counts"><span class="team-count-pill free">' + (ids.length - busy.size) + ' rảnh</span><span class="team-count-pill busy">' + busy.size + ' bận</span><span aria-hidden="true">›</span></span></button>';
   }).join('');
   if (selectedTeamId && document.getElementById('teamModal').classList.contains('show')) await loadTeamAvailability();
@@ -3181,6 +3182,8 @@ async function openTeamGroup(id){
   document.getElementById('teamModalTitle').textContent = team.name;
   document.getElementById('editTeamName').value = team.name;
   document.getElementById('editTeamLeader').value = team.leader_mssv || '';
+  const morningInput = document.getElementById('editTeamMorningLateAfter');
+  if (morningInput) morningInput.value = team.morning_late_after ? String(team.morning_late_after).slice(0, 5) : '';
   document.getElementById('teamModal').classList.add('show');
   await loadTeamAvailability();
 }
@@ -3201,9 +3204,25 @@ async function createTeamGroup(){
 async function saveTeamGroup(){
   const name = document.getElementById('editTeamName').value.trim();
   const leader = document.getElementById('editTeamLeader').value || null;
-  const { error } = await supabase.from('team_groups').update({ name, leader_mssv: leader }).eq('id', selectedTeamId);
+  const morningRaw = (document.getElementById('editTeamMorningLateAfter')?.value || '').trim();
+  const morningLateAfter = /^\d{2}:\d{2}(:\d{2})?$/.test(morningRaw)
+    ? (morningRaw.length === 5 ? morningRaw + ':00' : morningRaw)
+    : null;
+  const { error } = await supabase.from('team_groups').update({ name, leader_mssv: leader, morning_late_after: morningLateAfter }).eq('id', selectedTeamId);
   if (error) return toast('err', 'Không lưu được nhóm', error.message);
-  toast('ok', 'Đã lưu nhóm'); await loadTeamGroups();
+  let recalcNote = '';
+  try {
+    const { data: recalcRes } = await supabase.rpc('admin_recalc_open_morning_session');
+    if (recalcRes?.ok && recalcRes.sessions_updated > 0) {
+      recalcNote = ' · Đã tự tính lại phiên Ca Sáng đang mở';
+      if (typeof loadAttendance === 'function' && currentSession?.is_open) {
+        await loadAttendance();
+        renderAll();
+      }
+    }
+  } catch (_) {}
+  toast('ok', 'Đã lưu nhóm', (morningLateAfter ? `Ca sáng tính phạt sau ${morningLateAfter.slice(0, 5)}` : 'Ca sáng dùng giờ chung (08:00)') + recalcNote);
+  await loadTeamGroups();
   const team = teamGroups.find(t => t.id === selectedTeamId);
   if (team) document.getElementById('teamModalTitle').textContent = team.name;
 }

@@ -1822,6 +1822,26 @@ ode -c js/admin/admin.attendance.js exit 0.
 
 ---
 
+### [TASK-091] Cấu hình giờ tính đi muộn / phạt Ca Sáng riêng theo từng nhóm (`Đội điện` & `Đội lập trình`: sau 10:00)
+
+- **Ngày tạo:** 2027-01-02
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:**
+  1. Bổ sung cột `morning_late_after` (`TIME NULL`) trên `public.team_groups` (set sẵn `10:00:00` cho **Đội điện** và **Đội lập trình**; các đội khác `NULL` = theo giờ chung `08:00`).
+  2. Xây dựng hàm SQL SSOT `public.get_effective_shift_start(p_session_id, p_mssv)` (áp dụng cho Ca Sáng; nếu SV thuộc nhiều nhóm lấy `MAX(morning_late_after)`) và nối đồng bộ vào `submit_attendance`, `kiosk_record_face_checkin`, `admin_recalc_attendance_fine`, `admin_update_scheduled_session`.
+  3. Tự tính lại phiên `Ca Sáng (02/01/2027)` đang mở (`a44ed7f0`) để Phạm Anh Tuấn (`08:54`), Nguyễn Thị Thùy (`08:27`), Phan Quốc Bảo (`09:26`) về `có mặt` (`0đ`, `0h bù`), giữ nguyên Lê Ngô Gia Bảo (`Đội Cơ Khí`, `08:02`, `2.000đ`) và không hồi tố các phiên đã đóng trước đó.
+  4. Thêm ô chỉnh giờ **`Giờ tính phạt Ca Sáng`** ngay trong modal `⚙️ Phân ca & Chi tiết` và hiện badge `⏰ Ca sáng phạt sau 10:00` trên tiêu đề từng nhóm trong `Quản lý nhóm & Sinh viên`.
+- **Phạm vi tác động:**
+  - `supabase/migrations/20270102095000_team_morning_late_after_time.sql`
+  - `admin.html`, `js/admin/admin.tasks.js` (`?v=19`), `js/admin/admin.students.js` (`?v=23`), `tests/test_checkout_fines_and_excel.js`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] Test SQL biên giây: Đội điện/Lập trình Ca Sáng trả về `10:00+07`, Đội Cơ Khí/Thiết kế trả về `08:00+07`, Ca Chiều/Tối mọi đội trả về đúng giờ ca chung.
+  - [ ] Phiên `Ca Sáng (02/01/2027)` live trên Cloud: Tuấn, Thùy, Quốc Bảo về `có mặt` (`0đ`, `0p`), Gia Bảo giữ `đi muộn +2p` (`2.000đ`).
+  - [ ] Toàn bộ test JS (`test_checkout_fines_and_excel.js`, `test_admin_scheduled_checkout.js`, `test_p0_bugfixes_tdd.js`, `node --check`) PASS 100%.
+
+
+---
+
 ### [TASK-088] Mở BXH Chuyên cần tuần & xem chi tiết lý do phạt từng ca cho bên Sinh viên (`checkin.html`)
 
 - **Ngày tạo:** 2026-12-30
@@ -1864,3 +1884,23 @@ ode -c js/admin/admin.attendance.js exit 0.
 - **Phạm vi tác động:** `supabase/migrations/20261230151500_diligence_respect_fine_override_on_unexcused.sql`
 - **Tiêu chí nghiệm thu (DoD):**
   - [ ] Live query `_calc_diligence_ranking('2026-12-22', '2026-12-26')` trả về cho Phan Công Thịnh (`124000354`): `total_fine_vnd = 6000`, `ranking_fine_vnd = 6000`, `unexcused_count = 0`.
+
+
+---
+
+### [TASK-091] Cấu hình giờ tính đi muộn / phạt Ca Sáng riêng theo từng nhóm (`Đội điện` & `Đội lập trình`: sau 10:00)
+
+- **Ngày tạo:** 2027-01-02
+- **Mức độ ưu tiên:** High
+- **Mục tiêu:**
+  1. Bổ sung cột `morning_late_after` (`TIME NULL`) trên `public.team_groups` (set sẵn `10:00:00` cho **Đội điện** và **Đội lập trình**; các đội khác `NULL` = theo giờ chung `08:00`).
+  2. Xây dựng hàm SQL SSOT `public.get_effective_shift_start(p_session_id, p_mssv)` (áp dụng cho Ca Sáng; nếu SV thuộc nhiều nhóm lấy `MAX(morning_late_after)`) và nối đồng bộ vào `submit_attendance`, `kiosk_record_face_checkin`, `admin_recalc_attendance_fine`, `admin_update_scheduled_session`.
+  3. Tự tính lại phiên `Ca Sáng (02/01/2027)` đang mở (`a44ed7f0`) để Phạm Anh Tuấn (`08:54`), Nguyễn Thị Thùy (`08:27`), Phan Quốc Bảo (`09:26`) về `có mặt` (`0đ`, `0h bù`), giữ nguyên Lê Ngô Gia Bảo (`Đội Cơ Khí`, `08:02`, `2.000đ`) và không hồi tố các phiên đã đóng trước đó.
+  4. Thêm ô chỉnh giờ **`Giờ tính phạt Ca Sáng`** ngay trong modal `⚙️ Phân ca & Chi tiết` và hiện badge `⏰ Ca sáng phạt sau 10:00` trên tiêu đề từng nhóm trong `Quản lý nhóm & Sinh viên`.
+- **Phạm vi tác động:**
+  - `supabase/migrations/20270102095000_team_morning_late_after_time.sql`
+  - `admin.html`, `js/admin/admin.tasks.js` (`?v=19`), `js/admin/admin.students.js` (`?v=23`), `tests/test_checkout_fines_and_excel.js`
+- **Tiêu chí nghiệm thu (DoD):**
+  - [ ] Test SQL biên giây: Đội điện/Lập trình Ca Sáng trả về `10:00+07`, Đội Cơ Khí/Thiết kế trả về `08:00+07`, Ca Chiều/Tối mọi đội trả về đúng giờ ca chung.
+  - [ ] Phiên `Ca Sáng (02/01/2027)` live trên Cloud: Tuấn, Thùy, Quốc Bảo về `có mặt` (`0đ`, `0p`), Gia Bảo giữ `đi muộn +2p` (`2.000đ`).
+  - [ ] Toàn bộ test JS (`test_checkout_fines_and_excel.js`, `test_admin_scheduled_checkout.js`, `test_p0_bugfixes_tdd.js`, `node --check`) PASS 100%.

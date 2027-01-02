@@ -107,6 +107,12 @@ assert(tasksSrc.includes('id="editFineMarkExcusedCheck"'), 'Edit Fine modal must
 assert(tasksSrc.includes('p_mark_excused: markExcused'), 'submitEditAttendanceFine must pass p_mark_excused to RPC');
 assert(tasksSrc.includes('if (data.status) rec.status = data.status;'), 'submitEditAttendanceFine must update rec.status immediately');
 
+// 3c-2. Verify per-team morning late_after configuration (TASK-091: Đội điện & Đội lập trình sau 10:00)
+assert(adminHtml.includes('id="editTeamMorningLateAfter"'), 'Missing #editTeamMorningLateAfter in #teamModal');
+assert(tasksSrc.includes('morning_late_after: morningLateAfter'), 'saveTeamGroup must persist morning_late_after');
+assert(tasksSrc.includes("admin_recalc_open_morning_session"), 'saveTeamGroup must recalc open morning session');
+assert(studentsSrc.includes('Ca sáng phạt sau'), 'Team card header must display custom morning late time badge');
+
 // 3c-legacy. Verify loadAttendance no longer overwrites time with latestAuditMap
 assert(!tasksSrc.includes('const effectiveTime = latestAuditMap[r.mssv] || r.created_at'), 'loadAttendance must NOT overwrite Giờ vào with latestAuditMap');
 assert(tasksSrc.includes('time: r.created_at ? fmtClock(new Date(r.created_at))'), 'loadAttendance must derive Giờ vào strictly from r.created_at');

@@ -247,7 +247,7 @@ function toggleAllTeamAccordions(expand) {
 async function refreshStudentTeamsData() {
   try {
     const [{ data: tg }, { data: tgm }] = await Promise.all([
-      supabase.from('team_groups').select('id,name,field,leader_mssv').order('name'),
+      supabase.from('team_groups').select('id,name,field,leader_mssv,morning_late_after').order('name'),
       supabase.from('team_group_members').select('team_id,mssv')
     ]);
     teamGroups = tg || [];
@@ -461,6 +461,10 @@ async function renderStudentsTable() {
     const leaderObj = students.find(s => s.mssv === team.leader_mssv);
     const leaderText = leaderObj ? leaderObj.name : 'Chưa chỉ định';
     const isCollapsed = isSearching ? false : collapsedTeamsSet.has(team.id);
+    const morningLateHhmm = team.morning_late_after ? String(team.morning_late_after).slice(0, 5) : '';
+    const morningLateBadge = morningLateHhmm
+      ? `<span class="count-badge" style="font-size:11px;padding:2px 8px;font-weight:700;background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd" title="Thành viên nhóm này điểm danh Ca Sáng sau giờ này mới bắt đầu tính đi muộn & phạt tiền">⏰ Ca sáng phạt sau ${escapeHtml(morningLateHhmm)}</span>`
+      : '';
 
     htmlCards += `
       <div class="team-group-card" id="teamCard_${team.id}" style="background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.02)">
@@ -470,6 +474,7 @@ async function renderStudentsTable() {
             <span style="font-size:14px;font-weight:800;color:var(--text)">👥 ${escapeHtml(team.name)}</span>
             ${team.field && team.field !== team.name ? `<span style="font-size:11px;color:var(--muted);background:var(--surface);padding:2px 7px;border-radius:5px;border:1px solid var(--border)">${escapeHtml(team.field)}</span>` : ''}
             <span class="count-badge" style="font-size:11px;padding:2px 8px;font-weight:700">${members.length} bạn</span>
+            ${morningLateBadge}
             <span style="font-size:11.5px;color:var(--muted)">· ⭐ Đội trưởng: <b style="color:var(--text)">${escapeHtml(leaderText)}</b></span>
           </div>
           <div style="display:flex;align-items:center;gap:6px" onclick="event.stopPropagation()">

@@ -3533,3 +3533,31 @@ Global variables use 57404 bytes (17%) of dynamic memory, leaving 270276 bytes f
   - Kiểm chứng live `_calc_diligence_ranking('2026-12-22', '2026-12-26')` trên Supabase Cloud:
     - `Phan Công Thịnh (124000354)`: `present_count = 7`, `late_count = 3`, `unexcused_count = 0`, `total_fine_vnd = 6000`, `ranking_fine_vnd = 6000`, `rank = 5` (từ `102.000đ / #11` → `6.000đ / #5`) → **PASS**
 - **Trạng thái:** `[DONE]` — Đã kiểm chứng dữ liệu live trên Supabase Cloud đạt 100% DoD.
+
+
+---
+
+## TLOG-105: Cấu hình giờ tính đi muộn / phạt Ca Sáng riêng theo từng nhóm (`Đội điện` & `Đội lập trình`: sau 10:00) (`TASK-091`)
+
+- **Thời gian:** 2027-01-02 09:50 (UTC+7)
+- **Phạm vi thay đổi:**
+  - `supabase/migrations/20270102095000_team_morning_late_after_time.sql`:
+    - Thêm cột `morning_late_after time DEFAULT NULL` trên `public.team_groups` và đặt sẵn `'10:00:00'` cho **Đội điện** & **Đội lập trình**.
+    - Tạo hàm SQL SSOT `public.get_effective_shift_start(p_session_id, p_mssv)` áp dụng cho Ca Sáng (lấy `MAX(morning_late_after)` nếu SV thuộc nhiều nhóm; Ca Chiều/Tối giữ nguyên giờ ca chung) và nối vào `submit_attendance`, `kiosk_record_face_checkin`, `admin_recalc_attendance_fine`, `admin_update_scheduled_session`.
+    - Thêm `admin_recalc_open_morning_session()` và tính lại duy nhất phiên `Ca Sáng (02/01/2027)` đang mở (`a44ed7f0`), không hồi tố phiên đã đóng.
+  - `admin.html`, `js/admin/admin.tasks.js` (`?v=19`), `js/admin/admin.students.js` (`?v=23`): Thêm ô chỉnh **`Giờ tính phạt Ca Sáng`** trong modal `⚙️ Phân ca & Chi tiết` (`#teamModal`, tự gọi `admin_recalc_open_morning_session` khi lưu) và hiện badge **`⏰ Ca sáng phạt sau 10:00`** trên tiêu đề nhóm.
+  - `tests/test_checkout_fines_and_excel.js`: Bổ sung kiểm tra `#editTeamMorningLateAfter`, `morning_late_after`, `admin_recalc_open_morning_session`, và badge hiển thị.
+- **Kết quả kiểm thử thực tế:**
+  - `npx supabase db query --linked --file supabase/migrations/20270102095000_team_morning_late_after_time.sql` → **PASS (exit code 0)**
+  - Kiểm chứng live phiên `Ca Sáng (02/01/2027)` (`a44ed7f0-fd3c-4bd5-9e06-ec8f7c307cb9`) sau migration:
+    - `Nguyễn Thị Thùy (Đội lập trình, 08:27:25)`: `có mặt`, `late_minutes = 0`, `total_fine_vnd = 0` (đã gỡ `27.000đ` + `+1h bù`)
+    - `Phạm Anh Tuấn (Đội điện, 08:54:32)`: `có mặt`, `late_minutes = 0`, `total_fine_vnd = 0` (đã gỡ `50.000đ` + `+3h bù`)
+    - `Phan Quốc Bảo (Đội điện, 09:26:02)`: `có mặt`, `late_minutes = 0`, `total_fine_vnd = 0`, `fine_override = false`
+    - `Lê Ngô Gia Bảo (Đội Cơ Khí, 08:02:29)`: giữ nguyên `đi muộn +2p`, `2.000đ`
+    - `Cao Anh Tú (Đội thiết kế, 08:03:07)` & `Cao Thế Phi (Đội Cơ Khí, 08:03:11)`: giữ nguyên `đi muộn +3p`, `3.000đ`
+  - `node --check js/admin/admin.tasks.js js/admin/admin.students.js` → **PASS**
+  - `node tests/test_checkout_fines_and_excel.js` → **PASS**
+  - `node tests/test_admin_scheduled_checkout.js` → **PASS**
+  - `node tests/test_p0_bugfixes_tdd.js` → **PASS (7/7)**
+  - `git diff --check` → **PASS**
+- **Trạng thái:** `[DONE]` — Backend đã live trên Supabase Cloud, phiên sáng 02/01 đã cập nhật chuẩn 100%, toàn bộ automated tests PASS.

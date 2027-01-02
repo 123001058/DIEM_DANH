@@ -2693,9 +2693,16 @@
 <div class="modal-bg" id="teamModal" onclick="if(event.target===this)closeTeamModal()">
   <div class="team-modal-shell">
     <div class="team-modal-head"><div><div class="team-modal-title" id="teamModalTitle">Quản lý nhóm</div><div class="team-now" id="teamNowLabel">Đang cập nhật lịch theo giờ Việt Nam</div></div><button class="btn btn-icon" onclick="closeTeamModal()">✕</button></div>
-    <div class="team-edit-grid" style="grid-template-columns:1fr 1fr auto;gap:10px;align-items:flex-end">
+    <div class="team-edit-grid" style="grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:flex-end">
       <div class="team-field"><label for="editTeamName">Tên nhóm</label><input id="editTeamName" maxlength="100"></div>
       <div class="team-field"><label for="editTeamLeader">Đội trưởng</label><select id="editTeamLeader"></select></div>
+      <div class="team-field">
+        <label for="editTeamMorningLateAfter" title="Bỏ trống = tính theo giờ chung của Ca Sáng (08:00)">Giờ tính phạt Ca Sáng</label>
+        <div style="display:flex;gap:5px;align-items:center">
+          <input type="time" id="editTeamMorningLateAfter" style="flex:1;min-width:96px">
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:5px 7px;font-size:11px;white-space:nowrap" onclick="document.getElementById('editTeamMorningLateAfter').value=''" title="Dùng giờ chung 08:00">Mặc định</button>
+        </div>
+      </div>
       <div style="display:flex;gap:6px"><button class="btn btn-success" onclick="saveTeamGroup()">Lưu</button><button class="btn btn-danger" onclick="deleteTeamGroup()">Xóa</button></div>
     </div>
     <div class="team-modal-section">
@@ -3258,8 +3265,8 @@
 <script src="js/admin/admin.core.js?v=9"></script>
 <script src="js/admin/admin.leave.js?v=10"></script>
 <script src="js/admin/admin.schedules.js?v=5"></script>
-<script src="js/admin/admin.tasks.js?v=18"></script>
-<script src="js/admin/admin.students.js?v=22"></script>
+<script src="js/admin/admin.tasks.js?v=19"></script>
+<script src="js/admin/admin.students.js?v=23"></script>
 <script src="js/admin/admin.attendance.js?v=6"></script>
 <script src="js/admin/admin.face.js?v=21"></script>
 <script src="js/admin/admin.performance.calc.js?v=1"></script>
